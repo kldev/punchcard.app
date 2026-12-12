@@ -14,6 +14,7 @@ internal static class EndpointMapping
             app.MapHealthChecks(ApiEndpoints.Health);
 
             app.MapListAccounts();
+            app.MapCreateAccount();
             app.MapSignIn();
             app.MapSignOut();
             app.MapMe();

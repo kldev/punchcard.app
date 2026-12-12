@@ -8,8 +8,8 @@ using Punchcard.Api.Common;
 namespace Punchcard.Api.Persistence;
 
 /// <summary>
-/// One connection and one transaction for the writes of a request. Scoped. The transaction behavior opens it before the
-/// handler and commits after; a handler only calls procedures.
+/// One connection and one transaction for the writes of a request. Scoped. On an endpoint, <c>.WithTransaction()</c>
+/// opens it before the handler and commits after a successful answer; a handler only calls procedures.
 /// </summary>
 public sealed class DbSession(IOptions<DatabaseOptions> options, ICurrentPerson person, CallLog callLog)
     : IAsyncDisposable

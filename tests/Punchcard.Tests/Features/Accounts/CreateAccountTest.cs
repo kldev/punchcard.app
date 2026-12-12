@@ -1,0 +1,123 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Punchcard.Api.Common;
+using Punchcard.Api.Features.Accounts;
+using Punchcard.Api.Features.Auth;
+using Punchcard.Tests.Infrastructure;
+
+namespace Punchcard.Tests.Features.Accounts;
+
+/// <summary>POST /api/accounts over HTTP, on SQL Server: session, validation, the procedure's refusal and the transaction.</summary>
+[Collection(ApiCollection.Name)]
+public sealed class CreateAccountTest(ApiFactory api)
+{
+    private const string NewPassword = "new-account-1";
+
+    private static Task<HttpResponseMessage> PostAsync(HttpClient client, string username, string password) =>
+        client.PostAsJsonAsync(ApiEndpoints.Accounts, new CreateAccount.Request(username, password), Ct);
+
+    private Task<int> CountAsync(string username) =>
+        api.QuerySingleAsync<int>("SELECT COUNT(*) FROM app.accounts WHERE username = @username", new { username });
+
+    [Fact]
+    public async Task SignedInPersonCreatesAnAccountThatSignsIn()
+    {
+        using var client = await api.SignedInClientAsync(Ct);
+        var me = (await client.GetFromJsonAsync<Me.Response>(ApiEndpoints.Me, Ct))!;
+        var username = TestAccounts.NewUsername("created");
+
+        var response = await PostAsync(client, username, NewPassword);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var created = (await response.Content.ReadFromJsonAsync<CreateAccount.Response>(Ct))!;
+        Assert.Equal(username, created.Username);
+        Assert.Equal(
+            (AccountStatus.Active, me.Id),
+            await api.QuerySingleAsync<(string, long)>(
+                "SELECT status, changed_by FROM app.accounts WHERE id = @id",
+                new { id = created.Id }
+            )
+        );
+
+        using var newcomer = api.Client();
+        var signIn = await newcomer.PostAsJsonAsync(ApiEndpoints.SignIn, new SignIn.Request(username, NewPassword), Ct);
+        Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
+    }
+
+    [Fact]
+    public async Task WithoutSessionIs401AndCreatesNothing()
+    {
+        var username = TestAccounts.NewUsername("nosession");
+
+        var response = await PostAsync(api.Client(), username, NewPassword);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(0, await CountAsync(username));
+    }
+
+    [Fact]
+    public async Task TakenUsernameIs409WithTheProceduresProblem()
+    {
+        using var client = await api.SignedInClientAsync(Ct);
+        var username = TestAccounts.NewUsername("taken");
+        Assert.Equal(HttpStatusCode.Created, (await PostAsync(client, username, NewPassword)).StatusCode);
+
+        var response = await PostAsync(client, username, NewPassword);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
+        Assert.Equal(51901, problem.RootElement.GetProperty("problems")[0].GetProperty("number").GetInt32());
+        Assert.Equal(1, await CountAsync(username));
+    }
+
+    [Theory]
+    [InlineData("", NewPassword, "Username")]
+    [InlineData("x", "short", "Password")]
+    [InlineData("x", "", "Password")]
+    public async Task InvalidRequestIs400ByField(string username, string password, string field)
+    {
+        using var client = await api.SignedInClientAsync(Ct);
+
+        var response = await PostAsync(client, username, password);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
+        Assert.True(problem.RootElement.GetProperty("errors").TryGetProperty(field, out _));
+    }
+
+    [Fact]
+    public async Task TooLongUsernameIs400AndCreatesNothing()
+    {
+        using var client = await api.SignedInClientAsync(Ct);
+        var username = new string('u', AccountColumns.Username + 1);
+
+        var response = await PostAsync(client, username, NewPassword);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(0, await CountAsync(username[..AccountColumns.Username]));
+    }
+
+    [Fact]
+    public async Task CallLogKeepsNeitherThePasswordNorItsHash()
+    {
+        using var client = await api.SignedInClientAsync(Ct);
+        var username = TestAccounts.NewUsername("logged");
+        Assert.Equal(HttpStatusCode.Created, (await PostAsync(client, username, NewPassword)).StatusCode);
+
+        var hash = await api.QuerySingleAsync<string>(
+            "SELECT password_hash FROM app.accounts WHERE username = @username",
+            new { username }
+        );
+        var parameters = await api.QuerySingleAsync<string>(
+            """
+            SELECT TOP (1) parameters FROM audit.call_log
+            WHERE procedure_name = N'app.accounts_create' AND parameters LIKE N'%' + @username + N'%'
+            ORDER BY id DESC
+            """,
+            new { username }
+        );
+        Assert.DoesNotContain(hash, parameters);
+        Assert.DoesNotContain(NewPassword, parameters);
+    }
+}
