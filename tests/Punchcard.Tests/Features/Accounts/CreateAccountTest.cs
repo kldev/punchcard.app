@@ -73,7 +73,6 @@ public sealed class CreateAccountTest(ApiFactory api)
 
     [Theory]
     [InlineData("", NewPassword, "Username")]
-    [InlineData("x", "short", "Password")]
     [InlineData("x", "", "Password")]
     public async Task InvalidRequestIs400ByField(string username, string password, string field)
     {
@@ -84,6 +83,26 @@ public sealed class CreateAccountTest(ApiFactory api)
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
         Assert.True(problem.RootElement.GetProperty("errors").TryGetProperty(field, out _));
+    }
+
+    [Theory]
+    [InlineData("short", new[] { 51051 })]
+    [InlineData("{username}", new[] { 51052 })]
+    [InlineData("{USERNAME}", new[] { 51052 })]
+    public async Task PasswordBreakingItsRulesIs400WithTheirNumbers(string password, int[] numbers)
+    {
+        using var client = await api.SignedInClientAsync(Ct);
+        var username = TestAccounts.NewUsername("rules");
+        password = password.Replace("{username}", username).Replace("{USERNAME}", username.ToUpperInvariant());
+
+        var response = await PostAsync(client, username, password);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
+        var problems = problem.RootElement.GetProperty("problems").EnumerateArray().ToList();
+        Assert.Equal(numbers, problems.Select(p => p.GetProperty("number").GetInt32()));
+        Assert.All(problems, p => Assert.Equal("#/password", p.GetProperty("pointer").GetString()));
+        Assert.Equal(0, await CountAsync(username));
     }
 
     [Fact]

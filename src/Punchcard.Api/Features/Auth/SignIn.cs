@@ -14,7 +14,7 @@ public static class SignIn
 {
     public sealed record Request(
         [property: Required, MaxLength(AccountColumns.Username)] string Username,
-        [property: Required, MaxLength(Passwords.MaxLength)] string Password
+        [property: Required, MaxLength(PasswordRules.MaxLength)] string Password
     );
 
     public sealed record Response(long Id, string Username);
