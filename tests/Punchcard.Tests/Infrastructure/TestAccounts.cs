@@ -28,6 +28,21 @@ public static class TestAccounts
             .Services.GetRequiredService<IServiceScopeFactory>()
             .RunAsync((db, _) => db.CallAsync(AccountsCreate.WithPassword(username, password), ct), ct);
 
+    /// <summary>The role codes of an account, sorted.</summary>
+    public static async Task<string[]> RolesAsync(this ApiFactory api, string username)
+    {
+        await using var db = new SqlConnection(api.ConnectionString);
+        return (
+            await db.QueryAsync<string>(
+                """
+                SELECT r.role FROM app.account_roles AS r JOIN app.accounts AS a ON a.id = r.account_id
+                WHERE a.username = @username ORDER BY r.role
+                """,
+                new { username }
+            )
+        ).ToArray();
+    }
+
     public static async Task<long> SystemAccountIdAsync(this ApiFactory api) =>
         await api.QuerySingleAsync<long>(
             "SELECT id FROM app.accounts WHERE username = @username",

@@ -15,6 +15,8 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
     /// <summary>app.seed_accounts(): the accounts the seed creates, how many there should be and how many there are.</summary>
     public IQueryable<SeedAccountRow> SeedAccounts() => FromExpression(() => SeedAccounts());
 
+    public IQueryable<SeedAccountRoleRow> SeedAccountRoles() => FromExpression(() => SeedAccountRoles());
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<AccountRow>(e =>
@@ -31,6 +33,16 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
         modelBuilder
             .HasDbFunction(typeof(ReadDbContext).GetMethod(nameof(SeedAccounts))!)
             .HasName("seed_accounts")
+            .HasSchema("app");
+
+        modelBuilder.Entity<SeedAccountRoleRow>(e =>
+        {
+            e.HasNoKey();
+            e.ToTable((string?)null);
+        });
+        modelBuilder
+            .HasDbFunction(typeof(ReadDbContext).GetMethod(nameof(SeedAccountRoles))!)
+            .HasName("seed_account_roles")
             .HasSchema("app");
     }
 
@@ -91,4 +103,20 @@ public sealed class SeedAccountRow
 
     [Column("existing")]
     public int Existing { get; init; }
+}
+
+/// <summary>A row of app.seed_account_roles(): a role the seed gives, and whether the account has it.</summary>
+public sealed class SeedAccountRoleRow
+{
+    [Column("username")]
+    public required string Username { get; init; }
+
+    [Column("role")]
+    public required string Role { get; init; }
+
+    [Column("account_id")]
+    public long? AccountId { get; init; }
+
+    [Column("has_role")]
+    public bool HasRole { get; init; }
 }

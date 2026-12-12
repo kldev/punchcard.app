@@ -28,5 +28,8 @@ BEGIN
 
     INSERT app.accounts (username, password_hash, changed_by) VALUES (@username, @password_hash, @user_id);
     SET @new_user_id = SCOPE_IDENTITY();
+
+    -- Every account is an employee (docs/domain.md, Roles).
+    INSERT app.account_roles (account_id, role, changed_by) VALUES (@new_user_id, 'employee', @user_id);
     SET @problems = NULL;
 END;

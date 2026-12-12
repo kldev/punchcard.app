@@ -30,7 +30,8 @@ public static class SeedKinds
 }
 
 /// <summary>
-/// Creates the accounts listed by app.seed_accounts() that do not exist yet, and the test users, as the system account
+/// Creates the accounts listed by app.seed_accounts() that do not exist yet, gives the roles of app.seed_account_roles()
+/// they miss, and creates the test users, as the system account
 /// (<see cref="SystemAccount.RunAsync{T}"/>). Runs with
 /// <c>dotnet Punchcard.Api.dll --seed</c>; running it again changes nothing.
 /// </summary>
@@ -49,6 +50,8 @@ public sealed class SeedAccounts(
         var withTestAccounts = !string.IsNullOrEmpty(seed.TestPassword);
 
         var accounts = await read.SeedAccounts().OrderBy(a => a.Username).ToListAsync(ct);
+        // Read before any write: the accounts created below are in an uncommitted transaction.
+        var roles = await read.SeedAccountRoles().Where(r => !r.HasRole).ToListAsync(ct);
         var missing = accounts.Where(a => a.Existing < a.Expected).ToList();
         if (!withTestAccounts && missing.RemoveAll(a => a.Kind == SeedKinds.Test) is > 0 and var skipped)
             logger.LogInformation(
@@ -68,23 +71,34 @@ public sealed class SeedAccounts(
             return 1;
         }
 
+        var created = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
         foreach (var account in missing)
         {
             var id = await db.CallAsync(AccountsCreate.WithPassword(account.Username, Password(account)!), ct);
+            created[account.Username] = id;
             logger.LogInformation("Seed: created {Username} (id {Id})", account.Username, id);
         }
         if (missing.Count == 0)
             logger.LogInformation("Seed: all {Count} seeded accounts exist", accounts.Count);
 
+        // A role of an account that was skipped (a test account without the test password) waits for it.
+        foreach (var role in roles)
+        {
+            if ((role.AccountId ?? created.GetValueOrDefault(role.Username)) is not (> 0 and var accountId))
+                continue;
+            await db.CallAsync(new AccountRoleAdd(accountId, role.Role), ct);
+            logger.LogInformation("Seed: {Username} is {Role}", role.Username, role.Role);
+        }
+
         if (withTestAccounts && seed.TestUsers > 0)
         {
-            var created = await db.CallAsync(
+            var testUsers = await db.CallAsync(
                 AccountsCreateTestUsers.WithPassword(seed.TestUsers, seed.TestPassword!),
                 ct
             );
             logger.LogInformation(
                 "Seed: {Created} of {Count} test users created, the rest existed",
-                created,
+                testUsers,
                 seed.TestUsers
             );
         }

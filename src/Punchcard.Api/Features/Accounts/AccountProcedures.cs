@@ -24,6 +24,20 @@ public sealed record AccountsCreate(string Username, string PasswordHash) : IPro
         new(username, Passwords.Hash(password));
 }
 
+/// <summary>app.account_role_add: gives an account a role; the result is false when it had it already.</summary>
+public sealed record AccountRoleAdd(long AccountId, string Role) : IProcedure<bool>
+{
+    public string Name => "app.account_role_add";
+
+    public DynamicParameters Parameters() =>
+        new DynamicParameters()
+            .Id("account_id", AccountId)
+            .Code("role", Role, AccountRole.Length)
+            .Output("added", DbType.Boolean);
+
+    public bool Result(DynamicParameters output) => output.Get<bool>("added");
+}
+
 /// <summary>
 /// app.accounts_create_test_users: the missing test users user00001..userNNNNN, all with one password hash (hashed once:
 /// bcrypt is slow on purpose); the result is how many it created.

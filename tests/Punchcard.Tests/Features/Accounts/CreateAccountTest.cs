@@ -40,6 +40,8 @@ public sealed class CreateAccountTest(ApiFactory api)
             )
         );
 
+        Assert.Equal(["employee"], await api.RolesAsync(username));
+
         using var newcomer = api.Client();
         var signIn = await newcomer.PostAsJsonAsync(
             ApiEndpoints.Auth.SignIn,

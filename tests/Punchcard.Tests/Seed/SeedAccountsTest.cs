@@ -23,10 +23,13 @@ public sealed class SeedAccountsTest(ApiFactory api)
         Assert.All(accounts, a => Assert.Equal(a.Kind == SeedKinds.Required ? 1 : 0, a.Existing));
         Assert.Contains(accounts, a => a.Kind == SeedKinds.Test);
         Assert.Equal(0, await TestUsersAsync(db));
+        Assert.Equal(["employee", "owner"], await api.RolesAsync("administrator"));
 
         // Local: with the test password the test employees come too; a second run changes nothing.
         Assert.Equal(0, await api.Seeder(TestPassword, TestUsers).RunAsync(Ct));
+        var roleRows = await RoleRowsAsync(db);
         Assert.Equal(0, await api.Seeder(TestPassword, TestUsers).RunAsync(Ct));
+        Assert.Equal(roleRows, await RoleRowsAsync(db));
         accounts = await api.SeedAccountsAsync(Ct);
         Assert.All(accounts, a => Assert.Equal(a.Expected, a.Existing));
 
@@ -38,6 +41,12 @@ public sealed class SeedAccountsTest(ApiFactory api)
             )
         ).ToList();
         Assert.True(Passwords.Verify(TestPassword, Assert.Single(hashes)));
+
+        // Roles: employee for every seeded account and test user, owner and manager from app.seed_account_roles().
+        Assert.Equal(["employee", "manager"], await api.RolesAsync("anna.nowak"));
+        Assert.Equal(["employee"], await api.RolesAsync("jan.kowalski"));
+        Assert.Equal(["employee"], await api.RolesAsync("user00005"));
+        Assert.Empty(await api.RolesAsync("system"));
 
         var systemId = await api.SystemAccountIdAsync();
         foreach (var account in accounts)
@@ -52,6 +61,9 @@ public sealed class SeedAccountsTest(ApiFactory api)
             Assert.Equal(systemId, changedBy);
         }
     }
+
+    private static Task<int> RoleRowsAsync(SqlConnection db) =>
+        db.QuerySingleAsync<int>("SELECT COUNT(*) FROM app.account_roles");
 
     private static Task<int> TestUsersAsync(SqlConnection db) =>
         db.QuerySingleAsync<int>(

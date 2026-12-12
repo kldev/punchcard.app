@@ -19,7 +19,7 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 
 | Number | Raised by            | Message                                             |
 |--------|----------------------|-----------------------------------------------------|
-| 50001  | `app.accounts_create`, `app.accounts_create_test_users` | The user is not set. (`@user_id` is NULL) |
+| 50001  | `app.accounts_create`, `app.accounts_create_test_users`, `app.account_role_add` | The user is not set. (`@user_id` is NULL) |
 | 50002  | `audit.audit_trigger_create` | There is no such table.                           |
 | 50003  | `audit.change_record`      | change_record is called only from audit triggers.   |
 | 50004  | `app.accounts_create_test_users` | The count of test users is 1 to 99999.      |
@@ -30,6 +30,14 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 | Number | Raised by         | Pointer       | Message                              | HTTP |
 |--------|-------------------|---------------|--------------------------------------|------|
 | 51044  | `app.accounts_create` | `#/username`  | A username has 1 to 100 characters.  | 400  |
+| 51055  | `app.account_role_add` | `#/role`     | A role is employee, manager or owner. | 400  |
+
+## Not allowed (513xx) and not found (514xx)
+
+| Number | Raised by              | Message                          | HTTP |
+|--------|------------------------|----------------------------------|------|
+| 51303  | `app.account_role_add` | Nobody changes their own roles.  | 403  |
+| 51404  | `app.account_role_add` | The account does not exist.      | 404  |
 
 ## Conflicts (519xx)
 

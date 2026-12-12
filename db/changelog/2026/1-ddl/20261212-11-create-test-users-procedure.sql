@@ -32,6 +32,9 @@ BEGIN
     ) AS n
     WHERE NOT EXISTS (SELECT 1 FROM app.accounts AS a WITH (UPDLOCK, HOLDLOCK) WHERE a.username = n.username);
 
+    INSERT app.account_roles (account_id, role, changed_by)
+    SELECT id, 'employee', @user_id FROM @new;
+
     SET @created = (SELECT COUNT(*) FROM @new);
     SET @problems = NULL;
 END;
