@@ -23,6 +23,12 @@ public interface ISessionStore
 {
     Task<SignInAccount?> FindAccountAsync(string username, CancellationToken ct);
 
+    /// <summary>
+    /// Counts a wrong password of an account that may sign in; returns the time signing in is locked until when this
+    /// attempt locked it, otherwise null.
+    /// </summary>
+    Task<DateTime?> FailedAsync(long accountId, CancellationToken ct);
+
     /// <summary>Stores a new session of the account and returns its key, for the cookie.</summary>
     Task<string> StartAsync(long accountId, CancellationToken ct);
 
@@ -36,8 +42,11 @@ public interface ISessionStore
 /// Sessions in app.sessions through app.session_*. They run before there is a person, so they go neither through
 /// DbSession (it adds @user_id) nor through the read context: the only calls by a key or a username alone.
 /// </summary>
-internal sealed class SessionStore(IOptions<DatabaseOptions> database, IOptions<SessionLifetimeOptions> options)
-    : ISessionStore
+internal sealed class SessionStore(
+    IOptions<DatabaseOptions> database,
+    IOptions<SessionLifetimeOptions> options,
+    IOptions<SignInLockOptions> signInLock
+) : ISessionStore
 {
     /// <summary>The longest key accepted; a real one is 43 characters. Longer is not a key and is not hashed.</summary>
     private const int MaxKeyLength = 64;
@@ -52,6 +61,19 @@ internal sealed class SessionStore(IOptions<DatabaseOptions> database, IOptions<
                 cancellationToken: ct
             )
         );
+    }
+
+    public async Task<DateTime?> FailedAsync(long accountId, CancellationToken ct)
+    {
+        await using var connection = database.Value.Connect();
+        var parameters = new DynamicParameters().Id("account_id", accountId);
+        parameters.Add("max_attempts", signInLock.Value.MaxFailedAttempts, DbType.Int32);
+        parameters.Add("lock_seconds", (int)signInLock.Value.LockDuration.TotalSeconds, DbType.Int32);
+        parameters.Add("locked_until", dbType: DbType.DateTime2, direction: ParameterDirection.Output);
+        await connection.CallAsync("app.sign_in_failed", parameters, ct);
+        return parameters.Get<DateTime?>("locked_until") is { } lockedUntil
+            ? DateTime.SpecifyKind(lockedUntil, DateTimeKind.Utc)
+            : null;
     }
 
     public async Task<string> StartAsync(long accountId, CancellationToken ct)

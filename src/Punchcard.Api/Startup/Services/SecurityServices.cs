@@ -17,6 +17,11 @@ public static class SecurityServices
                 .BindConfiguration("Session")
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
+            builder
+                .Services.AddOptions<SignInLockOptions>()
+                .BindConfiguration("SignIn")
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
             builder.Services.AddSingleton<ISessionStore, SessionStore>();
             return builder;
         }

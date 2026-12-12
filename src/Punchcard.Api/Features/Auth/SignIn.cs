@@ -55,8 +55,12 @@ public static class SignIn
         return TypedResults.Ok(new Response(signedIn.AccountId, signedIn.Username));
     }
 
-    /// <summary>Null for every way of failing, so the answer does not tell which one it was.</summary>
-    internal sealed class Handler(ISessionStore sessions) : ICommandHandler<Command, SignedIn?>
+    /// <summary>
+    /// Null for every way of failing, so the answer does not tell which one it was: also a locked account (wrong
+    /// passwords, <see cref="SignInLockOptions"/>), even with the right password. Only a wrong password of an account that
+    /// may sign in now is counted.
+    /// </summary>
+    internal sealed class Handler(ISessionStore sessions, ILogger<Handler> logger) : ICommandHandler<Command, SignedIn?>
     {
         /// <summary>Checked when the username does not exist, so that answer takes as long as a wrong password.</summary>
         private static readonly Lazy<string> NobodysHash = new(() => Passwords.Hash(Guid.NewGuid().ToString()));
@@ -66,13 +70,19 @@ public static class SignIn
             var account = await sessions.FindAccountAsync(command.Username, ct);
             var passwordMatches = Passwords.Verify(command.Password, account?.PasswordHash ?? NobodysHash.Value);
 
-            if (
-                account is null
-                || account.PasswordHash is null
-                || !passwordMatches
-                || !account.CanSignIn(DateTime.UtcNow)
-            )
+            if (account?.PasswordHash is null || !account.CanSignIn(DateTime.UtcNow))
                 return null;
+
+            if (!passwordMatches)
+            {
+                if (await sessions.FailedAsync(account.Id, ct) is { } lockedUntil)
+                    logger.LogWarning(
+                        "Signing in to account {AccountId} is locked until {LockedUntil} after wrong passwords",
+                        account.Id,
+                        lockedUntil
+                    );
+                return null;
+            }
 
             return new SignedIn(account.Id, command.Username, await sessions.StartAsync(account.Id, ct));
         }
