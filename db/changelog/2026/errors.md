@@ -23,6 +23,7 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 | 50002  | `audit.audit_trigger_create` | There is no such table.                           |
 | 50003  | `audit.change_record`      | change_record is called only from audit triggers.   |
 | 50004  | `app.accounts_create_test_users` | The count of test users is 1 to 99999.      |
+| 50005  | `app.session_start` | A session needs an account and a key hash.            |
 
 ## Accounts (510xx)
 

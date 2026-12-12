@@ -21,6 +21,7 @@ if (seed)
 
 {
     app.UseExceptionHandler();
+    app.UseCurrentPerson();
     app.MapPunchcardEndpoints();
     app.UseHttpsRedirection();    
 }

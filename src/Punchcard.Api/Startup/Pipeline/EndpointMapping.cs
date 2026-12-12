@@ -1,5 +1,6 @@
 using Punchcard.Api.Common;
 using Punchcard.Api.Features.Accounts;
+using Punchcard.Api.Features.Auth;
 
 namespace Punchcard.Api.Startup.Pipeline;
 
@@ -13,6 +14,9 @@ internal static class EndpointMapping
             app.MapHealthChecks(ApiEndpoints.Health);
 
             app.MapListAccounts();
+            app.MapSignIn();
+            app.MapSignOut();
+            app.MapMe();
         
             app.Map("/api/{**rest}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound));
          
