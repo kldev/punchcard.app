@@ -1,0 +1,32 @@
+# Error numbers
+
+Numbers a procedure raises, and what the API makes of them (`DbErrors`, `RefusedException`).
+
+## Ranges
+
+| Range         | Kind                                   | How it is raised                       | HTTP |
+|---------------|----------------------------------------|----------------------------------------|------|
+| 50000 – 50999 | programming error: a wrong call        | `THROW`                                | 500  |
+| 51000 – 51299 | refusal: invalid data                  | `@problems` (JSON) or `THROW`          | 400  |
+| 51300 – 51399 | refusal: not allowed                   | `THROW`                                | 403  |
+| 51400 – 51499 | refusal: not found                     | `THROW`                                | 404  |
+| 51900 – 51999 | refusal: conflict with the stored data | `THROW`                                | 409  |
+
+`@problems` holds every problem found at once: `[{ "number": 51044, "pointer": "#/username", "detail": "..." }]`.
+`pointer` is the JSON Pointer of the field in the request; a problem of the whole request has none.
+
+## Programming errors (50xxx)
+
+| Number | Raised by            | Message                                             |
+|--------|----------------------|-----------------------------------------------------|
+| 50001  | `accounts_create`    | The user is not set. (`@user_id` is NULL)           |
+| 50002  | `audit_trigger_create` | There is no such table.                           |
+| 50003  | `change_record`      | change_record is called only from audit triggers.   |
+
+## Accounts (510xx)
+
+| Number | Raised by         | Pointer       | Message                              | HTTP |
+|--------|-------------------|---------------|--------------------------------------|------|
+| 51044  | `accounts_create` | `#/username`  | A username has 1 to 100 characters.  | 400  |
+
+A taken username is not checked yet: the unique index `ux_accounts_username` raises 2627, which the API returns as 500.
