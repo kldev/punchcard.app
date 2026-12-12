@@ -489,3 +489,5 @@ $RECYCLE.BIN/
 sql.env
 notes.md
 .instructions
+# k6 results and the API log of perf/run.sh
+perf/results/
