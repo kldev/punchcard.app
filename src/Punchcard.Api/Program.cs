@@ -18,3 +18,5 @@ var app = builder.Build();
 
 await app.RunAsync();
 return 0;
+
+public partial class Program;

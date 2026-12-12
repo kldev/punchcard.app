@@ -1,6 +1,6 @@
 namespace Punchcard.Api.Common;
 
-internal class ApiEndpoints
+public class ApiEndpoints
 {
     private const string Base = "/api";
 
