@@ -14,7 +14,8 @@ public static class HandlerServices
                 // Scoped, never the default Singleton: handlers and behaviors take scoped services (DbSession).
                 options.ServiceLifetime = ServiceLifetime.Scoped;
                 options.Assemblies = [typeof(Program)];
-                options.PipelineBehaviors = [typeof(TransactionBehavior<,>)];
+                // Order = order of execution: the log wraps the transaction, so its time includes the commit.
+                options.PipelineBehaviors = [typeof(LoggingBehavior<,>), typeof(TransactionBehavior<,>)];
             });
             return builder;
         }
