@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Punchcard.Api.Common;
 using Punchcard.Api.Persistence;
 using Punchcard.Api.Security;
+using Punchcard.Api.Telemetry;
 
 namespace Punchcard.Api.Features.Accounts;
 
@@ -34,12 +35,13 @@ public static class CreateAccount
         TypedResults.Created((string?)null, await sender.Send(new Command(request.Username, request.Password), ct));
 
     /// <summary>Runs in the transaction of TransactionBehavior.</summary>
-    internal sealed class Handler(DbSession db) : ICommandHandler<Command, Response>
+    internal sealed class Handler(DbSession db, PunchcardMetrics metrics) : ICommandHandler<Command, Response>
     {
         public async ValueTask<Response> Handle(Command command, CancellationToken ct)
         {
             PasswordRules.Ensure(command.Username, command.Password);
             var id = await db.CallAsync(AccountsCreate.WithPassword(command.Username, command.Password), ct);
+            metrics.AccountCreated();
             return new Response(id, command.Username);
         }
     }

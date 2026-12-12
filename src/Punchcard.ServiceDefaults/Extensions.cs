@@ -30,7 +30,12 @@ public static class ServiceDefaults
         var telemetry = builder
             .Services.AddOpenTelemetry()
             .WithMetrics(metrics =>
-                metrics.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation().AddRuntimeInstrumentation()
+                metrics
+                    .AddAspNetCoreInstrumentation()
+                    .AddHttpClientInstrumentation()
+                    .AddRuntimeInstrumentation()
+                    // The host's own meter, named after the application (Punchcard.Api: PunchcardMetrics).
+                    .AddMeter(builder.Environment.ApplicationName)
             )
             .WithTracing(tracing =>
                 tracing

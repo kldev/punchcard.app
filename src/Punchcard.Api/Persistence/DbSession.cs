@@ -4,6 +4,7 @@ using Dapper;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
 using Punchcard.Api.Common;
+using Punchcard.Api.Telemetry;
 
 namespace Punchcard.Api.Persistence;
 
@@ -11,8 +12,12 @@ namespace Punchcard.Api.Persistence;
 /// One connection and one transaction for the writes of a request. Scoped. For every command, TransactionBehavior opens
 /// it before the handler and commits after it returns; a handler only calls procedures.
 /// </summary>
-public sealed class DbSession(IOptions<DatabaseOptions> options, ICurrentPerson person, CallLog callLog)
-    : IAsyncDisposable
+public sealed class DbSession(
+    IOptions<DatabaseOptions> options,
+    ICurrentPerson person,
+    CallLog callLog,
+    PunchcardMetrics metrics
+) : IAsyncDisposable
 {
     private bool _begun;
     private SqlConnection? _connection;
@@ -80,16 +85,12 @@ public sealed class DbSession(IOptions<DatabaseOptions> options, ICurrentPerson 
 
         var described = CallLog.Describe(parameters);
         var started = Stopwatch.GetTimestamp();
-        CallLogEntry Entry(string result, int? number = null, string? problems = null) =>
-            new(
-                person.UserId,
-                procedure,
-                described,
-                result,
-                number,
-                problems,
-                (int)Stopwatch.GetElapsedTime(started).TotalMilliseconds
-            );
+        CallLogEntry Entry(string result, int? number = null, string? problems = null)
+        {
+            var elapsed = Stopwatch.GetElapsedTime(started);
+            metrics.ProcedureCalled(procedure, result, elapsed);
+            return new(person.UserId, procedure, described, result, number, problems, (int)elapsed.TotalMilliseconds);
+        }
 
         try
         {
