@@ -21,4 +21,8 @@
     <PackageReference Include="Microsoft.Data.SqlClient" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
   </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Punchcard.ServiceDefaults/Punchcard.ServiceDefaults.csproj" />
+  </ItemGroup>
 </Project>

@@ -5,6 +5,7 @@ using Punchcard.Api.Startup.Services;
 var seed = args.Contains("--seed");
 var builder = WebApplication.CreateBuilder(args.Where(a => a != "--seed").ToArray());
 {
+    builder.AddServiceDefaults();
     builder.AddErrorHandling();
     builder.AddPersistence();
     builder.AddHandlers();

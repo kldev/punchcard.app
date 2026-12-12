@@ -4,4 +4,5 @@
   </Folder>
   <Project Path="src/Punchcard.Api/Punchcard.Api.csproj" />
   <Project Path="src/Punchcard.AppHost/Punchcard.AppHost.csproj" />
+  <Project Path="src/Punchcard.ServiceDefaults/Punchcard.ServiceDefaults.csproj" />
 </Solution>
