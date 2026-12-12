@@ -1,9 +1,9 @@
 using System.Data;
 using Dapper;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
 using Punchcard.Api.Persistence;
+using Punchcard.Api.Security;
 
 namespace Punchcard.Api.Seed;
 
@@ -12,8 +12,14 @@ public sealed class SeedOptions
     /// <summary>Password of each seeded account by username, e.g. Seed__Passwords__administrator.</summary>
     public Dictionary<string, string> Passwords { get; init; } = [];
 
-    /// <summary>One password of all test employees (Seed__TestPassword); without it they are not created.</summary>
+    /// <summary>
+    /// One password of every test account (Seed__TestPassword): the test employees and the test users. Without it no
+    /// test account is created.
+    /// </summary>
     public string? TestPassword { get; init; }
+
+    /// <summary>How many test users user00001..userNNNNN to create (Seed__TestUsers); 0 = none.</summary>
+    public int TestUsers { get; init; } = 10000;
 }
 
 /// <summary>Kinds of seeded accounts, as seed_accounts() returns them.</summary>
@@ -36,8 +42,6 @@ public sealed class SeedAccounts(
     ILogger<SeedAccounts> logger
 )
 {
-    private readonly PasswordHasher<object> _hasher = new();
-
     /// <returns>The process exit code: 0 when every seeded account exists.</returns>
     public async Task<int> RunAsync(CancellationToken ct)
     {
@@ -58,12 +62,6 @@ public sealed class SeedAccounts(
             missing = missing.Except(skipped).ToList();
         }
 
-        if (missing.Count == 0)
-        {
-            logger.LogInformation("Seed: all {Count} seeded accounts exist, nothing to do", accounts.Count);
-            return 0;
-        }
-
         var noPassword = missing.Where(a => string.IsNullOrEmpty(Password(a))).ToList();
         if (noPassword.Count > 0)
         {
@@ -81,6 +79,18 @@ public sealed class SeedAccounts(
         {
             var id = await CreateAsync(connection, transaction, systemUserId, account, ct);
             logger.LogInformation("Seed: created {Username} (id {Id})", account.Username, id);
+        }
+        if (missing.Count == 0)
+            logger.LogInformation("Seed: all {Count} seeded accounts exist", accounts.Count);
+
+        if (!string.IsNullOrEmpty(seed.Value.TestPassword) && seed.Value.TestUsers > 0)
+        {
+            var created = await CreateTestUsersAsync(connection, transaction, systemUserId, ct);
+            logger.LogInformation(
+                "Seed: {Created} of {Count} test users created, the rest existed",
+                created,
+                seed.Value.TestUsers
+            );
         }
 
         await transaction.CommitAsync(ct);
@@ -140,7 +150,7 @@ public sealed class SeedAccounts(
         var parameters = new DynamicParameters()
             .Id("user_id", systemUserId)
             .Text("username", account.Username, 100)
-            .Code("password_hash", _hasher.HashPassword(new object(), Password(account)!), 255)
+            .Code("password_hash", Passwords.Hash(Password(account)!), 255)
             .Output("new_user_id", DbType.Int64)
             .Output("problems", DbType.String, -1);
 
@@ -158,5 +168,32 @@ public sealed class SeedAccounts(
             throw DbErrors.FromJson(json);
 
         return parameters.Get<long>("new_user_id");
+    }
+
+    /// <summary>user00001..userNNNNN, one bcrypt hash of the test password for all: hashing each one would take minutes.</summary>
+    private async Task<int> CreateTestUsersAsync(
+        SqlConnection connection,
+        SqlTransaction transaction,
+        long systemUserId,
+        CancellationToken ct
+    )
+    {
+        var parameters = new DynamicParameters()
+            .Id("user_id", systemUserId)
+            .Code("password_hash", Passwords.Hash(seed.Value.TestPassword!), 255)
+            .Int("count", seed.Value.TestUsers)
+            .Output("created", DbType.Int32);
+
+        await connection.ExecuteAsync(
+            new CommandDefinition(
+                "accounts_create_test_users",
+                parameters,
+                transaction,
+                commandType: CommandType.StoredProcedure,
+                commandTimeout: 300,
+                cancellationToken: ct
+            )
+        );
+        return parameters.Get<int>("created");
     }
 }

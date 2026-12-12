@@ -1,0 +1,35 @@
+--liquibase formatted sql
+
+--changeset developer:20261212-11-create-test-users-procedure splitStatements:false
+--comment: create test users procedure
+
+-- Test users user00001..user<count>, all with one password hash (hashed once in C#: bcrypt is slow on purpose).
+-- Creates only the ones missing, so running it again changes nothing. Not a production project.
+CREATE OR ALTER PROCEDURE accounts_create_test_users
+    @user_id bigint,
+    @password_hash varchar(255),
+    @count int = 10000,
+    @created int = NULL OUTPUT
+AS
+BEGIN
+    SET NOCOUNT, XACT_ABORT ON;
+
+    IF @user_id IS NULL
+        THROW 50001, N'The user is not set.', 1;
+
+    IF @count IS NULL OR @count NOT BETWEEN 1 AND 99999
+        THROW 50004, N'The count of test users is 1 to 99999.', 1;
+
+    DECLARE @new TABLE (id bigint NOT NULL);
+
+    INSERT accounts (username, password_hash, changed_by)
+    OUTPUT inserted.id INTO @new (id)
+    SELECT n.username, @password_hash, @user_id
+    FROM (
+        SELECT CONCAT(N'user', RIGHT(CONCAT('0000', s.value), 5)) AS username
+        FROM GENERATE_SERIES(1, @count) AS s
+    ) AS n
+    WHERE NOT EXISTS (SELECT 1 FROM accounts AS a WITH (UPDLOCK, HOLDLOCK) WHERE a.username = n.username);
+
+    SET @created = (SELECT COUNT(*) FROM @new);
+END;
