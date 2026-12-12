@@ -35,7 +35,8 @@ public interface ISessionStore
 /// Sessions in app.sessions through app.session_*. They run before there is a person, so they go neither through
 /// DbSession (it adds @user_id) nor through the read context: the only calls by a key or a username alone.
 /// </summary>
-internal sealed class SessionStore(IOptions<DatabaseOptions> database, IOptions<SessionLifetimeOptions> options) : ISessionStore
+internal sealed class SessionStore(IOptions<DatabaseOptions> database, IOptions<SessionLifetimeOptions> options)
+    : ISessionStore
 {
     /// <summary>The longest key accepted; a real one is 43 characters. Longer is not a key and is not hashed.</summary>
     private const int MaxKeyLength = 64;

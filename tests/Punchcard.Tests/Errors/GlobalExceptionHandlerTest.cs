@@ -24,20 +24,21 @@ public sealed class GlobalExceptionHandlerTest : IAsyncLifetime
 
         _app = builder.Build();
         _app.UseExceptionHandler();
-        _app.MapGet(
-            "/invalid",
-            () =>
-            {
-                throw new RefusedException(
-                    [
-                        new Problem(51044, "#/username", "A username has 1 to 100 characters."),
-                        new Problem(51045, "#/password", "A password has at least 12 characters."),
-                    ]
-                );
-            }
-        );
-        _app.MapGet("/taken", () => { throw new RefusedException([new Problem(51901, null, "This username is already taken.")]); });
-        _app.MapGet("/bug", () => { throw new InvalidOperationException("secret connection detail"); });
+        _app.MapGet("/invalid", () =>
+        {
+            throw new RefusedException([
+                new Problem(51044, "#/username", "A username has 1 to 100 characters."),
+                new Problem(51045, "#/password", "A password has at least 12 characters."),
+            ]);
+        });
+        _app.MapGet("/taken", () =>
+        {
+            throw new RefusedException([new Problem(51901, null, "This username is already taken.")]);
+        });
+        _app.MapGet("/bug", () =>
+        {
+            throw new InvalidOperationException("secret connection detail");
+        });
 
         await _app.StartAsync(Ct);
         _client = _app.GetTestClient();

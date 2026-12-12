@@ -12,7 +12,10 @@ namespace Punchcard.Api.Features.Auth;
 /// </summary>
 public static class SignIn
 {
-    public sealed record Request([property: Required, MaxLength(100)] string Username, [property: Required, MaxLength(200)] string Password);
+    public sealed record Request(
+        [property: Required, MaxLength(100)] string Username,
+        [property: Required, MaxLength(200)] string Password
+    );
 
     public sealed record Response(long Id, string Username);
 

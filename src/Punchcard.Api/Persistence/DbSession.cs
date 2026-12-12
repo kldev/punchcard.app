@@ -48,7 +48,11 @@ public sealed class DbSession(IOptions<DatabaseOptions> options, ICurrentPerson 
     /// collected problems into one refusal, writes the call to the call log, and returns the parameters, so the caller
     /// reads its outputs.
     /// </summary>
-    public async Task<DynamicParameters> ExecuteAsync(string procedure, DynamicParameters parameters, CancellationToken ct)
+    public async Task<DynamicParameters> ExecuteAsync(
+        string procedure,
+        DynamicParameters parameters,
+        CancellationToken ct
+    )
     {
         if (_connection is null || _transaction is null)
             throw new InvalidOperationException("Writes run inside a command. Was this called from a query?");
@@ -60,8 +64,15 @@ public sealed class DbSession(IOptions<DatabaseOptions> options, ICurrentPerson 
         var described = CallLog.Describe(parameters);
         var started = Stopwatch.GetTimestamp();
         CallLogEntry Entry(string result, int? number = null, string? problems = null) =>
-            new(person.UserId, procedure, described, result, number, problems,
-                (int)Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+            new(
+                person.UserId,
+                procedure,
+                described,
+                result,
+                number,
+                problems,
+                (int)Stopwatch.GetElapsedTime(started).TotalMilliseconds
+            );
 
         try
         {

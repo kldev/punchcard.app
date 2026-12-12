@@ -12,7 +12,11 @@ public static class SecurityServices
             // One object per request: the middleware fills it as CurrentPerson, everybody else sees it as ICurrentPerson.
             builder.Services.AddScoped<CurrentPerson>();
             builder.Services.AddScoped<ICurrentPerson>(sp => sp.GetRequiredService<CurrentPerson>());
-            builder.Services.AddOptions<SessionLifetimeOptions>().BindConfiguration("Session").ValidateDataAnnotations().ValidateOnStart();
+            builder
+                .Services.AddOptions<SessionLifetimeOptions>()
+                .BindConfiguration("Session")
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
             builder.Services.AddSingleton<ISessionStore, SessionStore>();
             return builder;
         }

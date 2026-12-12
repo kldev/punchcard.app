@@ -1,4 +1,3 @@
-
 using Punchcard.Api.Health;
 
 namespace Punchcard.Api.Startup.Services;
@@ -9,9 +8,7 @@ public static class HealthChecksServices
     {
         public WebApplicationBuilder AddHealthChecks()
         {
-           builder
-                .Services.AddHealthChecks()
-                .AddCheck<SqlHealthCheck>("sql-server", tags: [HealthTags.Ready]);
+            builder.Services.AddHealthChecks().AddCheck<SqlHealthCheck>("sql-server", tags: [HealthTags.Ready]);
             return builder;
         }
     }

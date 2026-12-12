@@ -11,10 +11,14 @@ public static class Me
 {
     public sealed record Response(long Id, string Username);
 
-    public static async Task<Results<Ok<Response>, NotFound>> Handle(ICurrentPerson person, ReadDbContext db, CancellationToken ct)
+    public static async Task<Results<Ok<Response>, NotFound>> Handle(
+        ICurrentPerson person,
+        ReadDbContext db,
+        CancellationToken ct
+    )
     {
-        var account = await db.Accounts
-            .Where(a => a.Id == person.UserId)
+        var account = await db
+            .Accounts.Where(a => a.Id == person.UserId)
             .Select(a => new Response(a.Id, a.Username))
             .SingleOrDefaultAsync(ct);
         return account is null ? TypedResults.NotFound() : TypedResults.Ok(account);

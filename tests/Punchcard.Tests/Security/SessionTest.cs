@@ -22,7 +22,9 @@ public sealed class SessionTest(ApiFactory api)
 
     // https: the cookie is Secure. No cookie container: the tests read Set-Cookie and send the key themselves.
     private HttpClient Client() =>
-        api.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), HandleCookies = false });
+        api.CreateClient(
+            new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), HandleCookies = false }
+        );
 
     private async Task<(long Id, string Username)> CreateAccountAsync()
     {
@@ -35,7 +37,14 @@ public sealed class SessionTest(ApiFactory api)
             .Code("password_hash", Passwords.Hash(Password), 255)
             .Output("new_user_id", DbType.Int64)
             .Output("problems", DbType.String, -1);
-        await db.ExecuteAsync(new CommandDefinition("app.accounts_create", parameters, commandType: CommandType.StoredProcedure, cancellationToken: Ct));
+        await db.ExecuteAsync(
+            new CommandDefinition(
+                "app.accounts_create",
+                parameters,
+                commandType: CommandType.StoredProcedure,
+                cancellationToken: Ct
+            )
+        );
         return (parameters.Get<long>("new_user_id"), username);
     }
 
@@ -84,9 +93,13 @@ public sealed class SessionTest(ApiFactory api)
 
         // The database holds the hash of the key, never the key.
         await using var db = new SqlConnection(api.ConnectionString);
-        var hashes = (await db.QueryAsync<byte[]>("SELECT key_hash FROM app.sessions WHERE account_id = @id", new { id })).ToList();
+        var hashes = (
+            await db.QueryAsync<byte[]>("SELECT key_hash FROM app.sessions WHERE account_id = @id", new { id })
+        ).ToList();
         Assert.Equal(SessionKeys.Hash(key), Assert.Single(hashes));
-        Assert.NotNull(await db.QuerySingleAsync<DateTime?>("SELECT last_sign_in_at FROM app.accounts WHERE id = @id", new { id }));
+        Assert.NotNull(
+            await db.QuerySingleAsync<DateTime?>("SELECT last_sign_in_at FROM app.accounts WHERE id = @id", new { id })
+        );
     }
 
     [Theory]
@@ -161,12 +174,24 @@ public sealed class SessionTest(ApiFactory api)
         var (_, key) = await SignInAsync(username, Password);
         await using var db = new SqlConnection(api.ConnectionString);
 
-        await ExecuteAsync("UPDATE app.sessions SET last_used_at = DATEADD(MINUTE, -5, SYSUTCDATETIME()) WHERE account_id = @id", new { id });
+        await ExecuteAsync(
+            "UPDATE app.sessions SET last_used_at = DATEADD(MINUTE, -5, SYSUTCDATETIME()) WHERE account_id = @id",
+            new { id }
+        );
         Assert.Equal(HttpStatusCode.OK, (await MeAsync(key)).StatusCode);
-        var moved = await db.QuerySingleAsync<DateTime>("SELECT last_used_at FROM app.sessions WHERE account_id = @id", new { id });
+        var moved = await db.QuerySingleAsync<DateTime>(
+            "SELECT last_used_at FROM app.sessions WHERE account_id = @id",
+            new { id }
+        );
         Assert.True(moved > DateTime.UtcNow.AddMinutes(-1));
 
         Assert.Equal(HttpStatusCode.OK, (await MeAsync(key)).StatusCode);
-        Assert.Equal(moved, await db.QuerySingleAsync<DateTime>("SELECT last_used_at FROM app.sessions WHERE account_id = @id", new { id }));
+        Assert.Equal(
+            moved,
+            await db.QuerySingleAsync<DateTime>(
+                "SELECT last_used_at FROM app.sessions WHERE account_id = @id",
+                new { id }
+            )
+        );
     }
 }

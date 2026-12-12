@@ -7,11 +7,12 @@ public sealed class RefusedException(IReadOnlyList<Problem> problems) : Exceptio
 {
     public IReadOnlyList<Problem> Problems { get; } = problems;
 
-    public int Status => Problems[0].Number switch
-    {
-        >= 51300 and <= 51399 => 403,
-        >= 51400 and <= 51499 => 404,
-        >= 51900 and <= 51999 => 409,
-        _ => 400,
-    };
+    public int Status =>
+        Problems[0].Number switch
+        {
+            >= 51300 and <= 51399 => 403,
+            >= 51400 and <= 51499 => 404,
+            >= 51900 and <= 51999 => 409,
+            _ => 400,
+        };
 }

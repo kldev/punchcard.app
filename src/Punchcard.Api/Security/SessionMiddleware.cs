@@ -9,8 +9,10 @@ internal sealed class SessionMiddleware(RequestDelegate next)
 {
     public async Task InvokeAsync(HttpContext context, ISessionStore sessions, CurrentPerson person)
     {
-        if (context.Request.Cookies[SessionCookie.Name] is { Length: > 0 } key
-            && await sessions.CheckAsync(key, context.RequestAborted) is { } session)
+        if (
+            context.Request.Cookies[SessionCookie.Name] is { Length: > 0 } key
+            && await sessions.CheckAsync(key, context.RequestAborted) is { } session
+        )
         {
             person.SignedIn(session.AccountId, session.Roles);
         }

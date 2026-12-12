@@ -2,7 +2,6 @@ using Punchcard.Api.Seed;
 using Punchcard.Api.Startup.Pipeline;
 using Punchcard.Api.Startup.Services;
 
-
 var seed = args.Contains("--seed");
 var builder = WebApplication.CreateBuilder(args.Where(a => a != "--seed").ToArray());
 {
@@ -23,7 +22,7 @@ if (seed)
     app.UseExceptionHandler();
     app.UseCurrentPerson();
     app.MapPunchcardEndpoints();
-    app.UseHttpsRedirection();    
+    app.UseHttpsRedirection();
 }
 
 await app.RunAsync();

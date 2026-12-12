@@ -8,8 +8,10 @@ namespace Punchcard.Api.Errors;
 /// error: its status comes from the number's range and the body lists every problem; it is not logged as an error.
 /// Anything else is a 500 without details, logged here: since .NET 10 the middleware does not log a handled exception.
 /// </summary>
-internal sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails, ILogger<GlobalExceptionHandler> logger)
-    : IExceptionHandler
+internal sealed class GlobalExceptionHandler(
+    IProblemDetailsService problemDetails,
+    ILogger<GlobalExceptionHandler> logger
+) : IExceptionHandler
 {
     /// <summary>The client closed the connection; nobody reads the answer (nginx's code).</summary>
     private const int ClientClosedRequest = 499;
@@ -35,7 +37,12 @@ internal sealed class GlobalExceptionHandler(IProblemDetailsService problemDetai
         }
         else
         {
-            logger.LogError(exception, "Unhandled exception on {Method} {Path}", http.Request.Method, http.Request.Path);
+            logger.LogError(
+                exception,
+                "Unhandled exception on {Method} {Path}",
+                http.Request.Method,
+                http.Request.Path
+            );
             problem = new ProblemDetails
             {
                 Status = StatusCodes.Status500InternalServerError,

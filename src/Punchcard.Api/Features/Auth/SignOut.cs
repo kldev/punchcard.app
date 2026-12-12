@@ -7,7 +7,12 @@ namespace Punchcard.Api.Features.Auth;
 /// <summary>POST /api/auth/sign-out: ends the session of the cookie and removes the cookie. Without a session, too.</summary>
 public static class SignOut
 {
-    public static async Task<NoContent> Handle(HttpRequest request, HttpResponse response, ISessionStore sessions, CancellationToken ct)
+    public static async Task<NoContent> Handle(
+        HttpRequest request,
+        HttpResponse response,
+        ISessionStore sessions,
+        CancellationToken ct
+    )
     {
         if (request.Cookies[SessionCookie.Name] is { Length: > 0 } key)
             await sessions.EndAsync(key, ct);

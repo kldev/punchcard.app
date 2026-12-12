@@ -17,9 +17,9 @@ internal static class EndpointMapping
             app.MapSignIn();
             app.MapSignOut();
             app.MapMe();
-        
+
             app.Map("/api/{**rest}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound));
-         
+
             return app;
         }
     }

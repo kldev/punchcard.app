@@ -52,7 +52,9 @@ public sealed class SeedAccounts(
         var accounts = await ReadAsync(connection, transaction, ct);
         var missing = accounts.Where(a => a.Existing < a.Expected).ToList();
 
-        var skipped = missing.Where(a => a.Kind == SeedKinds.Test && string.IsNullOrEmpty(seed.Value.TestPassword)).ToList();
+        var skipped = missing
+            .Where(a => a.Kind == SeedKinds.Test && string.IsNullOrEmpty(seed.Value.TestPassword))
+            .ToList();
         if (skipped.Count > 0)
         {
             logger.LogInformation(
@@ -115,8 +117,8 @@ public sealed class SeedAccounts(
     /// <summary>The account's own password; a test employee without one takes the shared test password.</summary>
     private string? Password(SeedAccount account) =>
         seed.Value.Passwords.FirstOrDefault(p =>
-                string.Equals(p.Key, account.Username, StringComparison.OrdinalIgnoreCase)
-            ).Value
+            string.Equals(p.Key, account.Username, StringComparison.OrdinalIgnoreCase)
+        ).Value
         ?? (account.Kind == SeedKinds.Test ? seed.Value.TestPassword : null);
 
     private static async Task<long> SystemUserAsync(

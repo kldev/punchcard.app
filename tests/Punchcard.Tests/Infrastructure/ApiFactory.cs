@@ -1,21 +1,21 @@
+using Dapper;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Networks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Testcontainers.MsSql;
-using Dapper;
 using Microsoft.Data.SqlClient;
+using Testcontainers.MsSql;
 
 namespace Punchcard.Tests.Infrastructure;
 
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private const string Database = "punchcard";
-        
+
     private const string Password = "SqlServer@Password";
 
     public const string AdministratorPassword = "Administrator@Password";
-    
+
     private readonly INetwork _network = new NetworkBuilder().Build();
     private readonly MsSqlContainer _sql;
 
@@ -33,20 +33,17 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     /// <summary>Connection string to the application database (the container's default is master).</summary>
     public string ConnectionString =>
-        new SqlConnectionStringBuilder(_sql.GetConnectionString())
-        {
-            InitialCatalog = Database,
-        }.ConnectionString;
+        new SqlConnectionStringBuilder(_sql.GetConnectionString()) { InitialCatalog = Database }.ConnectionString;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        
+
         builder.UseSetting("Database:ConnectionString", ConnectionString);
         builder.UseSetting("OpenApi:Enabled", "true");
         builder.UseSetting("Seed:Passwords:administrator", AdministratorPassword);
-        
     }
+
     public async ValueTask InitializeAsync()
     {
         await _network.CreateAsync();
@@ -54,7 +51,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await CreateDatabaseAsync();
         await MigrateAsync();
     }
-    
+
     private async Task CreateDatabaseAsync()
     {
         await using var db = new SqlConnection(_sql.GetConnectionString());
@@ -70,7 +67,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
         await db.ExecuteAsync(sql);
     }
-    
+
     private async Task MigrateAsync()
     {
         var image = new ImageFromDockerfileBuilder()
@@ -107,7 +104,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             await liquibase.DisposeAsync();
         }
     }
-    
+
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
@@ -117,11 +114,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public static string RepositoryRoot()
     {
-        for (
-            var dir = new DirectoryInfo(AppContext.BaseDirectory);
-            dir is not null;
-            dir = dir.Parent
-        )
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
             if (File.Exists(Path.Combine(dir.FullName, "Punchcard.slnx")))
                 return dir.FullName;
         throw new InvalidOperationException("Punchcard.slnx not found above the test output.");

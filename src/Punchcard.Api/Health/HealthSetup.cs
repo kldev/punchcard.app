@@ -4,7 +4,6 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using Punchcard.Api.Persistence;
 
-
 namespace Punchcard.Api.Health;
 
 public static class HealthTags

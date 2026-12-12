@@ -30,8 +30,10 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
     public override int SaveChanges(bool acceptAllChangesOnSuccess) =>
         throw new InvalidOperationException("ReadDbContext only reads; writes are procedures through DbSession.");
 
-    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default) =>
-        throw new InvalidOperationException("ReadDbContext only reads; writes are procedures through DbSession.");
+    public override Task<int> SaveChangesAsync(
+        bool acceptAllChangesOnSuccess,
+        CancellationToken cancellationToken = default
+    ) => throw new InvalidOperationException("ReadDbContext only reads; writes are procedures through DbSession.");
 }
 
 public sealed class UtcDateTimeConverter()
@@ -40,11 +42,24 @@ public sealed class UtcDateTimeConverter()
 /// <summary>A row of the view account_list.</summary>
 public sealed class AccountRow
 {
-    [Column("id")] public long Id { get; init; }
-    [Column("username")] public required string Username { get; init; }
-    [Column("status")] public required string Status { get; init; }
-    [Column("failed_attempts")] public short FailedAttempts { get; init; }
-    [Column("locked_until")] public DateTime? LockedUntil { get; init; }
-    [Column("last_sign_in_at")] public DateTime? LastSignInAt { get; init; }
-    [Column("changed_at")] public DateTime? ChangedAt { get; init; }
+    [Column("id")]
+    public long Id { get; init; }
+
+    [Column("username")]
+    public required string Username { get; init; }
+
+    [Column("status")]
+    public required string Status { get; init; }
+
+    [Column("failed_attempts")]
+    public short FailedAttempts { get; init; }
+
+    [Column("locked_until")]
+    public DateTime? LockedUntil { get; init; }
+
+    [Column("last_sign_in_at")]
+    public DateTime? LastSignInAt { get; init; }
+
+    [Column("changed_at")]
+    public DateTime? ChangedAt { get; init; }
 }

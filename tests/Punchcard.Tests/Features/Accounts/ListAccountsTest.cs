@@ -40,7 +40,10 @@ public sealed class ListAccountsTest(ApiFactory api)
                 )
             );
         // No procedure disables an account yet.
-        await db.ExecuteAsync("UPDATE app.accounts SET status = 'disabled' WHERE username = @u", new { u = $"{prefix}.b" });
+        await db.ExecuteAsync(
+            "UPDATE app.accounts SET status = 'disabled' WHERE username = @u",
+            new { u = $"{prefix}.b" }
+        );
         return prefix;
     }
 
@@ -92,7 +95,9 @@ public sealed class ListAccountsTest(ApiFactory api)
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadAsStringAsync(Ct);
 
-        Assert.True(JsonDocument.Parse(body).RootElement.GetProperty("content").GetArrayLength() <= Slices.DefaultPageSize);
+        Assert.True(
+            JsonDocument.Parse(body).RootElement.GetProperty("content").GetArrayLength() <= Slices.DefaultPageSize
+        );
         Assert.DoesNotContain("secret-hash", body);
         Assert.DoesNotContain("password", body, StringComparison.OrdinalIgnoreCase);
     }
@@ -119,15 +124,12 @@ public sealed class ListAccountsTest(ApiFactory api)
         await using var scope = api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<ReadDbContext>();
 
-        Assert.All(
-            db.Model.GetEntityTypes(),
-            e =>
-            {
-                Assert.Null(e.FindPrimaryKey());
-                Assert.Null(e.GetTableName());
-                Assert.NotNull(e.GetViewName() ?? e.GetFunctionName());
-            }
-        );
+        Assert.All(db.Model.GetEntityTypes(), e =>
+        {
+            Assert.Null(e.FindPrimaryKey());
+            Assert.Null(e.GetTableName());
+            Assert.NotNull(e.GetViewName() ?? e.GetFunctionName());
+        });
         await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync(Ct));
     }
 }
