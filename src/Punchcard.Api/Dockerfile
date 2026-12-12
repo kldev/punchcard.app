@@ -1,7 +1,7 @@
 # Build context: the repository root (docker compose: context ., dockerfile src/Punchcard.Api/Dockerfile).
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
-COPY global.json ./
+COPY global.json nuget.config Directory.Packages.props ./
 COPY src/Punchcard.Api/Punchcard.Api.csproj src/Punchcard.Api/
 RUN dotnet restore src/Punchcard.Api/Punchcard.Api.csproj
 COPY src/Punchcard.Api/ src/Punchcard.Api/
