@@ -13,6 +13,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     private const string Database = "punchcard";
         
     private const string Password = "SqlServer@Password";
+
+    public const string AdministratorPassword = "Administrator@Password";
     
     private readonly INetwork _network = new NetworkBuilder().Build();
     private readonly MsSqlContainer _sql;
@@ -42,6 +44,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         
         builder.UseSetting("Database:ConnectionString", ConnectionString);
         builder.UseSetting("OpenApi:Enabled", "true");
+        builder.UseSetting("Seed:Passwords:administrator", AdministratorPassword);
         
     }
     public async ValueTask InitializeAsync()
@@ -59,7 +62,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         // No GO: it is a sqlcmd/SSMS batch separator, not T-SQL.
         var sql = $"""
             SET NOCOUNT ON;
-            IF DB_ID(N'{Database}') IS NULL
+            IF NOT EXISTS (SELECT 1 FROM sys.databases WHERE name = N'{Database}')
             BEGIN
                 CREATE DATABASE [{Database}];
             END;
