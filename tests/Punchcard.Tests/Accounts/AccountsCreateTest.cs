@@ -1,4 +1,5 @@
-using Microsoft.Data.SqlClient;
+using Microsoft.AspNetCore.Http;
+using Punchcard.Api.Errors;
 using Punchcard.Tests.Infrastructure;
 
 namespace Punchcard.Tests.Accounts;
@@ -12,9 +13,10 @@ public sealed class AccountsCreateTest(ApiFactory api)
         var username = TestAccounts.NewUsername("taken");
         await api.CreateAccountAsync(username, Ct);
 
-        var e = await Assert.ThrowsAsync<SqlException>(() => api.CreateAccountAsync(username, Ct));
+        var refused = await Assert.ThrowsAsync<RefusedException>(() => api.CreateAccountAsync(username, Ct));
 
-        Assert.Equal(51901, e.Number);
+        Assert.Equal(51901, refused.Problems[0].Number);
+        Assert.Equal(StatusCodes.Status409Conflict, refused.Status);
         Assert.Equal(
             1,
             await api.QuerySingleAsync<int>(

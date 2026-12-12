@@ -1,8 +1,6 @@
-using System.Data;
-using Dapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Punchcard.Api.Common;
+using Punchcard.Api.Features.Accounts;
 using Punchcard.Api.Persistence;
 using Punchcard.Api.Persistence.Read;
 using Punchcard.Api.Security;
@@ -32,8 +30,8 @@ public static class SeedKinds
 }
 
 /// <summary>
-/// Creates the accounts listed by app.seed_accounts() that do not exist yet, and the test users, as the system account:
-/// through DbSession like any request, so in one transaction and in the call log. Runs with
+/// Creates the accounts listed by app.seed_accounts() that do not exist yet, and the test users, as the system account
+/// (<see cref="SystemAccount.RunAsync{T}"/>). Runs with
 /// <c>dotnet Punchcard.Api.dll --seed</c>; running it again changes nothing.
 /// </summary>
 public sealed class SeedAccounts(
@@ -42,16 +40,13 @@ public sealed class SeedAccounts(
     ILogger<SeedAccounts> logger
 )
 {
-    private const string SystemAccount = "system";
-
     /// <returns>The process exit code: 0 when every seeded account exists.</returns>
-    public async Task<int> RunAsync(CancellationToken ct)
+    public Task<int> RunAsync(CancellationToken ct) => scopes.RunAsync((db, read) => SeedAsync(db, read, ct), ct);
+
+    private async Task<int> SeedAsync(DbSession db, ReadDbContext read, CancellationToken ct)
     {
         var seed = options.Value;
         var withTestAccounts = !string.IsNullOrEmpty(seed.TestPassword);
-
-        await using var scope = scopes.CreateAsyncScope();
-        var read = scope.ServiceProvider.GetRequiredService<ReadDbContext>();
 
         var accounts = await read.SeedAccounts().OrderBy(a => a.Username).ToListAsync(ct);
         var missing = accounts.Where(a => a.Existing < a.Expected).ToList();
@@ -73,54 +68,27 @@ public sealed class SeedAccounts(
             return 1;
         }
 
-        var systemId = await read
-            .Accounts.Where(a => a.Username == SystemAccount)
-            .Select(a => (long?)a.Id)
-            .SingleOrDefaultAsync(ct)
-            ?? throw new InvalidOperationException("There is no system account. Did the migrations run?");
-        scope.ServiceProvider.GetRequiredService<CurrentPerson>().SignedIn(systemId);
-
-        var db = scope.ServiceProvider.GetRequiredService<DbSession>();
-        await db.BeginAsync(ct);
-
         foreach (var account in missing)
         {
-            var created = await db.ExecuteAsync(
-                "app.accounts_create",
-                new DynamicParameters()
-                    .Text("username", account.Username, AccountColumns.Username)
-                    .Code("password_hash", Passwords.Hash(Password(account)!), AccountColumns.PasswordHash)
-                    .Output("new_user_id", DbType.Int64),
-                ct
-            );
-            logger.LogInformation(
-                "Seed: created {Username} (id {Id})",
-                account.Username,
-                created.Get<long>("new_user_id")
-            );
+            var id = await db.CallAsync(AccountsCreate.WithPassword(account.Username, Password(account)!), ct);
+            logger.LogInformation("Seed: created {Username} (id {Id})", account.Username, id);
         }
         if (missing.Count == 0)
             logger.LogInformation("Seed: all {Count} seeded accounts exist", accounts.Count);
 
         if (withTestAccounts && seed.TestUsers > 0)
         {
-            // One bcrypt hash for all of them: hashing each one would take minutes.
-            var created = await db.ExecuteAsync(
-                "app.accounts_create_test_users",
-                new DynamicParameters()
-                    .Code("password_hash", Passwords.Hash(seed.TestPassword!), AccountColumns.PasswordHash)
-                    .Int("count", seed.TestUsers)
-                    .Output("created", DbType.Int32),
+            var created = await db.CallAsync(
+                AccountsCreateTestUsers.WithPassword(seed.TestUsers, seed.TestPassword!),
                 ct
             );
             logger.LogInformation(
                 "Seed: {Created} of {Count} test users created, the rest existed",
-                created.Get<int>("created"),
+                created,
                 seed.TestUsers
             );
         }
 
-        await db.CommitAsync(ct);
         return 0;
     }
 

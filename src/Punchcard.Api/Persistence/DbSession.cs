@@ -38,6 +38,10 @@ public sealed class DbSession(IOptions<DatabaseOptions> options, ICurrentPerson 
         _transaction = null;
     }
 
+    /// <summary>Calls a write procedure described by its record and returns its result.</summary>
+    public async Task<TResult> CallAsync<TResult>(IProcedure<TResult> procedure, CancellationToken ct) =>
+        procedure.Result(await ExecuteAsync(procedure.Name, procedure.Parameters(), ct));
+
     /// <summary>
     /// Calls a write procedure. Adds @user_id from the session and @problems, turns a THROW from the catalogue and
     /// collected problems into one refusal, writes the call to the call log, and returns the parameters, so the caller
