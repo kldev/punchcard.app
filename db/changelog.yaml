@@ -1,0 +1,12 @@
+# The changelog, read in path order:
+#   changelog/2026/1-ddl/<yyyymmdd>-<nn>-<name>.sql   schemas, tables, indexes, triggers - run once, never edited;
+#                                                     a change is a new file
+#   changelog/modules/<nn>-<module>/views|procedures/<schema>.<name>.sql
+#                                                     one object per file, runOnChange: edit the file, it runs again
+# Runs as the application's one database user.
+databaseChangeLog:
+  - includeAll:
+      path: changelog/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true

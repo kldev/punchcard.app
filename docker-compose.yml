@@ -1,0 +1,49 @@
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/azure-sql-db-server:latest
+    hostname: mssql
+    env_file: sql.env
+    ports:
+      - "2443:1433"
+    volumes:
+      - mssql-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+  db-init:
+    image: mcr.microsoft.com/mssql/azure-sql-db-server:latest
+    depends_on:
+      mssql:
+        condition: service_healthy
+    environment:
+      # sqlcmd reads the password of -U from SQLCMDPASSWORD.
+      SQLCMDPASSWORD: ${MSSQL_SA_PASSWORD:?MSSQL_SA_PASSWORD is not set}
+      DB_NAME: punchcard   
+    volumes:
+      - ./docker/sql/init.sql:/init/init.sql:ro
+    # sqlcmd takes the variables (DB_NAME, ...) from the environment.
+    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd", "-S", "mssql", "-U", "sa", "-C", "-b", "-I", "-i", "/init/init.sql"]
+    command: []
+    restart: "no"
+
+  migrate:
+    build: ./db
+    env_file: sql.env
+    command:
+      - --url=jdbc:sqlserver://mssql;encrypt=true;databaseName=punchcard;trustServerCertificate=true;
+      - --username=sa
+      - --password=${MSSQL_SA_PASSWORD}
+      - --changelog-file=changelog.yaml
+      - update
+    depends_on:
+      mssql:
+        condition: service_healthy        
+volumes:
+  mssql-data:

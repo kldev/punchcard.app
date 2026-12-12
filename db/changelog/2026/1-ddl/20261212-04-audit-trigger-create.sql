@@ -1,0 +1,33 @@
+--liquibase formatted sql
+
+--changeset developer:20261212-03-audit-trigger-create splitStatements:false
+--comment: audit trigger create
+
+CREATE OR ALTER PROCEDURE audit_trigger_create
+    @table sysname
+AS
+BEGIN
+    SET NOCOUNT, XACT_ABORT ON;
+
+    IF OBJECT_ID(QUOTENAME(@table), N'U') IS NULL
+        THROW 50002, N'There is no such table.', 1;
+
+    DECLARE @sql nvarchar(max) = N'
+CREATE OR ALTER TRIGGER {trigger}
+ON {table}
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @old_rows nvarchar(max) = (SELECT * FROM deleted FOR JSON PATH);
+    DECLARE @new_rows nvarchar(max) = (SELECT * FROM inserted FOR JSON PATH);
+
+    EXEC change_record @trigger_id = @@PROCID, @old_rows = @old_rows, @new_rows = @new_rows;
+END;';
+
+    SET @sql = REPLACE(@sql, N'{trigger}', QUOTENAME(N'tr_' + @table + N'_audit'));
+    SET @sql = REPLACE(@sql, N'{table}', QUOTENAME(@table));
+
+    EXEC sys.sp_executesql @sql;
+END;
