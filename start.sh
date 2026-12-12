@@ -3,6 +3,24 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
+# Aspire: SQL Server, migrations, seed and the API in one dashboard. Needs no sql.env (Aspire generates the passwords).
+case "${1:-}" in
+    aspire)
+        exec aspire run --project src/Punchcard.AppHost/Punchcard.AppHost.csproj
+        ;;
+    aspire-reset)
+        read -r -p "Delete Aspire's SQL Server container and its database volume? [y/N] " answer
+        [[ "$answer" == [yY] ]] || {
+            echo "Nothing deleted."
+            exit 0
+        }
+        # Only the container on this project's volume: other Aspire projects name theirs sql-... too.
+        docker ps -aq --filter "volume=punchcard-sql-data" | xargs -r docker rm -f
+        docker volume rm -f punchcard-sql-data
+        exit 0
+        ;;
+esac
+
 ENV_FILE="./sql.env"
 
 if [[ ! -s "$ENV_FILE" ]]; then
