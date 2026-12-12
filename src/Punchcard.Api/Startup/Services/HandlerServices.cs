@@ -1,0 +1,22 @@
+using Punchcard.Api.Common.Behaviors;
+
+namespace Punchcard.Api.Startup.Services;
+
+public static class HandlerServices
+{
+    extension(WebApplicationBuilder builder)
+    {
+        /// <summary>Mediator (source-generated): the handlers of this assembly and the pipeline around them.</summary>
+        public WebApplicationBuilder AddHandlers()
+        {
+            builder.Services.AddMediator(options =>
+            {
+                // Scoped, never the default Singleton: handlers and behaviors take scoped services (DbSession).
+                options.ServiceLifetime = ServiceLifetime.Scoped;
+                options.Assemblies = [typeof(Program)];
+                options.PipelineBehaviors = [typeof(TransactionBehavior<,>)];
+            });
+            return builder;
+        }
+    }
+}

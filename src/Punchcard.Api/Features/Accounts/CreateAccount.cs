@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Mediator;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Punchcard.Api.Common;
 using Punchcard.Api.Persistence;
@@ -20,17 +21,25 @@ public static class CreateAccount
 
     public sealed record Response(long Id, string Username);
 
-    private static async Task<Created<Response>> Handle(Request request, DbSession db, CancellationToken ct)
-    {
-        PasswordRules.Ensure(request.Username, request.Password);
-        var id = await db.CallAsync(AccountsCreate.WithPassword(request.Username, request.Password), ct);
-        return TypedResults.Created((string?)null, new Response(id, request.Username));
-    }
+    public sealed record Command(string Username, string Password) : ICommand<Response>;
 
     internal static void Map(RouteGroupBuilder group) =>
         group
-            .MapPost(ApiEndpoints.Accounts.Create, Handle)
-            .WithTransaction()
+            .MapPost(ApiEndpoints.Accounts.Create, Endpoint)
             .WithName(nameof(CreateAccount))
             .WithSummary("Create an account");
+
+    private static async Task<Created<Response>> Endpoint(Request request, ISender sender, CancellationToken ct) =>
+        TypedResults.Created((string?)null, await sender.Send(new Command(request.Username, request.Password), ct));
+
+    /// <summary>Runs in the transaction of TransactionBehavior.</summary>
+    internal sealed class Handler(DbSession db) : ICommandHandler<Command, Response>
+    {
+        public async ValueTask<Response> Handle(Command command, CancellationToken ct)
+        {
+            PasswordRules.Ensure(command.Username, command.Password);
+            var id = await db.CallAsync(AccountsCreate.WithPassword(command.Username, command.Password), ct);
+            return new Response(id, command.Username);
+        }
+    }
 }

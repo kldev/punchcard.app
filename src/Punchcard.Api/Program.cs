@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args.Where(a => a != "--seed").ToArra
 {
     builder.AddErrorHandling();
     builder.AddPersistence();
+    builder.AddHandlers();
     builder.AddHealthChecks();
     builder.AddCurrentPerson();
     builder.AddSeed();
