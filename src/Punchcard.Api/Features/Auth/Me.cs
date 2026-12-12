@@ -30,7 +30,7 @@ public static class Me
         public async ValueTask<Response?> Handle(Query query, CancellationToken ct)
         {
             var account = await db
-                .Accounts.Where(a => a.Id == person.UserId)
+                .Accounts.WithId(person.UserId)
                 .Select(a => new { a.Id, a.Username })
                 .SingleOrDefaultAsync(ct);
             // The roles come with the session, as they are on this request.

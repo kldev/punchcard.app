@@ -99,32 +99,15 @@ public static class ListAccounts
     {
         public async ValueTask<SliceResponse<Response>> Handle(Query query, CancellationToken ct)
         {
-            var accounts = db.Accounts;
-
-            if (!string.IsNullOrWhiteSpace(query.Search))
-            {
-                var search = query.Search.Trim();
-                accounts = accounts.Where(a => a.Username.Contains(search));
-            }
-
-            if (query.Statuses.Count > 0)
-            {
-                var statuses = query.Statuses.ToArray();
-                accounts = accounts.Where(a => statuses.Contains(a.Status));
-            }
+            var accounts = db.Accounts.Matching(query.Search).InStatus(query.Statuses);
+            var sorted =
+                query.Sort == Sorts.LastSignInAt
+                    ? accounts.OrderBy(a => a.LastSignInAt, query.Descending)
+                    : accounts.OrderBy(a => a.Username, query.Descending);
 
             // id last: a stable order, so no row moves between slices.
-            accounts = query.Sort switch
-            {
-                Sorts.LastSignInAt when query.Descending => accounts
-                    .OrderByDescending(a => a.LastSignInAt)
-                    .ThenBy(a => a.Id),
-                Sorts.LastSignInAt => accounts.OrderBy(a => a.LastSignInAt).ThenBy(a => a.Id),
-                _ when query.Descending => accounts.OrderByDescending(a => a.Username).ThenBy(a => a.Id),
-                _ => accounts.OrderBy(a => a.Username).ThenBy(a => a.Id),
-            };
-
-            return await accounts
+            return await sorted
+                .ThenBy(a => a.Id)
                 .Select(a => new Response(a.Id, a.Username, a.Status, a.FailedAttempts, a.LockedUntil, a.LastSignInAt))
                 .ToSliceAsync(query.Page, query.PageSize, ct);
         }

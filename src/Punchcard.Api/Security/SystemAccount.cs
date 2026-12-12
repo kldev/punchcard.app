@@ -22,10 +22,7 @@ public static class SystemAccount
         await using var scope = scopes.CreateAsyncScope();
         var read = scope.ServiceProvider.GetRequiredService<ReadDbContext>();
 
-        var systemId = await read
-            .Accounts.Where(a => a.Username == Username)
-            .Select(a => (long?)a.Id)
-            .SingleOrDefaultAsync(ct)
+        var systemId = await read.Accounts.WithUsername(Username).Select(a => (long?)a.Id).SingleOrDefaultAsync(ct)
             ?? throw new InvalidOperationException("There is no system account. Did the migrations run?");
         scope.ServiceProvider.GetRequiredService<CurrentPerson>().SignedIn(systemId, []); // not a person: no role
 
