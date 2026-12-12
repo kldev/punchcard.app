@@ -16,6 +16,8 @@ const JSON_HEADERS = { headers: { 'Content-Type': 'application/json' } };
 export const options = {
   // dotnet run serves the ASP.NET Core development certificate.
   insecureSkipTLSVerify: true,
+  // k6 clears cookies after every iteration by default: keep the session cookie, a user signs in once.
+  noCookiesReset: true,
   scenarios: {
     accounts: {
       executor: 'ramping-vus',
@@ -51,7 +53,6 @@ function signIn() {
 }
 
 export default function () {
-  // The cookie jar is per virtual user and keeps the session cookie between iterations.
   if (__ITER === 0) signIn();
 
   const me = http.get(`${BASE_URL}/api/auth/me`, { tags: { name: 'me' } });
