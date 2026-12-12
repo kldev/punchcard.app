@@ -11,6 +11,11 @@ public static class ApiEndpoints
     {
         public const string List = Base + "/accounts";
         public const string Create = Base + "/accounts";
+
+        /// <summary>One role of one account: PUT gives it, DELETE takes it.</summary>
+        public const string Role = Base + "/accounts/{id:long}/roles/{role}";
+
+        public static string RoleOf(long id, string role) => $"{Base}/accounts/{id}/roles/{Uri.EscapeDataString(role)}";
     }
 
     public static class Auth

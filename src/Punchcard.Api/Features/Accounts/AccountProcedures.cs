@@ -38,6 +38,20 @@ public sealed record AccountRoleAdd(long AccountId, string Role) : IProcedure<bo
     public bool Result(DynamicParameters output) => output.Get<bool>("added");
 }
 
+/// <summary>app.account_role_remove: takes a role; false when the account did not have it.</summary>
+public sealed record AccountRoleRemove(long AccountId, string Role) : IProcedure<bool>
+{
+    public string Name => "app.account_role_remove";
+
+    public DynamicParameters Parameters() =>
+        new DynamicParameters()
+            .Id("account_id", AccountId)
+            .Code("role", Role, AccountRole.Length)
+            .Output("removed", DbType.Boolean);
+
+    public bool Result(DynamicParameters output) => output.Get<bool>("removed");
+}
+
 /// <summary>
 /// app.accounts_create_test_users: the missing test users user00001..userNNNNN, all with one password hash (hashed once:
 /// bcrypt is slow on purpose); the result is how many it created.

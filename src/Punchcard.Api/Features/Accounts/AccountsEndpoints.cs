@@ -12,5 +12,7 @@ public sealed class AccountsEndpoints : IEndpointGroup
 
         ListAccounts.Map(group);
         CreateAccount.Map(group);
+        AddAccountRole.Map(group);
+        RemoveAccountRole.Map(group);
     }
 }
