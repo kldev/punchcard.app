@@ -1,0 +1,5 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+# Formats the staged C# files with CSharpier and stages them again. No tests here, and no pre-push hook.
+dotnet husky run --group pre-commit
