@@ -26,4 +26,24 @@ var migrate = builder
     .WithArgs("update")
     .WaitFor(database);
 
+// The administrator's password: generated on the first run and kept by Aspire (Parameters:admin-password in
+// ~/.aspire/secrets/<UserSecretsId>/); the dashboard shows it under the parameter.
+var adminPassword = builder.AddParameter(
+    "admin-password",
+    new GenerateParameterDefault { MinLength = 16, Special = false },
+    secret: true,
+    persist: true
+);
+
+// The API once with --seed, as the seed service of docker compose: creates the missing seeded accounts and roles and
+// the test users (not a production project), then exits.
+var seed = builder
+    .AddDotnetProject("seed", "../Punchcard.Api/Punchcard.Api.csproj")
+    .WithArgs("--seed")
+    .WithEnvironment("Database__ConnectionString", database)
+    .WithEnvironment("Seed__Passwords__administrator", adminPassword)
+    .WithEnvironment("Seed__TestPassword", "user512!")
+    .WithEnvironment("Seed__TestUsers", "10000")
+    .WaitForCompletion(migrate);
+
 builder.Build().Run();
