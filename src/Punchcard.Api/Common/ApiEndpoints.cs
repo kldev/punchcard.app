@@ -16,6 +16,10 @@ public static class ApiEndpoints
         public const string Role = Base + "/accounts/{id:long}/roles/{role}";
 
         public static string RoleOf(long id, string role) => $"{Base}/accounts/{id}/roles/{Uri.EscapeDataString(role)}";
+
+        public const string SignIns = Base + "/accounts/{id:long}/sign-ins";
+
+        public static string SignInsOf(long id) => $"{Base}/accounts/{id}/sign-ins";
     }
 
     public static class Auth

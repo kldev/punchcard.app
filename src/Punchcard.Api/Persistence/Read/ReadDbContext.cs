@@ -12,6 +12,8 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
 {
     public IQueryable<AccountRow> Accounts => Set<AccountRow>();
 
+    public IQueryable<SignInHistoryRow> SignInHistory => Set<SignInHistoryRow>();
+
     /// <summary>app.seed_accounts(): the accounts the seed creates, how many there should be and how many there are.</summary>
     public IQueryable<SeedAccountRow> SeedAccounts() => FromExpression(() => SeedAccounts());
 
@@ -23,6 +25,12 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
         {
             e.HasNoKey();
             e.ToView("account_list", "app");
+        });
+
+        modelBuilder.Entity<SignInHistoryRow>(e =>
+        {
+            e.HasNoKey();
+            e.ToView("sign_in_history", "app");
         });
 
         modelBuilder.Entity<SeedAccountRow>(e =>

@@ -28,6 +28,9 @@ public static class SignInResult
     public const string Locked = "locked";
     public const string NotActive = "not_active";
     public const string UnknownUser = "unknown_user";
+
+    /// <summary>The results an account's history can have (unknown_user has no account).</summary>
+    public static readonly string[] OfAccount = [SignedIn, WrongPassword, Locked, NotActive];
 }
 
 /// <summary>One sign-in attempt for audit.sign_in_log: never the password, never the typed username.</summary>
