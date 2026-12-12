@@ -12,19 +12,8 @@ var sql = builder
 // Aspire creates the database when it is missing.
 var database = sql.AddDatabase("punchcard");
 
-// Liquibase from db/Dockerfile, as in docker compose: runs the changelog once and exits. Containers reach SQL Server
-// by its resource name on the container port.
-var migrate = builder
-    .AddDockerfile("migrate", "../../db")
-    .WithEnvironment(
-        "LIQUIBASE_COMMAND_URL",
-        $"jdbc:sqlserver://{sql.Resource.Name}:1433;databaseName={database.Resource.DatabaseName};encrypt=true;trustServerCertificate=true;"
-    )
-    .WithEnvironment("LIQUIBASE_COMMAND_USERNAME", "sa")
-    .WithEnvironment("LIQUIBASE_COMMAND_PASSWORD", sql.Resource.PasswordParameter)
-    .WithEnvironment("LIQUIBASE_COMMAND_CHANGELOG_FILE", "changelog.yaml")
-    .WithArgs("update")
-    .WaitFor(database);
+// Liquibase from db/Dockerfile: runs the changelog once, then exits.
+var migrate = database.AddLiquibase("migrate", "../../db");
 
 // The administrator's password: generated on the first run and kept by Aspire (Parameters:admin-password in
 // ~/.aspire/secrets/<UserSecretsId>/); the dashboard shows it under the parameter.
@@ -40,7 +29,7 @@ var adminPassword = builder.AddParameter(
 var seed = builder
     .AddDotnetProject("seed", "../Punchcard.Api/Punchcard.Api.csproj")
     .WithArgs("--seed")
-    .WithEnvironment("Database__ConnectionString", database)
+    .WithDatabase(database)
     .WithEnvironment("Seed__Passwords__administrator", adminPassword)
     .WithEnvironment("Seed__TestPassword", "user512!")
     .WithEnvironment("Seed__TestUsers", "10000")
@@ -49,7 +38,7 @@ var seed = builder
 // The API after the seed, so the accounts exist when it answers. https: the session cookie is Secure.
 builder
     .AddDotnetProject("api", "../Punchcard.Api/Punchcard.Api.csproj", options => options.LaunchProfileName = "https")
-    .WithEnvironment("Database__ConnectionString", database)
+    .WithDatabase(database)
     .WithHttpHealthCheck("/health")
     .WithUrlForEndpoint("https", url =>
     {
