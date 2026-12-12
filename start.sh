@@ -38,6 +38,7 @@ base=(docker compose -f docker-compose.yml)
 summary() {
     echo
     echo "SQL Server is up"
+    echo "dbx (database client): http://localhost:4224, server mssql:1433, user sa"
 }
 
 case "${1:-up}" in
