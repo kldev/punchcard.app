@@ -1,5 +1,7 @@
 using Punchcard.Api.Common;
 using Punchcard.Api.Common.Endpoints;
+using Punchcard.Api.Startup.Services;
+using Scalar.AspNetCore;
 
 namespace Punchcard.Api.Startup.Pipeline;
 
@@ -9,7 +11,11 @@ internal static class EndpointMapping
     {
         public WebApplication MapPunchcardEndpoints()
         {
-            app.MapOpenApi();
+            if (ApiDocs.Visible(app))
+            {
+                app.MapOpenApi(); // /openapi/v1.json
+                app.MapScalarApiReference(ApiDocs.Route, o => o.WithTitle(ApiDocs.Title));
+            }
             app.MapHealthChecks(ApiEndpoints.Health);
 
             app.MapEndpointGroups();

@@ -42,5 +42,8 @@ public static class SignIn
     }
 
     internal static void Map(RouteGroupBuilder group) =>
-        group.MapPost(ApiEndpoints.Auth.SignIn, Handle).WithName(nameof(SignIn));
+        group
+            .MapPost(ApiEndpoints.Auth.SignIn, Handle)
+            .WithName(nameof(SignIn))
+            .WithSummary("Sign in and start a session");
 }

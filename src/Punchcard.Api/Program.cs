@@ -10,6 +10,7 @@ var builder = WebApplication.CreateBuilder(args.Where(a => a != "--seed").ToArra
     builder.AddHealthChecks();
     builder.AddCurrentPerson();
     builder.AddSeed();
+    builder.AddApiDocs();
 }
 
 var app = builder.Build();

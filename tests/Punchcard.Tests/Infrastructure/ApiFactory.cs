@@ -40,7 +40,6 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Testing");
 
         builder.UseSetting("Database:ConnectionString", ConnectionString);
-        builder.UseSetting("OpenApi:Enabled", "true");
         builder.UseSetting("Seed:Passwords:administrator", AdministratorPassword);
     }
 

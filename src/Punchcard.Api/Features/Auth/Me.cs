@@ -25,5 +25,9 @@ public static class Me
     }
 
     internal static void Map(RouteGroupBuilder group) =>
-        group.MapGet(ApiEndpoints.Auth.Me, Handle).RequireSignedIn().WithName(nameof(Me));
+        group
+            .MapGet(ApiEndpoints.Auth.Me, Handle)
+            .RequireSignedIn()
+            .WithName(nameof(Me))
+            .WithSummary("Get the signed-in account");
 }

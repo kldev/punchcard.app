@@ -94,5 +94,8 @@ public static class ListAccounts
     }
 
     internal static void Map(RouteGroupBuilder group) =>
-        group.MapGet(ApiEndpoints.Accounts.List, Handle).WithName(nameof(ListAccounts));
+        group
+            .MapGet(ApiEndpoints.Accounts.List, Handle)
+            .WithName(nameof(ListAccounts))
+            .WithSummary("Get a slice of accounts");
 }

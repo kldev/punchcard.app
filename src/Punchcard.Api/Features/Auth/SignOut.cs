@@ -22,5 +22,8 @@ public static class SignOut
     }
 
     internal static void Map(RouteGroupBuilder group) =>
-        group.MapPost(ApiEndpoints.Auth.SignOut, Handle).WithName(nameof(SignOut));
+        group
+            .MapPost(ApiEndpoints.Auth.SignOut, Handle)
+            .WithName(nameof(SignOut))
+            .WithSummary("Sign out and end the session");
 }

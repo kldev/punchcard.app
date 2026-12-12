@@ -28,5 +28,9 @@ public static class CreateAccount
     }
 
     internal static void Map(RouteGroupBuilder group) =>
-        group.MapPost(ApiEndpoints.Accounts.Create, Handle).WithTransaction().WithName(nameof(CreateAccount));
+        group
+            .MapPost(ApiEndpoints.Accounts.Create, Handle)
+            .WithTransaction()
+            .WithName(nameof(CreateAccount))
+            .WithSummary("Create an account");
 }
