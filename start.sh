@@ -30,6 +30,9 @@ case "${1:-up}" in
     migrate)
         "${base[@]}" up --build --no-deps migrate
         ;;
+    seed)
+        "${base[@]}" up --build --no-deps seed
+        ;;
     logs)
         shift
         "${base[@]}" logs -f --tail 100 "$@"

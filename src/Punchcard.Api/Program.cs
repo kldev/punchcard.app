@@ -1,15 +1,23 @@
+using Punchcard.Api.Seed;
 using Punchcard.Api.Startup.Pipeline;
 using Punchcard.Api.Startup.Services;
 
 
-var builder = WebApplication.CreateBuilder(args);
+var seed = args.Contains("--seed");
+var builder = WebApplication.CreateBuilder(args.Where(a => a != "--seed").ToArray());
 {
     builder.AddPersistence();
     builder.AddHealthChecks();
     builder.AddCurrentPerson();
+    builder.AddSeed();
 }
 
 var app = builder.Build();
+
+// One-shot: create the seeded accounts and exit (docker compose service "seed").
+if (seed)
+    return await app.Services.GetRequiredService<SeedAccounts>().RunAsync(CancellationToken.None);
+
 {
 
     app.MapPunchcardEndpoints();

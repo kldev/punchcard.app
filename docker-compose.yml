@@ -43,7 +43,24 @@ services:
       - --changelog-file=changelog.yaml
       - update
     depends_on:
-      mssql:
-        condition: service_healthy        
+      db-init:
+        condition: service_completed_successfully
+
+  # One-shot: creates the accounts listed by seed_accounts() that do not exist yet, then exits.
+  seed:
+    build:
+      context: .
+      dockerfile: src/Punchcard.Api/Dockerfile
+    command: ["--seed"]
+    environment:
+      Database__ConnectionString: "Server=mssql;Database=punchcard;User ID=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=True"
+      Seed__Passwords__administrator: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is not set, run ./init.sh}
+      # Test employees (local only): empty = not created.
+      Seed__TestPassword: ${TEST_PASSWORD:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
 volumes:
   mssql-data:
