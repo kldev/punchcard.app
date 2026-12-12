@@ -46,4 +46,16 @@ var seed = builder
     .WithEnvironment("Seed__TestUsers", "10000")
     .WaitForCompletion(migrate);
 
+// The API after the seed, so the accounts exist when it answers. https: the session cookie is Secure.
+builder
+    .AddDotnetProject("api", "../Punchcard.Api/Punchcard.Api.csproj", options => options.LaunchProfileName = "https")
+    .WithEnvironment("Database__ConnectionString", database)
+    .WithHttpHealthCheck("/health")
+    .WithUrlForEndpoint("https", url =>
+    {
+        url.DisplayText = "Scalar";
+        url.Url = "/docs";
+    })
+    .WaitForCompletion(seed);
+
 builder.Build().Run();
