@@ -29,6 +29,7 @@ dotnet csharpier format .     # formatting; the Husky pre-commit hook formats st
 ./start.sh migrate | seed | logs | down | reset
 # Or Aspire: SQL Server, migrations, seed and the API in one dashboard (no sql.env)
 ./start.sh aspire             # aspire run --project src/Punchcard.AppHost
+aspire publish --project src/Punchcard.AppHost/Punchcard.AppHost.csproj -o infra   # Bicep: App Service + Azure SQL
 dotnet run --project src/Punchcard.Api   # API alone: https://localhost:7219, Scalar at /docs (Development)
 
 # Load test (k6): builds the API in Release, starts it with dotnet run, runs k6, stops the API
