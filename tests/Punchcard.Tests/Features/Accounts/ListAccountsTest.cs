@@ -1,5 +1,7 @@
 using System.Data;
+using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Dapper;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -17,19 +19,19 @@ public sealed class ListAccountsTest(ApiFactory api)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    [Fact]
-    public async Task ListReturnsAccountsWithoutThePasswordHash()
+    /// <summary>Three accounts under a prefix no other test uses: {prefix}.a, {prefix}.b (disabled), {prefix}.c.</summary>
+    private async Task<string> CreateAccountsAsync()
     {
-        var username = $"list.{Guid.NewGuid():N}"[..30];
-        await using (var db = new SqlConnection(api.ConnectionString))
-        {
-            var systemId = await db.QuerySingleAsync<long>("SELECT id FROM accounts WHERE username = N'system'");
+        var prefix = $"L{Guid.NewGuid():N}"[..12];
+        await using var db = new SqlConnection(api.ConnectionString);
+        var systemId = await db.QuerySingleAsync<long>("SELECT id FROM accounts WHERE username = N'system'");
+        foreach (var name in new[] { "c", "a", "b" })
             await db.ExecuteAsync(
                 new CommandDefinition(
                     "accounts_create",
                     new DynamicParameters()
                         .Id("user_id", systemId)
-                        .Text("username", username, 100)
+                        .Text("username", $"{prefix}.{name}", 100)
                         .Code("password_hash", "secret-hash", 255)
                         .Output("new_user_id", DbType.Int64)
                         .Output("problems", DbType.String, -1),
@@ -37,20 +39,78 @@ public sealed class ListAccountsTest(ApiFactory api)
                     cancellationToken: Ct
                 )
             );
-        }
+        // No procedure disables an account yet.
+        await db.ExecuteAsync("UPDATE accounts SET status = 'disabled' WHERE username = @u", new { u = $"{prefix}.b" });
+        return prefix;
+    }
+
+    private async Task<SliceResponse<ListAccounts.Response>> GetAsync(string query)
+    {
+        var response = await api.CreateClient().GetAsync($"{ApiEndpoints.Accounts}?{query}", Ct);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<SliceResponse<ListAccounts.Response>>(Ct))!;
+    }
+
+    private static string[] Names(SliceResponse<ListAccounts.Response> slice, string prefix) =>
+        slice.Content.Select(a => a.Username[(prefix.Length + 1)..]).ToArray();
+
+    [Fact]
+    public async Task SearchReturnsSlicesInUsernameOrder()
+    {
+        var prefix = await CreateAccountsAsync();
+
+        var first = await GetAsync($"search={prefix.ToLowerInvariant()}&pageSize=2");
+        var second = await GetAsync($"search={prefix}&pageSize=2&page=2");
+
+        Assert.Equal(["a", "b"], Names(first, prefix));
+        Assert.True(first.HasMore);
+        Assert.Equal(["c"], Names(second, prefix));
+        Assert.False(second.HasMore);
+    }
+
+    [Fact]
+    public async Task StatusFilterAndDescendingOrder()
+    {
+        var prefix = await CreateAccountsAsync();
+
+        var disabled = await GetAsync($"search={prefix}&status=disabled");
+        var active = await GetAsync($"search={prefix}&status=active&dir=desc");
+        var both = await GetAsync($"search={prefix}&status=active&status=disabled");
+
+        Assert.Equal(["b"], Names(disabled, prefix));
+        Assert.Equal("disabled", disabled.Content[0].Status);
+        Assert.Equal(["c", "a"], Names(active, prefix));
+        Assert.Equal(3, both.Content.Count);
+    }
+
+    [Fact]
+    public async Task DefaultSliceHasNoPasswordHash()
+    {
+        await CreateAccountsAsync();
 
         var response = await api.CreateClient().GetAsync(ApiEndpoints.Accounts, Ct);
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadAsStringAsync(Ct);
-        var accounts = await response.Content.ReadFromJsonAsync<List<ListAccounts.Response>>(Ct);
 
-        var account = Assert.Single(accounts!, a => a.Username == username);
-        Assert.Equal("active", account.Status);
-        Assert.Equal(0, account.FailedAttempts);
-        Assert.Contains(accounts!, a => a.Username == "system");
-        Assert.Equal(accounts!.Select(a => a.Username).Order(StringComparer.Ordinal), accounts.Select(a => a.Username));
+        Assert.True(JsonDocument.Parse(body).RootElement.GetProperty("content").GetArrayLength() <= Slices.DefaultPageSize);
         Assert.DoesNotContain("secret-hash", body);
         Assert.DoesNotContain("password", body, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData("pageSize=101", "PageSize")]
+    [InlineData("pageSize=0", "PageSize")]
+    [InlineData("page=0", "Page")]
+    [InlineData("sort=password_hash", "Sort")]
+    [InlineData("dir=up", "Dir")]
+    [InlineData("status=active&status=blocked", "Status")]
+    public async Task InvalidQueryIsBadRequestNamingTheField(string query, string field)
+    {
+        var response = await api.CreateClient().GetAsync($"{ApiEndpoints.Accounts}?{query}", Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var errors = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct)).RootElement.GetProperty("errors");
+        Assert.Contains(errors.EnumerateObject(), e => e.Name.Equals(field, StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
