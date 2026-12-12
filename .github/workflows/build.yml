@@ -1,0 +1,40 @@
+# Build, formatting check and tests. Started by hand: Actions → "Build and test" → Run workflow.
+name: Build and test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+      # No git hooks on the runner (the tests' restore installs them otherwise).
+      HUSKY: "0"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: |
+          dotnet tool restore
+          dotnet restore Punchcard.slnx
+
+      - name: Formatting (CSharpier)
+        run: dotnet csharpier check .
+
+      - name: Build
+        run: dotnet build Punchcard.slnx --no-restore -c Release
+
+      # Testcontainers starts SQL Server and builds the Liquibase image from db/Dockerfile: Docker is on the runner.
+      - name: Test
+        working-directory: tests/Punchcard.Tests
+        run: dotnet test --no-build -c Release
