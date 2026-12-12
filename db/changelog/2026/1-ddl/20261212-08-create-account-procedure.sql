@@ -23,6 +23,9 @@ BEGIN
         RETURN;
     END;
 
+    IF EXISTS (SELECT 1 FROM accounts AS a WITH (UPDLOCK, HOLDLOCK) WHERE a.username = @username)
+        THROW 51901, N'This username is already taken.', 1;
+
     INSERT accounts (username, password_hash, changed_by) VALUES (@username, @password_hash, @user_id);
     SET @new_user_id = SCOPE_IDENTITY();
     SET @problems = NULL;

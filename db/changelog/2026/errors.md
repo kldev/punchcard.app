@@ -29,4 +29,8 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 |--------|-------------------|---------------|--------------------------------------|------|
 | 51044  | `accounts_create` | `#/username`  | A username has 1 to 100 characters.  | 400  |
 
-A taken username is not checked yet: the unique index `ux_accounts_username` raises 2627, which the API returns as 500.
+## Conflicts (519xx)
+
+| Number | Raised by         | Message                          | HTTP |
+|--------|-------------------|----------------------------------|------|
+| 51901  | `accounts_create` | This username is already taken.  | 409  |
