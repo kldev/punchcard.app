@@ -491,3 +491,6 @@ notes.md
 .instructions
 # k6 results and the API log of perf/run.sh
 perf/results/
+
+# Bicep written by aspire publish (src/Punchcard.AppHost); generated again from the AppHost
+infra/
