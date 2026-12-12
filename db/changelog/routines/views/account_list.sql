@@ -9,7 +9,7 @@ SELECT
     a.id,
     a.username,
     a.status,
-    a.failed_attemtps AS failed_attempts,
+    a.failed_attempts,
     a.locked_until,
     a.last_sign_in_at,
     a.changed_at

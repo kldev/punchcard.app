@@ -13,10 +13,10 @@ internal sealed class SessionMiddleware(RequestDelegate next)
     {
         if (
             SessionCookie.Read(context.Request) is { } key
-            && await sessions.CheckAsync(key, context.RequestAborted) is { } session
+            && await sessions.CheckAsync(key, context.RequestAborted) is { } accountId
         )
         {
-            person.SignedIn(session.AccountId, session.Roles);
+            person.SignedIn(accountId);
         }
 
         await next(context);

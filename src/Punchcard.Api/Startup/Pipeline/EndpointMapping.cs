@@ -18,7 +18,8 @@ internal static class EndpointMapping
             app.MapSignOut();
             app.MapMe();
 
-            app.Map("/api/{**rest}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound));
+            // Anything else under /api is a 404 as ProblemDetails, not an empty answer.
+            app.Map(ApiEndpoints.Base + "/{**rest}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound));
 
             return app;
         }

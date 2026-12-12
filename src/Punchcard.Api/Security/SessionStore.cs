@@ -10,9 +10,6 @@ using Punchcard.Api.Persistence;
 
 namespace Punchcard.Api.Security;
 
-/// <summary>A valid session: whose it is. Roles come here when the database has them.</summary>
-public sealed record ActiveSession(long AccountId, IReadOnlyCollection<string> Roles);
-
 /// <summary>The account of a username, for checking the password.</summary>
 public sealed record SignInAccount(long Id, string? PasswordHash, string Status, DateTime? LockedUntil)
 {
@@ -27,8 +24,8 @@ public interface ISessionStore
     /// <summary>Stores a new session of the account and returns its key, for the cookie.</summary>
     Task<string> StartAsync(long accountId, CancellationToken ct);
 
-    /// <summary>The session of a cookie key, or null when it does not exist, ended, expired, was idle or the account is not active.</summary>
-    Task<ActiveSession?> CheckAsync(string key, CancellationToken ct);
+    /// <summary>The account of a cookie key's session, or null when it does not exist, ended, expired, was idle or the account is not active.</summary>
+    Task<long?> CheckAsync(string key, CancellationToken ct);
 
     Task EndAsync(string key, CancellationToken ct);
 }
@@ -70,13 +67,13 @@ internal sealed class SessionStore(IOptions<DatabaseOptions> database, IOptions<
         return key;
     }
 
-    public async Task<ActiveSession?> CheckAsync(string key, CancellationToken ct)
+    public async Task<long?> CheckAsync(string key, CancellationToken ct)
     {
         if (key.Length is 0 or > MaxKeyLength)
             return null;
 
         await using var connection = database.Value.Connect();
-        var accountId = await connection.CallSingleOrDefaultAsync<long?>(
+        return await connection.CallSingleOrDefaultAsync<long?>(
             "app.session_check",
             new DynamicParameters()
                 .Bytes("key_hash", SessionKeys.Hash(key), 32)
@@ -84,7 +81,6 @@ internal sealed class SessionStore(IOptions<DatabaseOptions> database, IOptions<
                 .Int("idle_minutes", (int)options.Value.IdleTimeout.TotalMinutes),
             ct
         );
-        return accountId is { } id ? new ActiveSession(id, []) : null;
     }
 
     public async Task EndAsync(string key, CancellationToken ct)

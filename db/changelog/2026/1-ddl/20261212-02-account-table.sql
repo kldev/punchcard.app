@@ -8,10 +8,10 @@ create table app.accounts (
     username        NVARCHAR(100)       not null,   
     password_hash    NVARCHAR(255)       null,
     status          VARCHAR(100)        not null    CONSTRAINT df_accounts_status DEFAULT 'active',
-    failed_attemtps  smallint            not null    CONSTRAINT df_accounts_failedAttemtps DEFAULT 0,
+    failed_attempts  smallint            not null    CONSTRAINT df_accounts_failed_attempts DEFAULT 0,
     locked_until     DATETIME2           null,
     last_sign_in_at    DATETIME2           null,
     CONSTRAINT pk_accounts PRIMARY KEY (id),
     CONSTRAINT ux_accounts_username UNIQUE (username),
-    CONSTRAINT ck_app_data_hours_minutes CHECK (status in ('active', 'disabled'))
+    CONSTRAINT ck_accounts_status CHECK (status in ('active', 'disabled'))
 )

@@ -2,26 +2,19 @@ using Punchcard.Api.Common;
 
 namespace Punchcard.Api.Security;
 
+/// <summary>
+/// The signed-in account of this request. Scoped: one per request, filled once by <see cref="SessionMiddleware"/> (or
+/// by the seed, as the system account) and read by everybody else as <see cref="ICurrentPerson"/>.
+/// </summary>
 internal sealed class CurrentPerson : ICurrentPerson
 {
     public long? UserId { get; private set; }
 
-    public bool SeesEveryone { get; private set; }
-
-    internal void SignedIn(long userId, IReadOnlyCollection<string> roles)
+    internal void SignedIn(long userId)
     {
         if (UserId is not null)
             throw new InvalidOperationException("The person of a request is set once.");
 
         UserId = userId;
-        SeesEveryone = roles.Contains(Roles.Manager) || roles.Contains(Roles.Owner);
     }
-}
-
-/// <summary>Role codes as stored in the database.</summary>
-internal static class Roles
-{
-    public const string Employee = "employee";
-    public const string Manager = "manager";
-    public const string Owner = "owner";
 }

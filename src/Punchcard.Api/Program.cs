@@ -19,10 +19,10 @@ if (seed)
     return await app.Services.GetRequiredService<SeedAccounts>().RunAsync(CancellationToken.None);
 
 {
+    app.UseHttpsRedirection(); // first: an http request is redirected before its session is checked
     app.UseExceptionHandler();
     app.UseCurrentPerson();
     app.MapPunchcardEndpoints();
-    app.UseHttpsRedirection();
 }
 
 await app.RunAsync();

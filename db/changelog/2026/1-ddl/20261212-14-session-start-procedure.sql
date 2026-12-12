@@ -23,7 +23,7 @@ BEGIN
     SET @session_id = SCOPE_IDENTITY();
 
     UPDATE app.accounts
-    SET last_sign_in_at = SYSUTCDATETIME(), failed_attemtps = 0, changed_by = @account_id, changed_at = SYSUTCDATETIME()
+    SET last_sign_in_at = SYSUTCDATETIME(), failed_attempts = 0, changed_by = @account_id, changed_at = SYSUTCDATETIME()
     WHERE id = @account_id;
 
     COMMIT;

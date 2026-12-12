@@ -8,7 +8,7 @@ public static class ProcedureParameters
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    /// <summary>uniqueidentifier</summary>
+    /// <summary>bigint: an id, such as @user_id.</summary>
     public static DynamicParameters Id(this DynamicParameters p, string name, long? value)
     {
         p.Add(name, value, DbType.Int64);

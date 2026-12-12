@@ -1,6 +1,6 @@
 namespace Punchcard.Api.Common;
 
-/// <summary>The values of app.accounts.status (its check constraint).</summary>
+/// <summary>The values of app.accounts.status (check ck_accounts_status).</summary>
 public static class AccountStatus
 {
     public const string Active = "active";
