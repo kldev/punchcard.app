@@ -13,7 +13,7 @@ namespace Punchcard.Api.Features.Auth;
 public static class SignIn
 {
     public sealed record Request(
-        [property: Required, MaxLength(100)] string Username,
+        [property: Required, MaxLength(AccountColumns.Username)] string Username,
         [property: Required, MaxLength(200)] string Password
     );
 
@@ -34,10 +34,7 @@ public static class SignIn
         var passwordMatches = Passwords.Verify(request.Password, account?.PasswordHash ?? NobodysHash.Value);
 
         if (account is null || account.PasswordHash is null || !passwordMatches || !account.CanSignIn(DateTime.UtcNow))
-            return TypedResults.Problem(
-                statusCode: StatusCodes.Status401Unauthorized,
-                title: "The username or password is wrong."
-            );
+            return SessionCookie.Unauthorized("The username or password is wrong.");
 
         var key = await sessions.StartAsync(account.Id, ct);
         SessionCookie.Set(response, key, options.Value.MaxAge);

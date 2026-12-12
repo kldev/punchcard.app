@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Http.HttpResults;
+
 namespace Punchcard.Api.Security;
 
 /// <summary>
@@ -10,7 +12,7 @@ internal sealed class SessionMiddleware(RequestDelegate next)
     public async Task InvokeAsync(HttpContext context, ISessionStore sessions, CurrentPerson person)
     {
         if (
-            context.Request.Cookies[SessionCookie.Name] is { Length: > 0 } key
+            SessionCookie.Read(context.Request) is { } key
             && await sessions.CheckAsync(key, context.RequestAborted) is { } session
         )
         {
@@ -25,6 +27,13 @@ internal sealed class SessionMiddleware(RequestDelegate next)
 public static class SessionCookie
 {
     public const string Name = "punchcard.session";
+
+    /// <summary>The key of the request's cookie, or null without one.</summary>
+    public static string? Read(HttpRequest request) => request.Cookies[Name] is { Length: > 0 } key ? key : null;
+
+    /// <summary>401 as ProblemDetails: no valid session, or a sign-in that did not succeed.</summary>
+    public static ProblemHttpResult Unauthorized(string title) =>
+        TypedResults.Problem(statusCode: StatusCodes.Status401Unauthorized, title: title);
 
     public static void Set(HttpResponse response, string key, TimeSpan maxAge) =>
         response.Cookies.Append(Name, key, Options(maxAge));

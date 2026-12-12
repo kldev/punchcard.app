@@ -30,7 +30,7 @@ internal sealed class GlobalExceptionHandler(
             problem = new ProblemDetails
             {
                 Status = refused.Status,
-                Title = Title(refused.Status),
+                Title = refused.Title,
                 Detail = refused.Problems[0].Detail,
                 Extensions = { ["problems"] = refused.Problems },
             };
@@ -60,13 +60,4 @@ internal sealed class GlobalExceptionHandler(
             }
         );
     }
-
-    private static string Title(int status) =>
-        status switch
-        {
-            StatusCodes.Status403Forbidden => "Not allowed.",
-            StatusCodes.Status404NotFound => "Not found.",
-            StatusCodes.Status409Conflict => "Conflict with the stored data.",
-            _ => "The request is not valid.",
-        };
 }

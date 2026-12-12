@@ -2,6 +2,7 @@ using System.Data;
 using Dapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Punchcard.Api.Common;
 using Punchcard.Api.Persistence;
 using Punchcard.Api.Persistence.Read;
 using Punchcard.Api.Security;
@@ -87,8 +88,8 @@ public sealed class SeedAccounts(
             var created = await db.ExecuteAsync(
                 "app.accounts_create",
                 new DynamicParameters()
-                    .Text("username", account.Username, 100)
-                    .Code("password_hash", Passwords.Hash(Password(account)!), 255)
+                    .Text("username", account.Username, AccountColumns.Username)
+                    .Code("password_hash", Passwords.Hash(Password(account)!), AccountColumns.PasswordHash)
                     .Output("new_user_id", DbType.Int64),
                 ct
             );
@@ -107,7 +108,7 @@ public sealed class SeedAccounts(
             var created = await db.ExecuteAsync(
                 "app.accounts_create_test_users",
                 new DynamicParameters()
-                    .Code("password_hash", Passwords.Hash(seed.TestPassword!), 255)
+                    .Code("password_hash", Passwords.Hash(seed.TestPassword!), AccountColumns.PasswordHash)
                     .Int("count", seed.TestUsers)
                     .Output("created", DbType.Int32),
                 ct

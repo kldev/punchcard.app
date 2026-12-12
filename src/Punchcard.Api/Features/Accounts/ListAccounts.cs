@@ -12,13 +12,6 @@ namespace Punchcard.Api.Features.Accounts;
 /// </summary>
 public static class ListAccounts
 {
-    public static class Statuses
-    {
-        public const string Active = "active";
-        public const string Disabled = "disabled";
-        public static readonly string[] All = [Active, Disabled];
-    }
-
     public static class Sorts
     {
         public const string Username = "username";
@@ -28,7 +21,7 @@ public static class ListAccounts
     public sealed class Query : IValidatableObject
     {
         /// <summary>Part of the username, any case.</summary>
-        [MaxLength(100)]
+        [MaxLength(AccountColumns.Username)]
         public string? Search { get; init; }
 
         /// <summary>Any of the statuses; none = all.</summary>
@@ -49,9 +42,9 @@ public static class ListAccounts
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             foreach (var status in Status ?? [])
-                if (!Statuses.All.Contains(status))
+                if (!AccountStatus.All.Contains(status))
                     yield return new ValidationResult(
-                        $"The status '{status}' is not one of: {string.Join(", ", Statuses.All)}.",
+                        $"The status '{status}' is not one of: {string.Join(", ", AccountStatus.All)}.",
                         [nameof(Status)]
                     );
         }

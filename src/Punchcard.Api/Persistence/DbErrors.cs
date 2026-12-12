@@ -10,7 +10,7 @@ internal static class DbErrors
 
     /// <summary>A THROW with a number from the catalogue becomes a refusal; anything else stays an error (500).</summary>
     public static RefusedException? Map(SqlException e) =>
-        e.Number is >= 51000 and <= 51999 ? new RefusedException([new Problem(e.Number, null, e.Message)]) : null;
+        RefusedException.IsRefusal(e.Number) ? new RefusedException([new Problem(e.Number, null, e.Message)]) : null;
 
     /// <summary>The problems a procedure collected in @problems.</summary>
     public static RefusedException FromJson(string json) =>

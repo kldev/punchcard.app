@@ -14,7 +14,7 @@ public static class SignOut
         CancellationToken ct
     )
     {
-        if (request.Cookies[SessionCookie.Name] is { Length: > 0 } key)
+        if (SessionCookie.Read(request) is { } key)
             await sessions.EndAsync(key, ct);
 
         SessionCookie.Delete(response);

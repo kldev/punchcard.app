@@ -6,9 +6,7 @@ namespace Punchcard.Api.Security;
 internal sealed class SignedInFilter(ICurrentPerson person) : IEndpointFilter
 {
     public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next) =>
-        person.UserId is null
-            ? TypedResults.Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Sign in first.")
-            : await next(context);
+        person.UserId is null ? SessionCookie.Unauthorized("Sign in first.") : await next(context);
 }
 
 public static class SignedInEndpoints

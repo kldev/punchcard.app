@@ -5,6 +5,7 @@ using System.Text;
 using Dapper;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
+using Punchcard.Api.Common;
 using Punchcard.Api.Persistence;
 
 namespace Punchcard.Api.Security;
@@ -15,7 +16,8 @@ public sealed record ActiveSession(long AccountId, IReadOnlyCollection<string> R
 /// <summary>The account of a username, for checking the password.</summary>
 public sealed record SignInAccount(long Id, string? PasswordHash, string Status, DateTime? LockedUntil)
 {
-    public bool CanSignIn(DateTime now) => Status == "active" && (LockedUntil is null || LockedUntil <= now);
+    public bool CanSignIn(DateTime now) =>
+        Status == AccountStatus.Active && (LockedUntil is null || LockedUntil <= now);
 }
 
 public interface ISessionStore
@@ -47,7 +49,7 @@ internal sealed class SessionStore(IOptions<DatabaseOptions> database, IOptions<
         return await connection.QuerySingleOrDefaultAsync<SignInAccount>(
             new CommandDefinition(
                 "SELECT id, password_hash AS PasswordHash, status, locked_until AS LockedUntil FROM app.sign_in_account(@username)",
-                new DynamicParameters().Text("username", username, 100),
+                new DynamicParameters().Text("username", username, AccountColumns.Username),
                 cancellationToken: ct
             )
         );
