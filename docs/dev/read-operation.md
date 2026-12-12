@@ -3,7 +3,8 @@
 A read is a view (or table function) in schema `app`, a row class, and a Mediator query. The pattern to copy:
 `app.sign_in_history` → `SignInHistoryRow` → `ListSignIns.cs` → `ListSignInsTest.cs`.
 
-1. **View** — `db/changelog/routines/views/<name>.sql` (`db/scripts/new-routine.sh` asks for the kind), header
+1. **View** — `db/changelog/routines/views/<name>.sql`: `db/scripts/new-routine.sh view <name> "<comment>"` (or
+   `db/powershell/New-Routine.ps1`; both ask for what is left out) writes the file with its header
    `--changeset developer:app.<name> runOnChange:true splitStatements:false`, `CREATE OR ALTER VIEW app.<name>`. Edit the
    file in place later: it runs again. Model: `routines/views/sign_in_history.sql`.
    - Only what a reader may see: no `password_hash`, no secrets. Tables of schema `audit` are read through a view in `app`.

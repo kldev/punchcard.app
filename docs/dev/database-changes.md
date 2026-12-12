@@ -8,7 +8,11 @@
 |---|---|
 | table, index, constraint, trigger, procedure | new file: `db/scripts/new-ddl.sh "<name>"` → `2026/1-ddl/<yyyymmdd>-<nn>-<name>.sql` |
 | data (dictionaries, backfill) | new file: `db/scripts/new-data.sh "<name>" [--dev]` → `2026/2-data/` |
-| view, table function | `routines/views|functions/<name>.sql`, `runOnChange`, edit in place |
+| view, table function | new file: `db/scripts/new-routine.sh [view|function] [name] [comment]` → `routines/views|functions/<name>.sql`, `runOnChange`; then edit in place |
+
+Every argument left out is asked for (and for data asked that way, whether it is dev only). On Windows (or anywhere with
+`pwsh`) the same scripts are in `db/powershell/`: `New-Ddl.ps1`, `New-Data.ps1 [-Dev]`, `New-Routine.ps1`,
+`New-Changeset.ps1 [ddl|data]`; they write the same file, byte for byte (LF, UTF-8 without BOM).
 
 - One changeset per file; its id is the file name. Never name the file by hand: the script numbers it.
 - A changeset that ran is not edited: a change is a new file (`CREATE OR ALTER` for routines, `ALTER TABLE` for

@@ -34,9 +34,11 @@ dotnet run --project src/Punchcard.Api   # API alone: https://localhost:7219, Sc
 # Load test (k6): builds the API in Release, starts it with dotnet run, runs k6, stops the API
 perf/run.sh                   # perf/k6/accounts.js; needs the compose database and sql.env
 
-# New changeset files (dated, numbered): never write the file name by hand
+# New changeset files (dated, numbered): never write the file name by hand. Every argument left out is asked for.
 db/scripts/new-ddl.sh "feature name"     # db/changelog/2026/1-ddl/<yyyymmdd>-<nn>-<name>.sql
-db/scripts/new-data.sh "feature name"
+db/scripts/new-data.sh "feature name" [--dev]
+db/scripts/new-routine.sh [view|function] [name] [comment]   # db/changelog/routines/<views|functions>/<name>.sql
+# PowerShell, the same files byte for byte: db/powershell/New-Ddl.ps1, New-Data.ps1 [-Dev], New-Routine.ps1
 ```
 
 ## Architecture
