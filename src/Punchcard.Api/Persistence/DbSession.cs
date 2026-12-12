@@ -14,28 +14,47 @@ namespace Punchcard.Api.Persistence;
 public sealed class DbSession(IOptions<DatabaseOptions> options, ICurrentPerson person, CallLog callLog)
     : IAsyncDisposable
 {
+    private bool _begun;
     private SqlConnection? _connection;
     private SqlTransaction? _transaction;
 
-    /// <summary>Opens the connection and starts the transaction.</summary>
-    public async Task BeginAsync(CancellationToken ct)
+    /// <summary>
+    /// Starts a unit of work. The connection and the transaction open with the first procedure call, so a command that
+    /// writes nothing through DbSession (such as signing in) opens nothing.
+    /// </summary>
+    public Task BeginAsync(CancellationToken ct)
     {
-        if (_transaction is not null)
-            return;
-
-        _connection = options.Value.Connect();
-        await _connection.OpenAsync(ct);
-        _transaction = (SqlTransaction)await _connection.BeginTransactionAsync(ct);
+        _begun = true;
+        return Task.CompletedTask;
     }
 
+    /// <summary>Commits what the unit of work wrote; nothing to do when it wrote nothing.</summary>
     public async Task CommitAsync(CancellationToken ct)
     {
+        if (!_begun)
+            throw new InvalidOperationException("No unit of work to commit.");
+
+        _begun = false;
         if (_transaction is null)
-            throw new InvalidOperationException("No transaction to commit.");
+            return;
 
         await _transaction.CommitAsync(ct);
         await _transaction.DisposeAsync();
         _transaction = null;
+    }
+
+    private async Task<(SqlConnection, SqlTransaction)> TransactionAsync(CancellationToken ct)
+    {
+        if (!_begun)
+            throw new InvalidOperationException("Writes run inside a command. Was this called from a query?");
+
+        if (_connection is null)
+        {
+            _connection = options.Value.Connect();
+            await _connection.OpenAsync(ct);
+        }
+        _transaction ??= (SqlTransaction)await _connection.BeginTransactionAsync(ct);
+        return (_connection, _transaction);
     }
 
     /// <summary>Calls a write procedure described by its record and returns its result.</summary>
@@ -53,8 +72,7 @@ public sealed class DbSession(IOptions<DatabaseOptions> options, ICurrentPerson 
         CancellationToken ct
     )
     {
-        if (_connection is null || _transaction is null)
-            throw new InvalidOperationException("Writes run inside a command. Was this called from a query?");
+        var (connection, transaction) = await TransactionAsync(ct);
 
         // Who acts always comes from the session here, so no handler can pass somebody else.
         parameters.Id("user_id", person.UserId);
@@ -75,7 +93,7 @@ public sealed class DbSession(IOptions<DatabaseOptions> options, ICurrentPerson 
 
         try
         {
-            await _connection.CallAsync(procedure, parameters, ct, _transaction);
+            await connection.CallAsync(procedure, parameters, ct, transaction);
         }
         catch (SqlException e)
         {

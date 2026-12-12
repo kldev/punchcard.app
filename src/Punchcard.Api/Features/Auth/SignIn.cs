@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text;
+using Mediator;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Options;
 using Punchcard.Api.Common;
@@ -19,31 +21,60 @@ public static class SignIn
 
     public sealed record Response(long Id, string Username);
 
-    /// <summary>Checked when the username does not exist, so that answer takes as long as a wrong password.</summary>
-    private static readonly Lazy<string> NobodysHash = new(() => Passwords.Hash(Guid.NewGuid().ToString()));
+    public sealed record Command(string Username, string Password) : ICommand<SignedIn?>
+    {
+        // The password never reaches a log, not even through ToString.
+        private bool PrintMembers(StringBuilder builder)
+        {
+            builder.Append("Username = ").Append(Username);
+            return true;
+        }
+    }
 
-    private static async Task<Results<Ok<Response>, ProblemHttpResult>> Handle(
+    /// <summary>A started session: the account and the key for the cookie (never in the answer's body).</summary>
+    public sealed record SignedIn(long AccountId, string Username, string Key);
+
+    internal static void Map(RouteGroupBuilder group) =>
+        group
+            .MapPost(ApiEndpoints.Auth.SignIn, Endpoint)
+            .WithName(nameof(SignIn))
+            .WithSummary("Sign in and start a session");
+
+    private static async Task<Results<Ok<Response>, ProblemHttpResult>> Endpoint(
         Request request,
-        ISessionStore sessions,
+        ISender sender,
         IOptions<SessionLifetimeOptions> options,
         HttpResponse response,
         CancellationToken ct
     )
     {
-        var account = await sessions.FindAccountAsync(request.Username, ct);
-        var passwordMatches = Passwords.Verify(request.Password, account?.PasswordHash ?? NobodysHash.Value);
-
-        if (account is null || account.PasswordHash is null || !passwordMatches || !account.CanSignIn(DateTime.UtcNow))
+        if (await sender.Send(new Command(request.Username, request.Password), ct) is not { } signedIn)
             return SessionCookie.Unauthorized("The username or password is wrong.");
 
-        var key = await sessions.StartAsync(account.Id, ct);
-        SessionCookie.Set(response, key, options.Value.MaxAge);
-        return TypedResults.Ok(new Response(account.Id, request.Username));
+        SessionCookie.Set(response, signedIn.Key, options.Value.MaxAge);
+        return TypedResults.Ok(new Response(signedIn.AccountId, signedIn.Username));
     }
 
-    internal static void Map(RouteGroupBuilder group) =>
-        group
-            .MapPost(ApiEndpoints.Auth.SignIn, Handle)
-            .WithName(nameof(SignIn))
-            .WithSummary("Sign in and start a session");
+    /// <summary>Null for every way of failing, so the answer does not tell which one it was.</summary>
+    internal sealed class Handler(ISessionStore sessions) : ICommandHandler<Command, SignedIn?>
+    {
+        /// <summary>Checked when the username does not exist, so that answer takes as long as a wrong password.</summary>
+        private static readonly Lazy<string> NobodysHash = new(() => Passwords.Hash(Guid.NewGuid().ToString()));
+
+        public async ValueTask<SignedIn?> Handle(Command command, CancellationToken ct)
+        {
+            var account = await sessions.FindAccountAsync(command.Username, ct);
+            var passwordMatches = Passwords.Verify(command.Password, account?.PasswordHash ?? NobodysHash.Value);
+
+            if (
+                account is null
+                || account.PasswordHash is null
+                || !passwordMatches
+                || !account.CanSignIn(DateTime.UtcNow)
+            )
+                return null;
+
+            return new SignedIn(account.Id, command.Username, await sessions.StartAsync(account.Id, ct));
+        }
+    }
 }
