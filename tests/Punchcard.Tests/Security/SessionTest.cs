@@ -1,6 +1,8 @@
 using System.Net;
 using Dapper;
+using Microsoft.Extensions.DependencyInjection;
 using Punchcard.Api.Common;
+using Punchcard.Api.Features.Accounts;
 using Punchcard.Api.Features.Auth;
 using Punchcard.Api.Security;
 using Punchcard.Tests.Infrastructure;
@@ -56,7 +58,9 @@ public sealed class SessionTest(ApiFactory api)
 
         var me = await MeAsync(key);
         Assert.Equal(HttpStatusCode.OK, me.StatusCode);
-        Assert.Equal(new Me.Response(id, username), await me.Content.ReadFromJsonAsync<Me.Response>(Ct));
+        var person = (await me.Content.ReadFromJsonAsync<Me.Response>(Ct))!;
+        Assert.Equal((id, username), (person.Id, person.Username));
+        Assert.Equal([AccountRole.Employee], person.Roles);
 
         // The database holds the hash of the key, never the key.
         Assert.Equal(
@@ -134,6 +138,20 @@ public sealed class SessionTest(ApiFactory api)
         );
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await MeAsync(key)).StatusCode);
+    }
+
+    [Fact]
+    public async Task ChangeOfRolesWorksOnTheNextRequestWithoutSigningInAgain()
+    {
+        var (id, username) = await CreateAccountAsync();
+        var (_, key) = await SignInAsync(username, TestAccounts.Password);
+
+        await api
+            .Services.GetRequiredService<IServiceScopeFactory>()
+            .RunAsync((db, _) => db.CallAsync(new AccountRoleAdd(id, AccountRole.Owner), Ct), Ct);
+
+        var person = (await (await MeAsync(key)).Content.ReadFromJsonAsync<Me.Response>(Ct))!;
+        Assert.Equal([AccountRole.Employee, AccountRole.Owner], person.Roles);
     }
 
     [Fact]

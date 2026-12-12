@@ -16,6 +16,9 @@ public sealed record SignInAccount(long Id, string? PasswordHash, string Status,
         Status == AccountStatus.Active && (LockedUntil is null || LockedUntil <= now);
 }
 
+/// <summary>A valid session: its account and the account's roles as they are now.</summary>
+public sealed record ActiveSession(long AccountId, IReadOnlyList<string> Roles);
+
 public interface ISessionStore
 {
     Task<SignInAccount?> FindAccountAsync(string username, CancellationToken ct);
@@ -23,8 +26,8 @@ public interface ISessionStore
     /// <summary>Stores a new session of the account and returns its key, for the cookie.</summary>
     Task<string> StartAsync(long accountId, CancellationToken ct);
 
-    /// <summary>The account of a cookie key's session, or null when it does not exist, ended, expired, was idle or the account is not active.</summary>
-    Task<long?> CheckAsync(string key, CancellationToken ct);
+    /// <summary>The session of a cookie key, or null when it does not exist, ended, expired, was idle or the account is not active.</summary>
+    Task<ActiveSession?> CheckAsync(string key, CancellationToken ct);
 
     Task EndAsync(string key, CancellationToken ct);
 }
@@ -66,13 +69,13 @@ internal sealed class SessionStore(IOptions<DatabaseOptions> database, IOptions<
         return key;
     }
 
-    public async Task<long?> CheckAsync(string key, CancellationToken ct)
+    public async Task<ActiveSession?> CheckAsync(string key, CancellationToken ct)
     {
         if (key.Length is 0 or > MaxKeyLength)
             return null;
 
         await using var connection = database.Value.Connect();
-        return await connection.CallSingleOrDefaultAsync<long?>(
+        var row = await connection.CallSingleOrDefaultAsync<SessionRow>(
             "app.session_check",
             new DynamicParameters()
                 .Bytes("key_hash", SessionKeys.Hash(key), 32)
@@ -80,7 +83,11 @@ internal sealed class SessionStore(IOptions<DatabaseOptions> database, IOptions<
                 .Int("idle_minutes", (int)options.Value.IdleTimeout.TotalMinutes),
             ct
         );
+        return row is null ? null : new ActiveSession(row.account_id, row.roles?.Split(',') ?? []);
     }
+
+    // Column names as app.session_check returns them.
+    private sealed record SessionRow(long account_id, string? roles);
 
     public async Task EndAsync(string key, CancellationToken ct)
     {

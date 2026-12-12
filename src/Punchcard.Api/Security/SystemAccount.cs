@@ -27,7 +27,7 @@ public static class SystemAccount
             .Select(a => (long?)a.Id)
             .SingleOrDefaultAsync(ct)
             ?? throw new InvalidOperationException("There is no system account. Did the migrations run?");
-        scope.ServiceProvider.GetRequiredService<CurrentPerson>().SignedIn(systemId);
+        scope.ServiceProvider.GetRequiredService<CurrentPerson>().SignedIn(systemId, []); // not a person: no role
 
         var db = scope.ServiceProvider.GetRequiredService<DbSession>();
         await db.BeginAsync(ct);

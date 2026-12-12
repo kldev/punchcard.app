@@ -10,11 +10,16 @@ internal sealed class CurrentPerson : ICurrentPerson
 {
     public long? UserId { get; private set; }
 
-    internal void SignedIn(long userId)
+    public IReadOnlyList<string> Roles { get; private set; } = [];
+
+    public bool HasRole(string role) => Roles.Contains(role);
+
+    internal void SignedIn(long userId, IReadOnlyList<string> roles)
     {
         if (UserId is not null)
             throw new InvalidOperationException("The person of a request is set once.");
 
         UserId = userId;
+        Roles = roles;
     }
 }

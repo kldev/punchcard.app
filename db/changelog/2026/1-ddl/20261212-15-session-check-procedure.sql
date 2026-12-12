@@ -34,5 +34,10 @@ BEGIN
     IF @last_used_at < DATEADD(MINUTE, -1, @now)
         UPDATE app.sessions SET last_used_at = @now WHERE id = @session_id;
 
-    SELECT @account_id AS account_id;
+    -- The roles are read on every request, so a change of roles works on the next one (docs/domain.md, Roles).
+    SELECT
+        @account_id AS account_id,
+        (SELECT STRING_AGG(r.role, ',') WITHIN GROUP (ORDER BY r.role)
+         FROM app.account_roles AS r
+         WHERE r.account_id = @account_id) AS roles;
 END;

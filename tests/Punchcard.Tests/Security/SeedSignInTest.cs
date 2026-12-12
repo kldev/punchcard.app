@@ -19,13 +19,13 @@ public sealed class SeedSignInTest(ApiFactory api) : IAsyncLifetime
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     [Theory]
-    [InlineData("administrator", ApiFactory.AdministratorPassword)]
-    [InlineData("anna.nowak", TestPassword)]
-    [InlineData("jan.kowalski", TestPassword)]
-    [InlineData("piotr.wisniewski", TestPassword)]
-    [InlineData("user00001", TestPassword)]
-    [InlineData("user00003", TestPassword)]
-    public async Task SeededAccountSignsInAndIsThePersonOfTheNextRequest(string username, string password)
+    [InlineData("administrator", ApiFactory.AdministratorPassword, "employee,owner")]
+    [InlineData("anna.nowak", TestPassword, "employee,manager")]
+    [InlineData("jan.kowalski", TestPassword, "employee")]
+    [InlineData("piotr.wisniewski", TestPassword, "employee")]
+    [InlineData("user00001", TestPassword, "employee")]
+    [InlineData("user00003", TestPassword, "employee")]
+    public async Task SeededAccountSignsInAndIsThePersonOfTheNextRequest(string username, string password, string roles)
     {
         using var client = api.Client();
 
@@ -34,8 +34,9 @@ public sealed class SeedSignInTest(ApiFactory api) : IAsyncLifetime
         var signedIn = await signIn.Content.ReadFromJsonAsync<SignIn.Response>(Ct);
         Assert.Equal(username, signedIn!.Username);
 
-        var me = await client.GetFromJsonAsync<Me.Response>(ApiEndpoints.Auth.Me, Ct);
-        Assert.Equal(new Me.Response(signedIn.Id, username), me);
+        var me = (await client.GetFromJsonAsync<Me.Response>(ApiEndpoints.Auth.Me, Ct))!;
+        Assert.Equal((signedIn.Id, username), (me.Id, me.Username));
+        Assert.Equal(roles.Split(','), me.Roles);
     }
 
     [Theory]

@@ -7,10 +7,10 @@ using Punchcard.Api.Security;
 
 namespace Punchcard.Api.Features.Auth;
 
-/// <summary>GET /api/auth/me: the signed-in account; 401 without a session.</summary>
+/// <summary>GET /api/auth/me: the signed-in account and its roles; 401 without a session.</summary>
 public static class Me
 {
-    public sealed record Response(long Id, string Username);
+    public sealed record Response(long Id, string Username, IReadOnlyList<string> Roles);
 
     /// <summary>The account of the session (ICurrentPerson); null when it no longer exists.</summary>
     public sealed record Query : IQuery<Response?>;
@@ -27,10 +27,14 @@ public static class Me
 
     internal sealed class Handler(ICurrentPerson person, ReadDbContext db) : IQueryHandler<Query, Response?>
     {
-        public async ValueTask<Response?> Handle(Query query, CancellationToken ct) =>
-            await db
+        public async ValueTask<Response?> Handle(Query query, CancellationToken ct)
+        {
+            var account = await db
                 .Accounts.Where(a => a.Id == person.UserId)
-                .Select(a => new Response(a.Id, a.Username))
+                .Select(a => new { a.Id, a.Username })
                 .SingleOrDefaultAsync(ct);
+            // The roles come with the session, as they are on this request.
+            return account is null ? null : new Response(account.Id, account.Username, person.Roles);
+        }
     }
 }
