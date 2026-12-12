@@ -50,22 +50,19 @@ public sealed class CallLog(IOptions<DatabaseOptions> options, ILogger<CallLog> 
     {
         try
         {
-            await using var connection = new SqlConnection(options.Value.ConnectionString);
-            await connection.ExecuteAsync(
-                new CommandDefinition(
-                    "audit.call_log_add",
-                    new DynamicParameters()
-                        .Id("user_id", entry.UserId)
-                        .Text("procedure_name", entry.Procedure, 260)
-                        .Text("parameters", entry.Parameters, -1)
-                        .Code("result", entry.Result, 10)
-                        .Int("error_number", entry.ErrorNumber)
-                        .Text("problems", entry.Problems, -1)
-                        .Int("duration_ms", entry.DurationMs)
-                        .Code("trace_id", Activity.Current?.Id, 55),
-                    commandType: CommandType.StoredProcedure,
-                    cancellationToken: CancellationToken.None // a cancelled request is still logged
-                )
+            await using var connection = options.Value.Connect();
+            await connection.CallAsync(
+                "audit.call_log_add",
+                new DynamicParameters()
+                    .Id("user_id", entry.UserId)
+                    .Text("procedure_name", entry.Procedure, 260)
+                    .Text("parameters", entry.Parameters, -1)
+                    .Code("result", entry.Result, 10)
+                    .Int("error_number", entry.ErrorNumber)
+                    .Text("problems", entry.Problems, -1)
+                    .Int("duration_ms", entry.DurationMs)
+                    .Code("trace_id", Activity.Current?.Id, 55),
+                CancellationToken.None // a cancelled request is still logged
             );
         }
         catch (Exception e)

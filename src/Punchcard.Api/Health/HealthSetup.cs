@@ -21,10 +21,9 @@ internal sealed class SqlHealthCheck(IOptions<DatabaseOptions> options) : IHealt
     {
         try
         {
-            await using var db = new SqlConnection(options.Value.ConnectionString);
+            await using var db = options.Value.Connect();
             await db.OpenAsync(cancellationToken);
-            var command = new SqlCommand("select 1", db);
-
+            await using var command = new SqlCommand("SELECT 1", db);
             await command.ExecuteScalarAsync(cancellationToken);
             return HealthCheckResult.Healthy();
         }

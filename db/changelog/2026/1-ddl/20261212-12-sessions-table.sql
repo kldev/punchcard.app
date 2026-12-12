@@ -1,6 +1,6 @@
 --liquibase formatted sql
 
---changeset developer:20261212-13-sessions-table splitStatements:false
+--changeset developer:20261212-12-sessions-table splitStatements:false
 --comment: sessions table
 
 -- One signed-in browser. The cookie holds a random key; only its SHA-256 is kept here, so a copy of the database signs

@@ -1,6 +1,6 @@
 --liquibase formatted sql
 
---changeset developer:20261212-15-session-start-procedure splitStatements:false
+--changeset developer:20261212-14-session-start-procedure splitStatements:false
 --comment: start a session after the password was checked
 
 -- Called before there is a person (sign-in, the check of every request), so these are the only routines without

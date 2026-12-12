@@ -1,14 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Punchcard.Api.Common;
 using Punchcard.Api.Features.Auth;
-using Punchcard.Api.Persistence;
-using Punchcard.Api.Security;
-using Punchcard.Api.Seed;
 using Punchcard.Tests.Infrastructure;
 
 namespace Punchcard.Tests.Security;
@@ -23,19 +17,7 @@ public sealed class SeedSignInTest(ApiFactory api) : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        var seed = new SeedAccounts(
-            api.Services.GetRequiredService<IOptions<DatabaseOptions>>(),
-            Options.Create(
-                new SeedOptions
-                {
-                    Passwords = new() { ["administrator"] = ApiFactory.AdministratorPassword },
-                    TestPassword = TestPassword,
-                    TestUsers = 3,
-                }
-            ),
-            NullLogger<SeedAccounts>.Instance
-        );
-        Assert.Equal(0, await seed.RunAsync(Ct));
+        Assert.Equal(0, await api.Seeder(TestPassword, testUsers: 3).RunAsync(Ct));
     }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;

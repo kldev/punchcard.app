@@ -1,6 +1,6 @@
 --liquibase formatted sql
 
---changeset developer:20261212-11-call-log-table splitStatements:false
+--changeset developer:20261212-10-call-log-table splitStatements:false
 --comment: call log table
 
 -- One row per procedure call through DbSession: who, what with which parameters (secrets masked), and how it ended.

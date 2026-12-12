@@ -43,7 +43,7 @@ internal sealed class SessionStore(IOptions<DatabaseOptions> database, IOptions<
 
     public async Task<SignInAccount?> FindAccountAsync(string username, CancellationToken ct)
     {
-        await using var connection = new SqlConnection(database.Value.ConnectionString);
+        await using var connection = database.Value.Connect();
         return await connection.QuerySingleOrDefaultAsync<SignInAccount>(
             new CommandDefinition(
                 "SELECT id, password_hash AS PasswordHash, status, locked_until AS LockedUntil FROM app.sign_in_account(@username)",
@@ -56,17 +56,14 @@ internal sealed class SessionStore(IOptions<DatabaseOptions> database, IOptions<
     public async Task<string> StartAsync(long accountId, CancellationToken ct)
     {
         var key = SessionKeys.NewKey();
-        await using var connection = new SqlConnection(database.Value.ConnectionString);
-        await connection.ExecuteAsync(
-            new CommandDefinition(
-                "app.session_start",
-                new DynamicParameters()
-                    .Id("account_id", accountId)
-                    .Bytes("key_hash", SessionKeys.Hash(key), 32)
-                    .Output("session_id", DbType.Int64),
-                commandType: CommandType.StoredProcedure,
-                cancellationToken: ct
-            )
+        await using var connection = database.Value.Connect();
+        await connection.CallAsync(
+            "app.session_start",
+            new DynamicParameters()
+                .Id("account_id", accountId)
+                .Bytes("key_hash", SessionKeys.Hash(key), 32)
+                .Output("session_id", DbType.Int64),
+            ct
         );
         return key;
     }
@@ -76,17 +73,14 @@ internal sealed class SessionStore(IOptions<DatabaseOptions> database, IOptions<
         if (key.Length is 0 or > MaxKeyLength)
             return null;
 
-        await using var connection = new SqlConnection(database.Value.ConnectionString);
-        var accountId = await connection.QuerySingleOrDefaultAsync<long?>(
-            new CommandDefinition(
-                "app.session_check",
-                new DynamicParameters()
-                    .Bytes("key_hash", SessionKeys.Hash(key), 32)
-                    .Int("max_age_minutes", (int)options.Value.MaxAge.TotalMinutes)
-                    .Int("idle_minutes", (int)options.Value.IdleTimeout.TotalMinutes),
-                commandType: CommandType.StoredProcedure,
-                cancellationToken: ct
-            )
+        await using var connection = database.Value.Connect();
+        var accountId = await connection.CallSingleOrDefaultAsync<long?>(
+            "app.session_check",
+            new DynamicParameters()
+                .Bytes("key_hash", SessionKeys.Hash(key), 32)
+                .Int("max_age_minutes", (int)options.Value.MaxAge.TotalMinutes)
+                .Int("idle_minutes", (int)options.Value.IdleTimeout.TotalMinutes),
+            ct
         );
         return accountId is { } id ? new ActiveSession(id, []) : null;
     }
@@ -96,14 +90,11 @@ internal sealed class SessionStore(IOptions<DatabaseOptions> database, IOptions<
         if (key.Length is 0 or > MaxKeyLength)
             return;
 
-        await using var connection = new SqlConnection(database.Value.ConnectionString);
-        await connection.ExecuteAsync(
-            new CommandDefinition(
-                "app.session_end",
-                new DynamicParameters().Bytes("key_hash", SessionKeys.Hash(key), 32),
-                commandType: CommandType.StoredProcedure,
-                cancellationToken: ct
-            )
+        await using var connection = database.Value.Connect();
+        await connection.CallAsync(
+            "app.session_end",
+            new DynamicParameters().Bytes("key_hash", SessionKeys.Hash(key), 32),
+            ct
         );
     }
 }

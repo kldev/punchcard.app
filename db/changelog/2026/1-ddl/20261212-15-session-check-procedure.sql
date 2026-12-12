@@ -1,6 +1,6 @@
 --liquibase formatted sql
 
---changeset developer:20261212-16-session-check-procedure splitStatements:false
+--changeset developer:20261212-15-session-check-procedure splitStatements:false
 --comment: the account of a valid session; moves the time of last use at most once a minute
 
 -- Called before there is a person (sign-in, the check of every request), so these are the only routines without

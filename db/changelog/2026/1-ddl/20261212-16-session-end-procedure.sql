@@ -1,6 +1,6 @@
 --liquibase formatted sql
 
---changeset developer:20261212-17-session-end-procedure splitStatements:false
+--changeset developer:20261212-16-session-end-procedure splitStatements:false
 --comment: sign out: end the session of a key
 
 -- Called before there is a person (sign-in, the check of every request), so these are the only routines without

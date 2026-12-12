@@ -1,9 +1,5 @@
 using Dapper;
 using Microsoft.Data.SqlClient;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
-using Punchcard.Api.Persistence;
 using Punchcard.Api.Security;
 using Punchcard.Api.Seed;
 using Punchcard.Tests.Infrastructure;
@@ -18,36 +14,22 @@ public sealed class SeedAccountsTest(ApiFactory api)
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private SeedAccounts Seeder(string? testPassword) =>
-        new(
-            api.Services.GetRequiredService<IOptions<DatabaseOptions>>(),
-            Options.Create(
-                new SeedOptions
-                {
-                    Passwords = new() { ["administrator"] = ApiFactory.AdministratorPassword },
-                    TestPassword = testPassword,
-                    TestUsers = TestUsers,
-                }
-            ),
-            NullLogger<SeedAccounts>.Instance
-        );
-
     [Fact]
     public async Task SeedCreatesAdministratorAlwaysAndTestAccountsOnlyWithTestPassword()
     {
         await using var db = new SqlConnection(api.ConnectionString);
 
         // Production: no test password, only the administrator.
-        Assert.Equal(0, await Seeder(testPassword: null).RunAsync(Ct));
-        var accounts = await SeedAccounts.ReadAsync(db, null, Ct);
+        Assert.Equal(0, await api.Seeder(testPassword: null, TestUsers).RunAsync(Ct));
+        var accounts = await api.SeedAccountsAsync(Ct);
         Assert.All(accounts, a => Assert.Equal(a.Kind == SeedKinds.Required ? 1 : 0, a.Existing));
         Assert.Contains(accounts, a => a.Kind == SeedKinds.Test);
         Assert.Equal(0, await TestUsersAsync(db));
 
         // Local: with the test password the test employees come too; a second run changes nothing.
-        Assert.Equal(0, await Seeder(TestPassword).RunAsync(Ct));
-        Assert.Equal(0, await Seeder(TestPassword).RunAsync(Ct));
-        accounts = await SeedAccounts.ReadAsync(db, null, Ct);
+        Assert.Equal(0, await api.Seeder(TestPassword, TestUsers).RunAsync(Ct));
+        Assert.Equal(0, await api.Seeder(TestPassword, TestUsers).RunAsync(Ct));
+        accounts = await api.SeedAccountsAsync(Ct);
         Assert.All(accounts, a => Assert.Equal(a.Expected, a.Existing));
 
         // Test users: user00001..user00005, one hash for all; the second run created none.

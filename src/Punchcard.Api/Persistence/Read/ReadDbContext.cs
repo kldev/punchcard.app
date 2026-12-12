@@ -12,6 +12,9 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
 {
     public IQueryable<AccountRow> Accounts => Set<AccountRow>();
 
+    /// <summary>app.seed_accounts(): the accounts the seed creates, how many there should be and how many there are.</summary>
+    public IQueryable<SeedAccountRow> SeedAccounts() => FromExpression(() => SeedAccounts());
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<AccountRow>(e =>
@@ -19,6 +22,16 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
             e.HasNoKey();
             e.ToView("account_list", "app");
         });
+
+        modelBuilder.Entity<SeedAccountRow>(e =>
+        {
+            e.HasNoKey();
+            e.ToTable((string?)null);
+        });
+        modelBuilder
+            .HasDbFunction(typeof(ReadDbContext).GetMethod(nameof(SeedAccounts))!)
+            .HasName("seed_accounts")
+            .HasSchema("app");
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -62,4 +75,20 @@ public sealed class AccountRow
 
     [Column("changed_at")]
     public DateTime? ChangedAt { get; init; }
+}
+
+/// <summary>A row of app.seed_accounts().</summary>
+public sealed class SeedAccountRow
+{
+    [Column("username")]
+    public required string Username { get; init; }
+
+    [Column("kind")]
+    public required string Kind { get; init; }
+
+    [Column("expected")]
+    public int Expected { get; init; }
+
+    [Column("existing")]
+    public int Existing { get; init; }
 }

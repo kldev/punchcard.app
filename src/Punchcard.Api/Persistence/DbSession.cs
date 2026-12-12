@@ -7,11 +7,6 @@ using Punchcard.Api.Common;
 
 namespace Punchcard.Api.Persistence;
 
-public sealed class DatabaseOptions
-{
-    public required string ConnectionString { get; init; }
-}
-
 /// <summary>
 /// One connection and one transaction for the writes of a request. Scoped. The transaction behavior opens it before the
 /// handler and commits after; a handler only calls procedures.
@@ -28,7 +23,7 @@ public sealed class DbSession(IOptions<DatabaseOptions> options, ICurrentPerson 
         if (_transaction is not null)
             return;
 
-        _connection = new SqlConnection(options.Value.ConnectionString);
+        _connection = options.Value.Connect();
         await _connection.OpenAsync(ct);
         _transaction = (SqlTransaction)await _connection.BeginTransactionAsync(ct);
     }
@@ -76,15 +71,7 @@ public sealed class DbSession(IOptions<DatabaseOptions> options, ICurrentPerson 
 
         try
         {
-            await _connection.ExecuteAsync(
-                new CommandDefinition(
-                    procedure,
-                    parameters,
-                    _transaction,
-                    commandType: CommandType.StoredProcedure,
-                    cancellationToken: ct
-                )
-            );
+            await _connection.CallAsync(procedure, parameters, ct, _transaction);
         }
         catch (SqlException e)
         {

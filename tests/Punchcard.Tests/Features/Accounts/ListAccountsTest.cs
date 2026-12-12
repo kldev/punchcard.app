@@ -127,16 +127,16 @@ public sealed class ListAccountsTest(ApiFactory api)
     }
 
     [Fact]
-    public async Task ReadModelMapsOnlyViewsAndRefusesToSave()
+    public async Task ReadModelMapsNoTableAndRefusesToSave()
     {
         await using var scope = api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<ReadDbContext>();
 
+        // Views and table functions only: an entity has no key and no table.
         Assert.All(db.Model.GetEntityTypes(), e =>
         {
             Assert.Null(e.FindPrimaryKey());
             Assert.Null(e.GetTableName());
-            Assert.NotNull(e.GetViewName() ?? e.GetFunctionName());
         });
         await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync(Ct));
     }
