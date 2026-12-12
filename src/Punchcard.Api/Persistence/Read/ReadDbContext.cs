@@ -1,6 +1,4 @@
-using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Punchcard.Api.Persistence.Read;
 
@@ -67,64 +65,4 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
         bool acceptAllChangesOnSuccess,
         CancellationToken cancellationToken = default
     ) => throw new InvalidOperationException("ReadDbContext only reads; writes are procedures through DbSession.");
-}
-
-public sealed class UtcDateTimeConverter()
-    : ValueConverter<DateTime, DateTime>(v => v.ToUniversalTime(), v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
-
-/// <summary>A row of the view account_list.</summary>
-public sealed class AccountRow
-{
-    [Column("id")]
-    public long Id { get; init; }
-
-    [Column("username")]
-    public required string Username { get; init; }
-
-    [Column("status")]
-    public required string Status { get; init; }
-
-    [Column("failed_attempts")]
-    public short FailedAttempts { get; init; }
-
-    [Column("locked_until")]
-    public DateTime? LockedUntil { get; init; }
-
-    [Column("last_sign_in_at")]
-    public DateTime? LastSignInAt { get; init; }
-
-    [Column("changed_at")]
-    public DateTime? ChangedAt { get; init; }
-}
-
-/// <summary>A row of app.seed_accounts().</summary>
-public sealed class SeedAccountRow
-{
-    [Column("username")]
-    public required string Username { get; init; }
-
-    [Column("kind")]
-    public required string Kind { get; init; }
-
-    [Column("expected")]
-    public int Expected { get; init; }
-
-    [Column("existing")]
-    public int Existing { get; init; }
-}
-
-/// <summary>A row of app.seed_account_roles(): a role the seed gives, and whether the account has it.</summary>
-public sealed class SeedAccountRoleRow
-{
-    [Column("username")]
-    public required string Username { get; init; }
-
-    [Column("role")]
-    public required string Role { get; init; }
-
-    [Column("account_id")]
-    public long? AccountId { get; init; }
-
-    [Column("has_role")]
-    public bool HasRole { get; init; }
 }
