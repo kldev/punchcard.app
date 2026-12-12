@@ -2,14 +2,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+cd "$(dirname "$0")"
+
 ENV_FILE="sql.env"
+PROJECT="src/Punchcard.Api"
 
 if [[ -s "$ENV_FILE" ]]; then
-    echo "$ENV_FILE already exists. Skipping."
+    echo "$ENV_FILE already exists. Skipping password generation."
     exit 0
 fi
 
-PASSWORD=$(openssl rand -base64 32 | tr -d '/+=' | cut -c1-32)
+if ! command -v openssl >/dev/null 2>&1; then
+    echo "ERROR: openssl is required."
+    exit 1
+fi
+
+PASSWORD=$(openssl rand -hex 32)
 
 cat > "$ENV_FILE" <<EOF
 ACCEPT_EULA=Y
@@ -22,3 +30,11 @@ chmod 600 "$ENV_FILE"
 
 echo "$ENV_FILE created successfully."
 echo "MSSQL SA password generated."
+
+dotnet user-secrets --project "$PROJECT" init
+
+dotnet user-secrets --project "$PROJECT" set \
+    "Database:ConnectionString" \
+    "Server=tcp:127.0.0.1,2443;Database=punchcard;User ID=sa;Password=${PASSWORD};TrustServerCertificate=True;Encrypt=True"
+
+echo "Database connection string saved to .NET User Secrets."
