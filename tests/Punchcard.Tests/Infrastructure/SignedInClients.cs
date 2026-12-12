@@ -19,11 +19,20 @@ public static class SignedInClients
             }
         );
 
-    /// <summary>A new account of its own, signed in: the client sends its session cookie with every request.</summary>
-    public static async Task<HttpClient> SignedInClientAsync(this ApiFactory api, CancellationToken ct)
+    /// <summary>
+    /// A new account of its own, an employee with the roles given too, signed in: the client sends its session cookie
+    /// with every request.
+    /// </summary>
+    public static async Task<HttpClient> SignedInClientAsync(
+        this ApiFactory api,
+        CancellationToken ct,
+        params string[] roles
+    )
     {
         var username = TestAccounts.NewUsername("signed");
-        await api.CreateAccountAsync(username, ct);
+        var id = await api.CreateAccountAsync(username, ct);
+        foreach (var role in roles)
+            await api.AddRoleAsync(id, role, ct);
 
         var client = api.Client();
         var response = await client.PostAsJsonAsync(

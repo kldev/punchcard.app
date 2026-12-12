@@ -28,6 +28,12 @@ public static class TestAccounts
             .Services.GetRequiredService<IServiceScopeFactory>()
             .RunAsync((db, _) => db.CallAsync(AccountsCreate.WithPassword(username, password), ct), ct);
 
+    /// <summary>app.account_role_add through DbSession as the system account.</summary>
+    public static Task<bool> AddRoleAsync(this ApiFactory api, long accountId, string role, CancellationToken ct) =>
+        api
+            .Services.GetRequiredService<IServiceScopeFactory>()
+            .RunAsync((db, _) => db.CallAsync(new AccountRoleAdd(accountId, role), ct), ct);
+
     /// <summary>The role codes of an account, sorted.</summary>
     public static async Task<string[]> RolesAsync(this ApiFactory api, string username)
     {

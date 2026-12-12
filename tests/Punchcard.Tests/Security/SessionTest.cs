@@ -2,7 +2,6 @@ using System.Net;
 using Dapper;
 using Microsoft.Extensions.DependencyInjection;
 using Punchcard.Api.Common;
-using Punchcard.Api.Features.Accounts;
 using Punchcard.Api.Features.Auth;
 using Punchcard.Api.Security;
 using Punchcard.Tests.Infrastructure;
@@ -146,9 +145,7 @@ public sealed class SessionTest(ApiFactory api)
         var (id, username) = await CreateAccountAsync();
         var (_, key) = await SignInAsync(username, TestAccounts.Password);
 
-        await api
-            .Services.GetRequiredService<IServiceScopeFactory>()
-            .RunAsync((db, _) => db.CallAsync(new AccountRoleAdd(id, AccountRole.Owner), Ct), Ct);
+        await api.AddRoleAsync(id, AccountRole.Owner, Ct);
 
         var person = (await (await MeAsync(key)).Content.ReadFromJsonAsync<Me.Response>(Ct))!;
         Assert.Equal([AccountRole.Employee, AccountRole.Owner], person.Roles);

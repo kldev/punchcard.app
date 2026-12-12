@@ -2,8 +2,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Punchcard.Api.Common;
 using Punchcard.Api.Errors;
-using Punchcard.Api.Features.Accounts;
-using Punchcard.Api.Security;
 using Punchcard.Tests.Infrastructure;
 
 namespace Punchcard.Tests.Accounts;
@@ -12,10 +10,7 @@ namespace Punchcard.Tests.Accounts;
 [Collection(ApiCollection.Name)]
 public sealed class AccountRoleAddTest(ApiFactory api)
 {
-    private Task<bool> AddAsync(long accountId, string role) =>
-        api
-            .Services.GetRequiredService<IServiceScopeFactory>()
-            .RunAsync((db, _) => db.CallAsync(new AccountRoleAdd(accountId, role), Ct), Ct);
+    private Task<bool> AddAsync(long accountId, string role) => api.AddRoleAsync(accountId, role, Ct);
 
     [Fact]
     public async Task RoleIsAddedOnceAndARepeatChangesNothing()

@@ -36,6 +36,7 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 
 | Number | Raised by              | Message                          | HTTP |
 |--------|------------------------|----------------------------------|------|
+| 51300  | the API (`RequireRole`), before the handler | Your roles do not allow this. | 403 |
 | 51303  | `app.account_role_add` | Nobody changes their own roles.  | 403  |
 | 51404  | `app.account_role_add` | The account does not exist.      | 404  |
 

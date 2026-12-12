@@ -8,8 +8,8 @@ using Punchcard.Api.Security;
 namespace Punchcard.Api.Features.Accounts;
 
 /// <summary>
-/// POST /api/accounts: a new active account with a password (hashed here, bcrypt). Needs a session; every signed-in
-/// person may create accounts (no roles yet). A password breaking <see cref="PasswordRules"/> is a 400 with 51051 or
+/// POST /api/accounts: a new active account with a password (hashed here, bcrypt). Only an owner creates accounts
+/// (docs/domain.md, Roles); anyone else gets 403 with 51300. A password breaking <see cref="PasswordRules"/> is a 400 with 51051 or
 /// 51052; a taken username is a 409 from the procedure.
 /// </summary>
 public static class CreateAccount
@@ -26,6 +26,7 @@ public static class CreateAccount
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapPost(ApiEndpoints.Accounts.Create, Endpoint)
+            .RequireRole(AccountRole.Owner)
             .WithName(nameof(CreateAccount))
             .WithSummary("Create an account");
 

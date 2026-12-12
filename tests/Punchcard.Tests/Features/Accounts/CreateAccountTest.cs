@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using Punchcard.Api.Common;
 using Punchcard.Api.Features.Accounts;
@@ -21,9 +20,9 @@ public sealed class CreateAccountTest(ApiFactory api)
         api.QuerySingleAsync<int>("SELECT COUNT(*) FROM app.accounts WHERE username = @username", new { username });
 
     [Fact]
-    public async Task SignedInPersonCreatesAnAccountThatSignsIn()
+    public async Task OwnerCreatesAnAccountThatSignsIn()
     {
-        using var client = await api.SignedInClientAsync(Ct);
+        using var client = await api.SignedInClientAsync(Ct, AccountRole.Owner);
         var me = (await client.GetFromJsonAsync<Me.Response>(ApiEndpoints.Auth.Me, Ct))!;
         var username = TestAccounts.NewUsername("created");
 
@@ -51,6 +50,22 @@ public sealed class CreateAccountTest(ApiFactory api)
         Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
     }
 
+    [Theory]
+    [InlineData(null)] // an employee only
+    [InlineData(AccountRole.Manager)]
+    public async Task WithoutTheOwnerRoleIs403AndCreatesNothing(string? role)
+    {
+        using var client = await api.SignedInClientAsync(Ct, role is null ? [] : [role]);
+        var username = TestAccounts.NewUsername("notowner");
+
+        var response = await PostAsync(client, username, NewPassword);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
+        Assert.Equal(51300, problem.RootElement.GetProperty("problems")[0].GetProperty("number").GetInt32());
+        Assert.Equal(0, await CountAsync(username));
+    }
+
     [Fact]
     public async Task WithoutSessionIs401AndCreatesNothing()
     {
@@ -65,7 +80,7 @@ public sealed class CreateAccountTest(ApiFactory api)
     [Fact]
     public async Task TakenUsernameIs409WithTheProceduresProblem()
     {
-        using var client = await api.SignedInClientAsync(Ct);
+        using var client = await api.SignedInClientAsync(Ct, AccountRole.Owner);
         var username = TestAccounts.NewUsername("taken");
         Assert.Equal(HttpStatusCode.Created, (await PostAsync(client, username, NewPassword)).StatusCode);
 
@@ -82,7 +97,7 @@ public sealed class CreateAccountTest(ApiFactory api)
     [InlineData("x", "", "Password")]
     public async Task InvalidRequestIs400ByField(string username, string password, string field)
     {
-        using var client = await api.SignedInClientAsync(Ct);
+        using var client = await api.SignedInClientAsync(Ct, AccountRole.Owner);
 
         var response = await PostAsync(client, username, password);
 
@@ -97,7 +112,7 @@ public sealed class CreateAccountTest(ApiFactory api)
     [InlineData("{USERNAME}", new[] { 51052 })]
     public async Task PasswordBreakingItsRulesIs400WithTheirNumbers(string password, int[] numbers)
     {
-        using var client = await api.SignedInClientAsync(Ct);
+        using var client = await api.SignedInClientAsync(Ct, AccountRole.Owner);
         var username = TestAccounts.NewUsername("rules");
         password = password.Replace("{username}", username).Replace("{USERNAME}", username.ToUpperInvariant());
 
@@ -114,7 +129,7 @@ public sealed class CreateAccountTest(ApiFactory api)
     [Fact]
     public async Task TooLongUsernameIs400AndCreatesNothing()
     {
-        using var client = await api.SignedInClientAsync(Ct);
+        using var client = await api.SignedInClientAsync(Ct, AccountRole.Owner);
         var username = new string('u', AccountColumns.Username + 1);
 
         var response = await PostAsync(client, username, NewPassword);
@@ -126,7 +141,7 @@ public sealed class CreateAccountTest(ApiFactory api)
     [Fact]
     public async Task CallLogKeepsNeitherThePasswordNorItsHash()
     {
-        using var client = await api.SignedInClientAsync(Ct);
+        using var client = await api.SignedInClientAsync(Ct, AccountRole.Owner);
         var username = TestAccounts.NewUsername("logged");
         Assert.Equal(HttpStatusCode.Created, (await PostAsync(client, username, NewPassword)).StatusCode);
 
