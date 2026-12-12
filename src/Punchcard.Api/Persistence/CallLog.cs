@@ -53,7 +53,7 @@ public sealed class CallLog(IOptions<DatabaseOptions> options, ILogger<CallLog> 
             await using var connection = new SqlConnection(options.Value.ConnectionString);
             await connection.ExecuteAsync(
                 new CommandDefinition(
-                    "call_log_add",
+                    "audit.call_log_add",
                     new DynamicParameters()
                         .Id("user_id", entry.UserId)
                         .Text("procedure_name", entry.Procedure, 260)

@@ -19,19 +19,19 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 
 | Number | Raised by            | Message                                             |
 |--------|----------------------|-----------------------------------------------------|
-| 50001  | `accounts_create`, `accounts_create_test_users` | The user is not set. (`@user_id` is NULL) |
-| 50002  | `audit_trigger_create` | There is no such table.                           |
-| 50003  | `change_record`      | change_record is called only from audit triggers.   |
-| 50004  | `accounts_create_test_users` | The count of test users is 1 to 99999.      |
+| 50001  | `app.accounts_create`, `app.accounts_create_test_users` | The user is not set. (`@user_id` is NULL) |
+| 50002  | `audit.audit_trigger_create` | There is no such table.                           |
+| 50003  | `audit.change_record`      | change_record is called only from audit triggers.   |
+| 50004  | `app.accounts_create_test_users` | The count of test users is 1 to 99999.      |
 
 ## Accounts (510xx)
 
 | Number | Raised by         | Pointer       | Message                              | HTTP |
 |--------|-------------------|---------------|--------------------------------------|------|
-| 51044  | `accounts_create` | `#/username`  | A username has 1 to 100 characters.  | 400  |
+| 51044  | `app.accounts_create` | `#/username`  | A username has 1 to 100 characters.  | 400  |
 
 ## Conflicts (519xx)
 
 | Number | Raised by         | Message                          | HTTP |
 |--------|-------------------|----------------------------------|------|
-| 51901  | `accounts_create` | This username is already taken.  | 409  |
+| 51901  | `app.accounts_create` | This username is already taken.  | 409  |

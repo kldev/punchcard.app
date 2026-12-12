@@ -1,9 +1,9 @@
 --liquibase formatted sql
 
---changeset developer:20261212-01-account-table splitStatements:false
+--changeset developer:20261212-02-account-table splitStatements:false
 --comment: account table
 
-create table accounts (
+create table app.accounts (
     id              bigint IDENTITY(1,1)   not null,
     username        NVARCHAR(100)       not null,   
     password_hash    NVARCHAR(255)       null,

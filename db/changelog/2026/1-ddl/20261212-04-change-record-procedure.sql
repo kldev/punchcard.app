@@ -1,9 +1,9 @@
 --liquibase formatted sql
 
---changeset developer:20261212-05-change-record-procedure splitStatements:false
+--changeset developer:20261212-04-change-record-procedure splitStatements:false
 --comment: change record procedure
 
-CREATE OR ALTER PROCEDURE change_record
+CREATE OR ALTER PROCEDURE audit.change_record
     @trigger_id int,
     @old_rows nvarchar(max),
     @new_rows nvarchar(max)
@@ -22,7 +22,7 @@ BEGIN
     IF @table IS NULL
         THROW 50003, N'change_record is called only from audit triggers.', 1;
 
-    INSERT change_log (table_name, row_id, action, old_row, new_row, changed_by, changed_at)
+    INSERT audit.change_log (table_name, row_id, action, old_row, new_row, changed_by, changed_at)
     SELECT
         @table,
         COALESCE(n.id, o.id),

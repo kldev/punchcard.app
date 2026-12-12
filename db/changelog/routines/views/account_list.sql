@@ -1,9 +1,9 @@
 --liquibase formatted sql
 
---changeset developer:account_list runOnChange:true splitStatements:false
+--changeset developer:app.account_list runOnChange:true splitStatements:false
 --comment: accounts for reading, without the password hash
 
-CREATE OR ALTER VIEW account_list
+CREATE OR ALTER VIEW app.account_list
 AS
 SELECT
     a.id,
@@ -13,4 +13,4 @@ SELECT
     a.locked_until,
     a.last_sign_in_at,
     a.changed_at
-FROM accounts AS a;
+FROM app.accounts AS a;

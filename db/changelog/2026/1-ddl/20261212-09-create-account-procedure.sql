@@ -1,9 +1,9 @@
 --liquibase formatted sql
 
---changeset developer:20261212-08-create-account-procedure splitStatements:false
+--changeset developer:20261212-09-create-account-procedure splitStatements:false
 --comment: create account procedure
 
-CREATE OR ALTER PROCEDURE accounts_create
+CREATE OR ALTER PROCEDURE app.accounts_create
     @user_id bigint,
     @username nvarchar(100),
     @password_hash varchar(255),
@@ -23,10 +23,10 @@ BEGIN
         RETURN;
     END;
 
-    IF EXISTS (SELECT 1 FROM accounts AS a WITH (UPDLOCK, HOLDLOCK) WHERE a.username = @username)
+    IF EXISTS (SELECT 1 FROM app.accounts AS a WITH (UPDLOCK, HOLDLOCK) WHERE a.username = @username)
         THROW 51901, N'This username is already taken.', 1;
 
-    INSERT accounts (username, password_hash, changed_by) VALUES (@username, @password_hash, @user_id);
+    INSERT app.accounts (username, password_hash, changed_by) VALUES (@username, @password_hash, @user_id);
     SET @new_user_id = SCOPE_IDENTITY();
     SET @problems = NULL;
 END;

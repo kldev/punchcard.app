@@ -105,7 +105,7 @@ public sealed class SeedAccounts(
         (
             await connection.QueryAsync<SeedAccount>(
                 new CommandDefinition(
-                    "SELECT username, kind, expected, existing FROM seed_accounts() ORDER BY username",
+                    "SELECT username, kind, expected, existing FROM app.seed_accounts() ORDER BY username",
                     transaction: transaction,
                     cancellationToken: ct
                 )
@@ -128,7 +128,7 @@ public sealed class SeedAccounts(
         var parameters = new DynamicParameters().Output("user_id", DbType.Int64);
         await connection.ExecuteAsync(
             new CommandDefinition(
-                "get_system_user",
+                "app.get_system_user",
                 parameters,
                 transaction,
                 commandType: CommandType.StoredProcedure,
@@ -156,7 +156,7 @@ public sealed class SeedAccounts(
 
         await connection.ExecuteAsync(
             new CommandDefinition(
-                "accounts_create",
+                "app.accounts_create",
                 parameters,
                 transaction,
                 commandType: CommandType.StoredProcedure,
@@ -186,7 +186,7 @@ public sealed class SeedAccounts(
 
         await connection.ExecuteAsync(
             new CommandDefinition(
-                "accounts_create_test_users",
+                "app.accounts_create_test_users",
                 parameters,
                 transaction,
                 commandType: CommandType.StoredProcedure,

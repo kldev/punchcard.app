@@ -1,9 +1,9 @@
 --liquibase formatted sql
 
---changeset developer:20261212-02-change-log-table splitStatements:false
+--changeset developer:20261212-03-change-log-table splitStatements:false
 --comment: change log table
 
-CREATE TABLE change_log
+CREATE TABLE audit.change_log
 (
     id         bigint IDENTITY  NOT NULL CONSTRAINT pk_audit_change_log PRIMARY KEY,
     table_name nvarchar(260)    NOT NULL,
@@ -15,4 +15,4 @@ CREATE TABLE change_log
     changed_at datetime2(3)     NOT NULL
 );
 
-CREATE INDEX ix_audit_change_log_row ON change_log (table_name, row_id, changed_at);
+CREATE INDEX ix_audit_change_log_row ON audit.change_log (table_name, row_id, changed_at);

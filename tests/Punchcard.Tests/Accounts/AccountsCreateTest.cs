@@ -13,7 +13,7 @@ public sealed class AccountsCreateTest(ApiFactory api)
 
     private static async Task<long?> CreateAsync(SqlConnection db, string username)
     {
-        var systemId = await db.QuerySingleAsync<long>("SELECT id FROM accounts WHERE username = N'system'");
+        var systemId = await db.QuerySingleAsync<long>("SELECT id FROM app.accounts WHERE username = N'system'");
         var parameters = new DynamicParameters()
             .Id("user_id", systemId)
             .Text("username", username, 100)
@@ -21,7 +21,7 @@ public sealed class AccountsCreateTest(ApiFactory api)
             .Output("new_user_id", DbType.Int64)
             .Output("problems", DbType.String, -1);
         await db.ExecuteAsync(
-            new CommandDefinition("accounts_create", parameters, commandType: CommandType.StoredProcedure, cancellationToken: Ct)
+            new CommandDefinition("app.accounts_create", parameters, commandType: CommandType.StoredProcedure, cancellationToken: Ct)
         );
         return parameters.Get<long?>("new_user_id");
     }
@@ -35,6 +35,6 @@ public sealed class AccountsCreateTest(ApiFactory api)
         var e = await Assert.ThrowsAsync<SqlException>(() => CreateAsync(db, "taken.username"));
 
         Assert.Equal(51901, e.Number);
-        Assert.Equal(1, await db.QuerySingleAsync<int>("SELECT COUNT(*) FROM accounts WHERE username = N'taken.username'"));
+        Assert.Equal(1, await db.QuerySingleAsync<int>("SELECT COUNT(*) FROM app.accounts WHERE username = N'taken.username'"));
     }
 }

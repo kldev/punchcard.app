@@ -17,7 +17,7 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
         modelBuilder.Entity<AccountRow>(e =>
         {
             e.HasNoKey();
-            e.ToView("account_list");
+            e.ToView("account_list", "app");
         });
     }
 

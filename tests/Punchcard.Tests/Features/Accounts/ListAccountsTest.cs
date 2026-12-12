@@ -24,11 +24,11 @@ public sealed class ListAccountsTest(ApiFactory api)
     {
         var prefix = $"L{Guid.NewGuid():N}"[..12];
         await using var db = new SqlConnection(api.ConnectionString);
-        var systemId = await db.QuerySingleAsync<long>("SELECT id FROM accounts WHERE username = N'system'");
+        var systemId = await db.QuerySingleAsync<long>("SELECT id FROM app.accounts WHERE username = N'system'");
         foreach (var name in new[] { "c", "a", "b" })
             await db.ExecuteAsync(
                 new CommandDefinition(
-                    "accounts_create",
+                    "app.accounts_create",
                     new DynamicParameters()
                         .Id("user_id", systemId)
                         .Text("username", $"{prefix}.{name}", 100)
@@ -40,7 +40,7 @@ public sealed class ListAccountsTest(ApiFactory api)
                 )
             );
         // No procedure disables an account yet.
-        await db.ExecuteAsync("UPDATE accounts SET status = 'disabled' WHERE username = @u", new { u = $"{prefix}.b" });
+        await db.ExecuteAsync("UPDATE app.accounts SET status = 'disabled' WHERE username = @u", new { u = $"{prefix}.b" });
         return prefix;
     }
 

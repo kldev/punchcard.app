@@ -52,14 +52,14 @@ public sealed class SeedAccountsTest(ApiFactory api)
 
         // Test users: user00001..user00005, one hash for all; the second run created none.
         Assert.Equal(TestUsers, await TestUsersAsync(db));
-        var hashes = (await db.QueryAsync<string>("SELECT DISTINCT password_hash FROM accounts WHERE username LIKE N'user[0-9][0-9][0-9][0-9][0-9]'")).ToList();
+        var hashes = (await db.QueryAsync<string>("SELECT DISTINCT password_hash FROM app.accounts WHERE username LIKE N'user[0-9][0-9][0-9][0-9][0-9]'")).ToList();
         Assert.True(Passwords.Verify(TestPassword, Assert.Single(hashes)));
 
-        var systemId = await db.QuerySingleAsync<long>("SELECT id FROM accounts WHERE username = N'system'");
+        var systemId = await db.QuerySingleAsync<long>("SELECT id FROM app.accounts WHERE username = N'system'");
         foreach (var account in accounts)
         {
             var (hash, changedBy) = await db.QuerySingleAsync<(string, long)>(
-                "SELECT password_hash, changed_by FROM accounts WHERE username = @username",
+                "SELECT password_hash, changed_by FROM app.accounts WHERE username = @username",
                 new { username = account.Username }
             );
             var password = account.Kind == SeedKinds.Test ? TestPassword : ApiFactory.AdministratorPassword;
@@ -70,5 +70,5 @@ public sealed class SeedAccountsTest(ApiFactory api)
     }
 
     private static Task<int> TestUsersAsync(SqlConnection db) =>
-        db.QuerySingleAsync<int>("SELECT COUNT(*) FROM accounts WHERE username LIKE N'user[0-9][0-9][0-9][0-9][0-9]'");
+        db.QuerySingleAsync<int>("SELECT COUNT(*) FROM app.accounts WHERE username LIKE N'user[0-9][0-9][0-9][0-9][0-9]'");
 }
