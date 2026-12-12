@@ -29,12 +29,12 @@ public sealed class SeedSignInTest(ApiFactory api) : IAsyncLifetime
     {
         using var client = api.Client();
 
-        var signIn = await client.PostAsJsonAsync(ApiEndpoints.SignIn, new SignIn.Request(username, password), Ct);
+        var signIn = await client.PostAsJsonAsync(ApiEndpoints.Auth.SignIn, new SignIn.Request(username, password), Ct);
         Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
         var signedIn = await signIn.Content.ReadFromJsonAsync<SignIn.Response>(Ct);
         Assert.Equal(username, signedIn!.Username);
 
-        var me = await client.GetFromJsonAsync<Me.Response>(ApiEndpoints.Me, Ct);
+        var me = await client.GetFromJsonAsync<Me.Response>(ApiEndpoints.Auth.Me, Ct);
         Assert.Equal(new Me.Response(signedIn.Id, username), me);
     }
 
@@ -48,9 +48,9 @@ public sealed class SeedSignInTest(ApiFactory api) : IAsyncLifetime
     {
         using var client = api.Client();
 
-        var signIn = await client.PostAsJsonAsync(ApiEndpoints.SignIn, new SignIn.Request(username, password), Ct);
+        var signIn = await client.PostAsJsonAsync(ApiEndpoints.Auth.SignIn, new SignIn.Request(username, password), Ct);
 
         Assert.NotEqual(HttpStatusCode.OK, signIn.StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(ApiEndpoints.Me, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(ApiEndpoints.Auth.Me, Ct)).StatusCode);
     }
 }

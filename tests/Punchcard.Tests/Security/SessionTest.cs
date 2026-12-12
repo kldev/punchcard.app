@@ -22,7 +22,8 @@ public sealed class SessionTest(ApiFactory api)
 
     private async Task<(HttpResponseMessage Response, string? Key)> SignInAsync(string username, string password)
     {
-        var response = await Client().PostAsJsonAsync(ApiEndpoints.SignIn, new SignIn.Request(username, password), Ct);
+        var response = await Client()
+            .PostAsJsonAsync(ApiEndpoints.Auth.SignIn, new SignIn.Request(username, password), Ct);
         var cookie = response.Headers.TryGetValues("Set-Cookie", out var values)
             ? values.FirstOrDefault(v => v.StartsWith($"{SessionCookie.Name}="))
             : null;
@@ -37,7 +38,7 @@ public sealed class SessionTest(ApiFactory api)
         return await Client().SendAsync(request, Ct);
     }
 
-    private Task<HttpResponseMessage> MeAsync(string? key) => SendAsync(HttpMethod.Get, ApiEndpoints.Me, key);
+    private Task<HttpResponseMessage> MeAsync(string? key) => SendAsync(HttpMethod.Get, ApiEndpoints.Auth.Me, key);
 
     [Fact]
     public async Task SignInGivesAnHttpOnlyCookieWhoseSessionIsThePersonOfTheNextRequest()
@@ -96,7 +97,7 @@ public sealed class SessionTest(ApiFactory api)
         var (id, username) = await CreateAccountAsync();
         var (_, key) = await SignInAsync(username, TestAccounts.Password);
 
-        var response = await SendAsync(HttpMethod.Post, ApiEndpoints.SignOut, key);
+        var response = await SendAsync(HttpMethod.Post, ApiEndpoints.Auth.SignOut, key);
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Contains(response.Headers.GetValues("Set-Cookie"), v => v.StartsWith($"{SessionCookie.Name}=;"));

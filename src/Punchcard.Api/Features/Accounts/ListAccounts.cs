@@ -59,7 +59,7 @@ public static class ListAccounts
         DateTime? LastSignInAt
     );
 
-    public static async Task<Ok<SliceResponse<Response>>> Handle(
+    private static async Task<Ok<SliceResponse<Response>>> Handle(
         [AsParameters] Query query,
         ReadDbContext db,
         CancellationToken ct
@@ -93,9 +93,6 @@ public static class ListAccounts
         return TypedResults.Ok(slice);
     }
 
-    public static IEndpointRouteBuilder MapListAccounts(this IEndpointRouteBuilder app)
-    {
-        app.MapGet(ApiEndpoints.Accounts, Handle).RequireSignedIn().WithName(nameof(ListAccounts)).WithTags("Accounts");
-        return app;
-    }
+    internal static void Map(RouteGroupBuilder group) =>
+        group.MapGet(ApiEndpoints.Accounts.List, Handle).WithName(nameof(ListAccounts));
 }

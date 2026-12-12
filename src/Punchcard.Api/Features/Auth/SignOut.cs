@@ -7,7 +7,7 @@ namespace Punchcard.Api.Features.Auth;
 /// <summary>POST /api/auth/sign-out: ends the session of the cookie and removes the cookie. Without a session, too.</summary>
 public static class SignOut
 {
-    public static async Task<NoContent> Handle(
+    private static async Task<NoContent> Handle(
         HttpRequest request,
         HttpResponse response,
         ISessionStore sessions,
@@ -21,9 +21,6 @@ public static class SignOut
         return TypedResults.NoContent();
     }
 
-    public static IEndpointRouteBuilder MapSignOut(this IEndpointRouteBuilder app)
-    {
-        app.MapPost(ApiEndpoints.SignOut, Handle).WithName(nameof(SignOut)).WithTags("Auth");
-        return app;
-    }
+    internal static void Map(RouteGroupBuilder group) =>
+        group.MapPost(ApiEndpoints.Auth.SignOut, Handle).WithName(nameof(SignOut));
 }

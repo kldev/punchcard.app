@@ -27,7 +27,7 @@ public static class SignedInClients
 
         var client = api.Client();
         var response = await client.PostAsJsonAsync(
-            ApiEndpoints.SignIn,
+            ApiEndpoints.Auth.SignIn,
             new SignIn.Request(username, TestAccounts.Password),
             ct
         );

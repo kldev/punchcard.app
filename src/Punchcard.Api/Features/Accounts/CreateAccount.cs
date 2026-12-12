@@ -20,20 +20,13 @@ public static class CreateAccount
 
     public sealed record Response(long Id, string Username);
 
-    public static async Task<Created<Response>> Handle(Request request, DbSession db, CancellationToken ct)
+    private static async Task<Created<Response>> Handle(Request request, DbSession db, CancellationToken ct)
     {
         PasswordRules.Ensure(request.Username, request.Password);
         var id = await db.CallAsync(AccountsCreate.WithPassword(request.Username, request.Password), ct);
         return TypedResults.Created((string?)null, new Response(id, request.Username));
     }
 
-    public static IEndpointRouteBuilder MapCreateAccount(this IEndpointRouteBuilder app)
-    {
-        app.MapPost(ApiEndpoints.Accounts, Handle)
-            .RequireSignedIn()
-            .WithTransaction()
-            .WithName(nameof(CreateAccount))
-            .WithTags("Accounts");
-        return app;
-    }
+    internal static void Map(RouteGroupBuilder group) =>
+        group.MapPost(ApiEndpoints.Accounts.Create, Handle).WithTransaction().WithName(nameof(CreateAccount));
 }

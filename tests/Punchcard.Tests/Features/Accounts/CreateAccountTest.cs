@@ -15,7 +15,7 @@ public sealed class CreateAccountTest(ApiFactory api)
     private const string NewPassword = "new-account-1";
 
     private static Task<HttpResponseMessage> PostAsync(HttpClient client, string username, string password) =>
-        client.PostAsJsonAsync(ApiEndpoints.Accounts, new CreateAccount.Request(username, password), Ct);
+        client.PostAsJsonAsync(ApiEndpoints.Accounts.Create, new CreateAccount.Request(username, password), Ct);
 
     private Task<int> CountAsync(string username) =>
         api.QuerySingleAsync<int>("SELECT COUNT(*) FROM app.accounts WHERE username = @username", new { username });
@@ -24,7 +24,7 @@ public sealed class CreateAccountTest(ApiFactory api)
     public async Task SignedInPersonCreatesAnAccountThatSignsIn()
     {
         using var client = await api.SignedInClientAsync(Ct);
-        var me = (await client.GetFromJsonAsync<Me.Response>(ApiEndpoints.Me, Ct))!;
+        var me = (await client.GetFromJsonAsync<Me.Response>(ApiEndpoints.Auth.Me, Ct))!;
         var username = TestAccounts.NewUsername("created");
 
         var response = await PostAsync(client, username, NewPassword);
@@ -41,7 +41,11 @@ public sealed class CreateAccountTest(ApiFactory api)
         );
 
         using var newcomer = api.Client();
-        var signIn = await newcomer.PostAsJsonAsync(ApiEndpoints.SignIn, new SignIn.Request(username, NewPassword), Ct);
+        var signIn = await newcomer.PostAsJsonAsync(
+            ApiEndpoints.Auth.SignIn,
+            new SignIn.Request(username, NewPassword),
+            Ct
+        );
         Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
     }
 

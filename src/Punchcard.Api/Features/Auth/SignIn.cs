@@ -22,7 +22,7 @@ public static class SignIn
     /// <summary>Checked when the username does not exist, so that answer takes as long as a wrong password.</summary>
     private static readonly Lazy<string> NobodysHash = new(() => Passwords.Hash(Guid.NewGuid().ToString()));
 
-    public static async Task<Results<Ok<Response>, ProblemHttpResult>> Handle(
+    private static async Task<Results<Ok<Response>, ProblemHttpResult>> Handle(
         Request request,
         ISessionStore sessions,
         IOptions<SessionLifetimeOptions> options,
@@ -41,9 +41,6 @@ public static class SignIn
         return TypedResults.Ok(new Response(account.Id, request.Username));
     }
 
-    public static IEndpointRouteBuilder MapSignIn(this IEndpointRouteBuilder app)
-    {
-        app.MapPost(ApiEndpoints.SignIn, Handle).WithName(nameof(SignIn)).WithTags("Auth");
-        return app;
-    }
+    internal static void Map(RouteGroupBuilder group) =>
+        group.MapPost(ApiEndpoints.Auth.SignIn, Handle).WithName(nameof(SignIn));
 }

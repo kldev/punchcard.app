@@ -11,7 +11,7 @@ public static class Me
 {
     public sealed record Response(long Id, string Username);
 
-    public static async Task<Results<Ok<Response>, NotFound>> Handle(
+    private static async Task<Results<Ok<Response>, NotFound>> Handle(
         ICurrentPerson person,
         ReadDbContext db,
         CancellationToken ct
@@ -24,9 +24,6 @@ public static class Me
         return account is null ? TypedResults.NotFound() : TypedResults.Ok(account);
     }
 
-    public static IEndpointRouteBuilder MapMe(this IEndpointRouteBuilder app)
-    {
-        app.MapGet(ApiEndpoints.Me, Handle).RequireSignedIn().WithName(nameof(Me)).WithTags("Auth");
-        return app;
-    }
+    internal static void Map(RouteGroupBuilder group) =>
+        group.MapGet(ApiEndpoints.Auth.Me, Handle).RequireSignedIn().WithName(nameof(Me));
 }
