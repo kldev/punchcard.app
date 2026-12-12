@@ -1,19 +1,20 @@
-var builder = WebApplication.CreateBuilder(args);
+using Punchcard.Api.Startup.Pipeline;
+using Punchcard.Api.Startup.Services;
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+
+var builder = WebApplication.CreateBuilder(args);
+{
+    builder.AddPersistence();
+    builder.AddHealthChecks();
+    builder.AddCurrentPerson();
+}
 
 var app = builder.Build();
 {
-    // Configure the HTTP request pipeline.
-    if (app.Environment.IsDevelopment())
-    {
-        app.MapOpenApi();
-    }
 
-    app.UseHttpsRedirection();
-
-    app.Run();
+    app.MapPunchcardEndpoints();
+    app.UseHttpsRedirection();    
 }
 
+await app.RunAsync();
+return 0;
