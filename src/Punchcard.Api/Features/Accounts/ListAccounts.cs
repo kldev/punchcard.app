@@ -2,12 +2,13 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Punchcard.Api.Common;
 using Punchcard.Api.Persistence.Read;
+using Punchcard.Api.Security;
 
 namespace Punchcard.Api.Features.Accounts;
 
 /// <summary>
 /// GET /api/accounts?search=&amp;status=active&amp;status=disabled&amp;sort=username&amp;dir=asc&amp;page=1&amp;pageSize=25:
-/// a slice of the accounts. No person yet, so no narrowing.
+/// a slice of the accounts. Needs a session; every signed-in person sees every account (no roles yet).
 /// </summary>
 public static class ListAccounts
 {
@@ -101,7 +102,7 @@ public static class ListAccounts
 
     public static IEndpointRouteBuilder MapListAccounts(this IEndpointRouteBuilder app)
     {
-        app.MapGet(ApiEndpoints.Accounts, Handle).WithName(nameof(ListAccounts)).WithTags("Accounts");
+        app.MapGet(ApiEndpoints.Accounts, Handle).RequireSignedIn().WithName(nameof(ListAccounts)).WithTags("Accounts");
         return app;
     }
 }
