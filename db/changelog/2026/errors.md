@@ -25,6 +25,7 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 | 50004  | `app.accounts_create_test_users` | The count of test users is 1 to 99999.      |
 | 50005  | `app.session_start` | A session needs an account and a key hash.            |
 | 50006  | `app.sign_in_failed` | A failed sign-in needs an account, a number of attempts and a lock time. |
+| 50007  | `audit.sign_in_log_add` | An attempt has an account unless the user is unknown, and a session only when signed in. |
 
 ## Accounts (510xx)
 

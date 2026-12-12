@@ -1,5 +1,6 @@
 using System.Buffers.Text;
 using System.Data;
+using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using Dapper;
@@ -12,9 +13,35 @@ namespace Punchcard.Api.Security;
 /// <summary>The account of a username, for checking the password.</summary>
 public sealed record SignInAccount(long Id, string? PasswordHash, string Status, DateTime? LockedUntil)
 {
-    public bool CanSignIn(DateTime now) =>
-        Status == AccountStatus.Active && (LockedUntil is null || LockedUntil <= now);
+    /// <summary>Why the account cannot sign in now whatever the password, or null when it can.</summary>
+    public string? Refusal(DateTime now) =>
+        PasswordHash is null || Status != AccountStatus.Active ? SignInResult.NotActive
+        : LockedUntil > now ? SignInResult.Locked
+        : null;
 }
+
+/// <summary>The result of a sign-in attempt in audit.sign_in_log.</summary>
+public static class SignInResult
+{
+    public const string SignedIn = "signed_in";
+    public const string WrongPassword = "wrong_password";
+    public const string Locked = "locked";
+    public const string NotActive = "not_active";
+    public const string UnknownUser = "unknown_user";
+}
+
+/// <summary>One sign-in attempt for audit.sign_in_log: never the password, never the typed username.</summary>
+public sealed record SignInAttempt(
+    long? AccountId,
+    string Result,
+    string? IpAddress,
+    string? UserAgent,
+    long? SessionId = null,
+    DateTime? LockedUntil = null
+);
+
+/// <summary>A started session: its id and the key for the cookie.</summary>
+public sealed record StartedSession(long Id, string Key);
 
 /// <summary>A valid session: its account and the account's roles as they are now.</summary>
 public sealed record ActiveSession(long AccountId, IReadOnlyList<string> Roles);
@@ -29,8 +56,11 @@ public interface ISessionStore
     /// </summary>
     Task<DateTime?> FailedAsync(long accountId, CancellationToken ct);
 
-    /// <summary>Stores a new session of the account and returns its key, for the cookie.</summary>
-    Task<string> StartAsync(long accountId, CancellationToken ct);
+    /// <summary>Stores a new session of the account and returns it with its key, for the cookie.</summary>
+    Task<StartedSession> StartAsync(long accountId, CancellationToken ct);
+
+    /// <summary>Writes a sign-in attempt into audit.sign_in_log.</summary>
+    Task RecordAsync(SignInAttempt attempt, CancellationToken ct);
 
     /// <summary>The session of a cookie key, or null when it does not exist, ended, expired, was idle or the account is not active.</summary>
     Task<ActiveSession?> CheckAsync(string key, CancellationToken ct);
@@ -76,19 +106,32 @@ internal sealed class SessionStore(
             : null;
     }
 
-    public async Task<string> StartAsync(long accountId, CancellationToken ct)
+    public async Task<StartedSession> StartAsync(long accountId, CancellationToken ct)
     {
         var key = SessionKeys.NewKey();
         await using var connection = database.Value.Connect();
-        await connection.CallAsync(
-            "app.session_start",
-            new DynamicParameters()
-                .Id("account_id", accountId)
-                .Bytes("key_hash", SessionKeys.Hash(key), 32)
-                .Output("session_id", DbType.Int64),
-            ct
-        );
-        return key;
+        var parameters = new DynamicParameters()
+            .Id("account_id", accountId)
+            .Bytes("key_hash", SessionKeys.Hash(key), 32)
+            .Output("session_id", DbType.Int64);
+        await connection.CallAsync("app.session_start", parameters, ct);
+        return new StartedSession(parameters.Get<long>("session_id"), key);
+    }
+
+    public async Task RecordAsync(SignInAttempt attempt, CancellationToken ct)
+    {
+        var parameters = new DynamicParameters()
+            .Id("account_id", attempt.AccountId)
+            .Code("result", attempt.Result, 20)
+            .Id("session_id", attempt.SessionId)
+            .Code("ip_address", attempt.IpAddress, 45)
+            // A longer user agent is cut: it is for a person to recognise the browser.
+            .Text("user_agent", attempt.UserAgent?[..Math.Min(attempt.UserAgent.Length, 200)], 200)
+            .Code("trace_id", Activity.Current?.TraceId.ToString(), 55);
+        parameters.Add("locked_until", attempt.LockedUntil, DbType.DateTime2);
+
+        await using var connection = database.Value.Connect();
+        await connection.CallAsync("audit.sign_in_log_add", parameters, ct);
     }
 
     public async Task<ActiveSession?> CheckAsync(string key, CancellationToken ct)

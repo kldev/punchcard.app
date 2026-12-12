@@ -21,7 +21,9 @@ public static class SignIn
 
     public sealed record Response(long Id, string Username);
 
-    public sealed record Command(string Username, string Password) : ICommand<SignedIn?>
+    /// <summary>The address and browser are for audit.sign_in_log only.</summary>
+    public sealed record Command(string Username, string Password, string? IpAddress = null, string? UserAgent = null)
+        : ICommand<SignedIn?>
     {
         // The password never reaches a log, not even through ToString.
         private bool PrintMembers(StringBuilder builder)
@@ -48,7 +50,13 @@ public static class SignIn
         CancellationToken ct
     )
     {
-        if (await sender.Send(new Command(request.Username, request.Password), ct) is not { } signedIn)
+        var command = new Command(
+            request.Username,
+            request.Password,
+            response.HttpContext.Connection.RemoteIpAddress?.ToString(),
+            response.HttpContext.Request.Headers.UserAgent.ToString() is { Length: > 0 } userAgent ? userAgent : null
+        );
+        if (await sender.Send(command, ct) is not { } signedIn)
             return SessionCookie.Unauthorized("The username or password is wrong.");
 
         SessionCookie.Set(response, signedIn.Key, options.Value.MaxAge);
@@ -58,7 +66,7 @@ public static class SignIn
     /// <summary>
     /// Null for every way of failing, so the answer does not tell which one it was: also a locked account (wrong
     /// passwords, <see cref="SignInLockOptions"/>), even with the right password. Only a wrong password of an account that
-    /// may sign in now is counted.
+    /// may sign in now is counted. Every attempt is written into audit.sign_in_log.
     /// </summary>
     internal sealed class Handler(ISessionStore sessions, ILogger<Handler> logger) : ICommandHandler<Command, SignedIn?>
     {
@@ -70,21 +78,47 @@ public static class SignIn
             var account = await sessions.FindAccountAsync(command.Username, ct);
             var passwordMatches = Passwords.Verify(command.Password, account?.PasswordHash ?? NobodysHash.Value);
 
-            if (account?.PasswordHash is null || !account.CanSignIn(DateTime.UtcNow))
+            Task RecordAsync(string result, long? sessionId = null, DateTime? lockedUntil = null) =>
+                sessions.RecordAsync(
+                    new SignInAttempt(
+                        account?.Id,
+                        result,
+                        command.IpAddress,
+                        command.UserAgent,
+                        sessionId,
+                        lockedUntil
+                    ),
+                    ct
+                );
+
+            if (account is null)
+            {
+                await RecordAsync(SignInResult.UnknownUser);
                 return null;
+            }
+
+            if (account.Refusal(DateTime.UtcNow) is { } refusal)
+            {
+                await RecordAsync(refusal);
+                return null;
+            }
 
             if (!passwordMatches)
             {
-                if (await sessions.FailedAsync(account.Id, ct) is { } lockedUntil)
+                var lockedUntil = await sessions.FailedAsync(account.Id, ct);
+                if (lockedUntil is not null)
                     logger.LogWarning(
                         "Signing in to account {AccountId} is locked until {LockedUntil} after wrong passwords",
                         account.Id,
                         lockedUntil
                     );
+                await RecordAsync(SignInResult.WrongPassword, lockedUntil: lockedUntil);
                 return null;
             }
 
-            return new SignedIn(account.Id, command.Username, await sessions.StartAsync(account.Id, ct));
+            var session = await sessions.StartAsync(account.Id, ct);
+            await RecordAsync(SignInResult.SignedIn, session.Id);
+            return new SignedIn(account.Id, command.Username, session.Key);
         }
     }
 }
