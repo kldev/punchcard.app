@@ -1,14 +1,10 @@
 using System.Data;
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
-using Dapper;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Punchcard.Api.Common;
 using Punchcard.Api.Features.Accounts;
-using Punchcard.Api.Persistence;
 using Punchcard.Api.Persistence.Read;
 using Punchcard.Tests.Infrastructure;
 
@@ -17,32 +13,15 @@ namespace Punchcard.Tests.Features.Accounts;
 [Collection(ApiCollection.Name)]
 public sealed class ListAccountsTest(ApiFactory api)
 {
-    private static CancellationToken Ct => TestContext.Current.CancellationToken;
-
     /// <summary>Three accounts under a prefix no other test uses: {prefix}.a, {prefix}.b (disabled), {prefix}.c.</summary>
     private async Task<string> CreateAccountsAsync()
     {
         var prefix = $"L{Guid.NewGuid():N}"[..12];
-        await using var db = new SqlConnection(api.ConnectionString);
-        var systemId = await db.QuerySingleAsync<long>("SELECT id FROM app.accounts WHERE username = N'system'");
         foreach (var name in new[] { "c", "a", "b" })
-            await db.ExecuteAsync(
-                new CommandDefinition(
-                    "app.accounts_create",
-                    new DynamicParameters()
-                        .Id("user_id", systemId)
-                        .Text("username", $"{prefix}.{name}", 100)
-                        .Code("password_hash", "secret-hash", 255)
-                        .Output("new_user_id", DbType.Int64)
-                        .Output("problems", DbType.String, -1),
-                    commandType: CommandType.StoredProcedure,
-                    cancellationToken: Ct
-                )
-            );
-        // No procedure disables an account yet.
-        await db.ExecuteAsync(
-            "UPDATE app.accounts SET status = 'disabled' WHERE username = @u",
-            new { u = $"{prefix}.b" }
+            await api.CreateAccountAsync($"{prefix}.{name}", Ct);
+        await api.ExecuteSqlAsync(
+            "UPDATE app.accounts SET status = 'disabled' WHERE username = @username",
+            new { username = $"{prefix}.b" }
         );
         return prefix;
     }

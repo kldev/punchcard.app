@@ -1,6 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Punchcard.Api.Common;
 using Punchcard.Api.Features.Auth;
 using Punchcard.Tests.Infrastructure;
@@ -13,18 +11,12 @@ public sealed class SeedSignInTest(ApiFactory api) : IAsyncLifetime
 {
     private const string TestPassword = "user512!";
 
-    private static CancellationToken Ct => TestContext.Current.CancellationToken;
-
     public async ValueTask InitializeAsync()
     {
         Assert.Equal(0, await api.Seeder(TestPassword, testUsers: 3).RunAsync(Ct));
     }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
-
-    // https: the session cookie is Secure. The client keeps the cookie between requests, as a browser does.
-    private HttpClient Client() =>
-        api.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
 
     [Theory]
     [InlineData("administrator", ApiFactory.AdministratorPassword)]
@@ -35,7 +27,7 @@ public sealed class SeedSignInTest(ApiFactory api) : IAsyncLifetime
     [InlineData("user00003", TestPassword)]
     public async Task SeededAccountSignsInAndIsThePersonOfTheNextRequest(string username, string password)
     {
-        using var client = Client();
+        using var client = api.Client();
 
         var signIn = await client.PostAsJsonAsync(ApiEndpoints.SignIn, new SignIn.Request(username, password), Ct);
         Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
@@ -54,7 +46,7 @@ public sealed class SeedSignInTest(ApiFactory api) : IAsyncLifetime
     [InlineData("user99999", TestPassword)] // not created: the seed made 3
     public async Task SeededAccountDoesNotSignInWithAnotherPassword(string username, string password)
     {
-        using var client = Client();
+        using var client = api.Client();
 
         var signIn = await client.PostAsJsonAsync(ApiEndpoints.SignIn, new SignIn.Request(username, password), Ct);
 

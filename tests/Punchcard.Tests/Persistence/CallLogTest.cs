@@ -9,8 +9,6 @@ namespace Punchcard.Tests.Persistence;
 [Collection(ApiCollection.Name)]
 public sealed class CallLogTest(ApiFactory api)
 {
-    private static CancellationToken Ct => TestContext.Current.CancellationToken;
-
     [Fact]
     public async Task CallIsWrittenToTheCallLog()
     {

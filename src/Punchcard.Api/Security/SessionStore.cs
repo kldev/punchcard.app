@@ -3,7 +3,6 @@ using System.Data;
 using System.Security.Cryptography;
 using System.Text;
 using Dapper;
-using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
 using Punchcard.Api.Common;
 using Punchcard.Api.Persistence;

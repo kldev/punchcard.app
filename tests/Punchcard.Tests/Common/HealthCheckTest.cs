@@ -6,8 +6,6 @@ namespace Punchcard.Tests.Common;
 [Collection(ApiCollection.Name)]
 public sealed class HealthCheckTest(ApiFactory api)
 {
-    private static CancellationToken Ct => TestContext.Current.CancellationToken;
-
     [Fact]
     public async Task HealtCheckShoudReturnOk()
     {

@@ -1,7 +1,6 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Punchcard.Api.Errors;
 using Punchcard.Api.Startup.Services;
@@ -13,8 +12,6 @@ public sealed class GlobalExceptionHandlerTest : IAsyncLifetime
 {
     private WebApplication _app = null!;
     private HttpClient _client = null!;
-
-    private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     public async ValueTask InitializeAsync()
     {

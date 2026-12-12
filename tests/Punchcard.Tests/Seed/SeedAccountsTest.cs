@@ -12,8 +12,6 @@ public sealed class SeedAccountsTest(ApiFactory api)
     private const string TestPassword = "user512!";
     private const int TestUsers = 5;
 
-    private static CancellationToken Ct => TestContext.Current.CancellationToken;
-
     [Fact]
     public async Task SeedCreatesAdministratorAlwaysAndTestAccountsOnlyWithTestPassword()
     {
@@ -41,7 +39,7 @@ public sealed class SeedAccountsTest(ApiFactory api)
         ).ToList();
         Assert.True(Passwords.Verify(TestPassword, Assert.Single(hashes)));
 
-        var systemId = await db.QuerySingleAsync<long>("SELECT id FROM app.accounts WHERE username = N'system'");
+        var systemId = await api.SystemAccountIdAsync();
         foreach (var account in accounts)
         {
             var (hash, changedBy) = await db.QuerySingleAsync<(string, long)>(
