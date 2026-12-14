@@ -1,0 +1,16 @@
+# Text files are stored with LF; on checkout Git uses the platform's line ends (core.autocrlf), except below.
+* text=auto
+
+# Shell scripts and Git hooks always LF: bash in WSL, Linux, macOS and containers fails on CRLF ($'\r').
+*.sh text eol=lf
+.husky/* text eol=lf
+
+# Read by docker compose and Liquibase; LF everywhere, so files are the same byte for byte on every machine.
+*.env text eol=lf
+*.sql text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+Dockerfile text eol=lf
+
+# PowerShell scripts keep CRLF on Windows (Windows PowerShell 5.1 and editors expect it); pwsh reads either.
+*.ps1 text eol=crlf
