@@ -16,4 +16,10 @@ public sealed class SeedAccountRow
 
     [Column("existing")]
     public int Existing { get; init; }
+
+    [Column("name")]
+    public required string Name { get; init; }
+
+    [Column("employed_from")]
+    public DateOnly EmployedFrom { get; init; }
 }

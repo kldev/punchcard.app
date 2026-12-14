@@ -14,10 +14,12 @@ RETURN
         s.username,
         s.kind,
         s.expected,
+        s.name,
+        CAST(s.employed_from AS date) AS employed_from,
         (SELECT COUNT(*) FROM app.accounts AS a WHERE a.username = s.username) AS existing
     FROM (VALUES
-        (N'administrator',    'required', 1),
-        (N'anna.nowak',       'test',     1),
-        (N'jan.kowalski',     'test',     1),
-        (N'piotr.wisniewski', 'test',     1)
-    ) AS s (username, kind, expected);
+        (N'administrator',    'required', 1, N'Admin',            '20261101'),
+        (N'anna.nowak',       'test',     1, N'Anna Nowak',       '20261110'),
+        (N'jan.kowalski',     'test',     1, N'Jan Kowalski',     '20261115'),
+        (N'piotr.wisniewski', 'test',     1, N'Piotr Wiśniewski', '20261201')
+    ) AS s (username, kind, expected, name, employed_from);

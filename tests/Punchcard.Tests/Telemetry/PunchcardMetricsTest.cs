@@ -67,7 +67,11 @@ public sealed class PunchcardMetricsTest(ApiFactory api)
         using var created = Collect<long>("punchcard.accounts.created");
         using var duration = Collect<double>("punchcard.procedure.duration");
         var username = TestAccounts.NewUsername("metrics-new");
-        var request = new CreateAccount.Request(username, "a-long-enough-password");
+        var request = new CreateAccount.Request(
+            await api.CreateEmployeeAsync(username, Ct),
+            username,
+            "a-long-enough-password"
+        );
 
         Assert.Equal(
             HttpStatusCode.Created,

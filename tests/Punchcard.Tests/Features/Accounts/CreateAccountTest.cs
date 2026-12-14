@@ -13,8 +13,81 @@ public sealed class CreateAccountTest(ApiFactory api)
 {
     private const string NewPassword = "new-account-1";
 
-    private static Task<HttpResponseMessage> PostAsync(HttpClient client, string username, string password) =>
-        client.PostAsJsonAsync(ApiEndpoints.Accounts.Create, new CreateAccount.Request(username, password), Ct);
+    /// <summary>POST /api/accounts for a new employee, or for the one given.</summary>
+    private async Task<HttpResponseMessage> PostAsync(
+        HttpClient client,
+        string username,
+        string password,
+        long? employeeId = null
+    ) =>
+        await client.PostAsJsonAsync(
+            ApiEndpoints.Accounts.Create,
+            new CreateAccount.Request(
+                employeeId ?? await api.CreateEmployeeAsync(TestAccounts.NewUsername("employee"), Ct),
+                username,
+                password
+            ),
+            Ct
+        );
+
+    private static async Task<int> ProblemNumberAsync(HttpResponseMessage response)
+    {
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
+        return problem.RootElement.GetProperty("problems")[0].GetProperty("number").GetInt32();
+    }
+
+    [Fact]
+    public async Task TheAccountBelongsToTheEmployee()
+    {
+        using var client = await api.SignedInClientAsync(Ct, AccountRole.Owner);
+        var username = TestAccounts.NewUsername("ofemployee");
+        var employeeId = await api.CreateEmployeeAsync("Łucja Żółć", Ct);
+
+        var response = await PostAsync(client, username, NewPassword, employeeId);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var created = (await response.Content.ReadFromJsonAsync<CreateAccount.Response>(Ct))!;
+        Assert.Equal(employeeId, created.EmployeeId);
+        Assert.Equal(
+            (employeeId, "Łucja Żółć"),
+            await api.QuerySingleAsync<(long, string)>(
+                """
+                SELECT e.id, e.name FROM app.accounts AS a JOIN app.employees AS e ON e.id = a.employee_id
+                WHERE a.id = @id
+                """,
+                new { id = created.Id }
+            )
+        );
+    }
+
+    [Fact]
+    public async Task EmployeeThatDoesNotExistIs404AndCreatesNothing()
+    {
+        using var client = await api.SignedInClientAsync(Ct, AccountRole.Owner);
+        var username = TestAccounts.NewUsername("noemployee");
+
+        var response = await PostAsync(client, username, NewPassword, employeeId: long.MaxValue);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(51405, await ProblemNumberAsync(response));
+        Assert.Equal(0, await CountAsync(username));
+    }
+
+    [Fact]
+    public async Task SecondAccountOfAnEmployeeIs409AndCreatesNothing()
+    {
+        using var client = await api.SignedInClientAsync(Ct, AccountRole.Owner);
+        var first = TestAccounts.NewUsername("first");
+        var second = TestAccounts.NewUsername("second");
+        var employeeId = await api.CreateEmployeeAsync(first, Ct);
+        Assert.Equal(HttpStatusCode.Created, (await PostAsync(client, first, NewPassword, employeeId)).StatusCode);
+
+        var response = await PostAsync(client, second, NewPassword, employeeId);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(51910, await ProblemNumberAsync(response));
+        Assert.Equal(0, await CountAsync(second));
+    }
 
     private Task<int> CountAsync(string username) =>
         api.QuerySingleAsync<int>("SELECT COUNT(*) FROM app.accounts WHERE username = @username", new { username });

@@ -22,6 +22,11 @@ public static class ApiEndpoints
         public static string SignInsOf(long id) => $"{Base}/accounts/{id}/sign-ins";
     }
 
+    public static class Employees
+    {
+        public const string Create = Base + "/employees";
+    }
+
     public static class Auth
     {
         public const string SignIn = Base + "/auth/sign-in";

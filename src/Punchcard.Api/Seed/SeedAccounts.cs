@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Punchcard.Api.Features.Accounts;
+using Punchcard.Api.Features.Employees;
 using Punchcard.Api.Persistence;
 using Punchcard.Api.Persistence.Read;
 using Punchcard.Api.Security;
@@ -74,7 +75,12 @@ public sealed class SeedAccounts(
         var created = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
         foreach (var account in missing)
         {
-            var id = await db.CallAsync(AccountsCreate.WithPassword(account.Username, Password(account)!), ct);
+            // Every account belongs to an employee: the person first, then their account.
+            var employeeId = await db.CallAsync(new EmployeeCreate(account.Name, account.EmployedFrom), ct);
+            var id = await db.CallAsync(
+                AccountsCreate.WithPassword(employeeId, account.Username, Password(account)!),
+                ct
+            );
             created[account.Username] = id;
             logger.LogInformation("Seed: created {Username} (id {Id})", account.Username, id);
         }

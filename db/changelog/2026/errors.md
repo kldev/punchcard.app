@@ -19,7 +19,7 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 
 | Number | Raised by            | Message                                             |
 |--------|----------------------|-----------------------------------------------------|
-| 50001  | `app.accounts_create`, `app.accounts_create_test_users`, `app.account_role_add`, `app.account_role_remove` | The user is not set. (`@user_id` is NULL) |
+| 50001  | `app.accounts_create`, `app.accounts_create_test_users`, `app.employee_create`, `app.account_role_add`, `app.account_role_remove` | The user is not set. (`@user_id` is NULL) |
 | 50002  | `audit.audit_trigger_create` | There is no such table.                           |
 | 50003  | `audit.change_record`      | change_record is called only from audit triggers.   |
 | 50004  | `app.accounts_create_test_users` | The count of test users is 1 to 99999.      |
@@ -27,11 +27,12 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 | 50006  | `app.sign_in_failed` | A failed sign-in needs an account, a number of attempts and a lock time. |
 | 50007  | `audit.sign_in_log_add` | An attempt has an account unless the user is unknown, and a session only when signed in. |
 
-## Accounts (510xx)
+## People and accounts (510xx)
 
 | Number | Raised by         | Pointer       | Message                              | HTTP |
 |--------|-------------------|---------------|--------------------------------------|------|
 | 51044  | `app.accounts_create` | `#/username`  | A username has 1 to 100 characters.  | 400  |
+| 51054  | `app.employee_create` | `#/name`, `#/employedFrom`, `#/employedTo` | A name has 1 to 100 characters; employment has a first day; its end is not before its start. | 400  |
 | 51055  | `app.account_role_add`, `app.account_role_remove` | `#/role` | A role is employee, manager or owner. | 400  |
 | 51056  | `app.account_role_remove` | `#/role` | Every account keeps the employee role. | 400  |
 
@@ -42,6 +43,8 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 | 51300  | the API (`RequireRole`), before the handler | Your roles do not allow this. | 403 |
 | 51303  | `app.account_role_add`, `app.account_role_remove` | Nobody changes their own roles.  | 403  |
 | 51404  | `app.account_role_add`, `app.account_role_remove` | The account does not exist.      | 404  |
+| 51405  | `app.accounts_create` | The employee does not exist.     | 404  |
+| 51406  | `app.employee_create` | The supervisor does not exist.   | 404  |
 
 ## Conflicts (519xx)
 
@@ -49,3 +52,4 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 |--------|-------------------|----------------------------------|------|
 | 51901  | `app.accounts_create` | This username is already taken.  | 409  |
 | 51905  | `app.account_role_remove` | At least one active owner always remains. | 409  |
+| 51910  | `app.accounts_create` | The employee has an account already. | 409  |
