@@ -43,8 +43,9 @@ erDiagram
     SESSION {
         ident id PK
         ident employeeId FK
-        datetime createdAt
-        datetime expiresAt
+        hash keyHash UK
+        datetime startedAt
+        datetime lastUsedAt
         datetime endedAt
     }
     EMPLOYEE {
@@ -82,21 +83,52 @@ erDiagram
         ident employeeId PK, FK
         date month PK
         enum status
+        version rowVersion
+        datetime statusChangedAt
     }
     COMMENT {
         ident id PK
         ident employeeId FK
         date month FK
         ident authorId FK
+        enum action
         text content
+        datetime createdAt
     }
 ```
 
 ## Entities
 
+Each object below has a table of its fields. The types are logical, not those of a particular database:
+
+| Type | Means |
+|---|---|
+| `ident` | an identifier given by the system; never shown as a meaningful number |
+| `code` | a short text identifier typed by a person, such as `PRJ-07` |
+| `text` | text; the length is in the rules of [domain-library.md](domain-library.md#rules) |
+| `enum` | one of the codes listed in [domain-library.md](domain-library.md#values-of-enums) |
+| `date` | a day without time |
+| `datetime` | a moment in time, in UTC |
+| `hours` | a number of hours in steps of 15 minutes, kept as whole minutes |
+| `number` | a whole number |
+| `logical` | yes or no |
+| `version` | a value that changes with every save of the row; used to refuse a save based on an old read |
+| `hash` | a one-way hash; the original value is never kept |
+
+*Required* says whether the field always has a value. Every object a person changes also keeps who changed it last and
+when (`changedBy`, `changedAt`) for the audit; these are not repeated in the tables.
+
 ### Employee
 
 A person who works in the company. A user of the system is always an employee: there are no accounts without a person.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `id` | ident | yes | the employee |
+| `name` | text | yes | the name shown in sheets and reports; 1 to 100 characters |
+| `supervisorId` | ident → Employee | no | who approves their months; empty only for people at the top |
+| `employedFrom` | date | yes | the first day of employment; hours cannot be recorded before it |
+| `employedTo` | date | no | the last day of employment; empty while the person works here |
 
 - `supervisorId` is the person who approves their hours. One person at the top has none.
 - Employment has a start and possibly an end. Nothing is ever deleted: the hours of a former employee stay in the project.
@@ -105,17 +137,21 @@ A person who works in the company. A user of the system is always an employee: t
 
 How an employee signs in. **One employee has at most one account**, and every account belongs to an employee.
 
-| Attribute | Meaning |
-|---|---|
-| `username` | chosen by the owner, unique without regard to letter case: `Ada` and `ada` are the same |
-| `passwordHash` | the password is never stored, only its hash made with a slow algorithm meant for passwords |
-| `status` | `Active` or `Blocked` |
-| `mustChangePassword` | set when the owner gives a temporary password; the first sign-in asks for a new one |
-| `failedAttempts`, `lockedUntil` | after 5 wrong passwords in a row, signing in waits 15 minutes |
-| `lastSignInAt` | shown to the owner, so unused accounts are visible |
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `employeeId` | ident → Employee | yes | the person the account belongs to; also the key, so one person has one account at most |
+| `username` | text | yes | chosen by the owner, 3 to 32 characters, kept in lower case; unique without regard to letter case: `Ada` and `ada` are the same |
+| `passwordHash` | hash | yes | the password is never stored, only its hash made with a slow algorithm meant for passwords |
+| `status` | enum | yes | `active` or `blocked`; a blocked account cannot sign in and its sessions end |
+| `mustChangePassword` | logical | yes | set when the owner gives a temporary password; the first sign-in asks for a new one |
+| `failedAttempts` | number | yes | wrong passwords in a row since the last good one; 0 after a good one |
+| `lockedUntil` | datetime | no | after 5 wrong passwords in a row, signing in waits until this moment (15 minutes) |
+| `lastSignInAt` | datetime | no | the last successful sign-in; shown to the owner, so unused accounts are visible |
 
 - An employee **without an account** is possible: somebody whose hours are not recorded by themself, or who has not started
   yet. Such a person cannot record hours, because nobody records hours for another.
+- An employee is added first, and the account is created for them afterwards. One technical account, `system`, has no
+  employee: it runs the seed and is never used to sign in by a person.
 - **Ending employment blocks the account** on the day after the last day. The account and its history stay.
 - A forgotten password is reset by an owner, who gives a temporary one. There is no email in this system.
 - The rules for a password: at least 12 characters, not the same as the username. Nothing more, because complicated rules
@@ -123,7 +159,13 @@ How an employee signs in. **One employee has at most one account**, and every ac
 
 ### Roles
 
-An account has **one or more** roles. `employee` every account has; the others are added.
+An account has **one or more** roles. `employee` every account has; the others are added. Each role of an account is one
+**account role**:
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `employeeId` | ident → Account | yes | the account that has the role |
+| `role` | enum | yes | `employee`, `manager` or `owner`; one account has each role at most once |
 
 | Role | For whom | Adds |
 |---|---|---|
@@ -142,12 +184,32 @@ An account has **one or more** roles. `employee` every account has; the others a
 One signed-in browser. It ends when the person signs out, after 8 hours, after 30 minutes without activity, or when the
 account is blocked or the password changed. The cookie holds only a random key, and the database keeps only its hash.
 
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `id` | ident | yes | the session |
+| `employeeId` | ident → Account | yes | whose session it is |
+| `keyHash` | hash | yes | the hash of the random key in the cookie; unique, so a copy of the database signs nobody in |
+| `startedAt` | datetime | yes | the sign-in; the session ends 8 hours later |
+| `lastUsedAt` | datetime | yes | the last request; the session ends after 30 minutes without one |
+| `endedAt` | datetime | no | sign-out, blocking or a new password; empty while the session may be used |
+
+Sessions are not audited: `lastUsedAt` moves with every minute of use.
+
 Signing in, failed attempts, signing out, blocking, resetting passwords and changing roles are recorded with time, account
 and who did it. The password is never recorded, not even a wrong one.
 
 ### Project
 
 Something hours are recorded on. **A project may have nobody assigned**; that is a normal state and not a mistake.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `code` | code | yes | the key, such as `PRJ-07`: 2 to 20 upper-case letters, digits or dashes, starting with a letter; unique |
+| `name` | text | yes | what people see in the sheet and reports; 1 to 100 characters |
+| `status` | enum | yes | `planned`, `active`, `on_hold` or `closed`; see the table below |
+| `startsOn` | date | yes | the first day of the project; assignments cannot start before it |
+| `endsOn` | date | no | the last day; empty while the end is open; not before `startsOn` |
+| `plannedHours` | hours | no | *(proposal)* how many hours it should take; more than 0 when given |
 
 | Status | Means | People can be assigned | Hours can be recorded |
 |---|---|---|---|
@@ -165,6 +227,14 @@ Something hours are recorded on. **A project may have nobody assigned**; that is
 
 Says **who may record hours on what, and when**.
 
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `id` | ident | yes | the assignment; one person can have several on one project, one after another |
+| `employeeId` | ident → Employee | yes | who is assigned |
+| `projectCode` | code → Project | yes | to which project |
+| `from` | date | yes | the first day hours can be recorded; within the project and the employment |
+| `to` | date | no | the last day, which counts; empty while open; not before `from` |
+
 - It has a first day and a last day; both days count. The last day may be open.
 - It must fit within the dates of the project and the employment.
 - A person can have several projects at once, and can return to a project: that is a second assignment.
@@ -175,13 +245,15 @@ Says **who may record hours on what, and when**.
 
 **The total hours** a person worked on a project on a day, as they typed it. It is **the only source of all sums**.
 
-| Attribute | Meaning |
-|---|---|
-| `employeeId`, `projectCode`, `day` | the key: who worked, on what, on which day; the person is always the signed-in one |
-| `hours` | the total for that project and day, more than 0 and at most 24, in steps of 15 minutes, kept as whole minutes |
-| `note` | optional; what was done |
-| `rowVersion` | changes with every save of the cell; the page sends it back, so a cell changed in another tab is not overwritten |
-| `changedAt` | when the cell was last saved, which is not the same as `day` |
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `employeeId` | ident → Employee | yes | who worked; part of the key; always the signed-in person |
+| `projectCode` | code → Project | yes | on what; part of the key |
+| `day` | date | yes | on which day; part of the key; not in the future |
+| `hours` | hours | yes | the total for that project and day, more than 0 and at most 24, in steps of 15 minutes, kept as whole minutes |
+| `note` | text | no | what was done; at most 500 characters |
+| `rowVersion` | version | yes | changes with every save of the cell; the page sends it back, so a cell changed in another tab is not overwritten |
+| `changedAt` | datetime | yes | when the cell was last saved, which is not the same as `day` |
 
 - **One entry per person, project and day.** Typing 6 where there was 8 changes the entry to 6.
 - **Zero clears a cell**: the entry is removed. An entry with zero hours never exists.
@@ -195,6 +267,27 @@ Says **who may record hours on what, and when**.
   projects** of the person at once. It starts with the first line of that month.
 - **Comment** belongs to a month. Returning requires one, approving does not.
 - After a return the supervisor sees exactly the lines written since then, so they do not check the whole month again.
+
+**Month**
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `employeeId` | ident → Employee | yes | whose hours; part of the key |
+| `month` | date | yes | the first day of the month; part of the key |
+| `status` | enum | yes | `draft`, `submitted`, `approved` or `returned` |
+| `rowVersion` | version | yes | changes with every action; an action based on an old read is refused (51902) |
+| `statusChangedAt` | datetime | yes | the last action; hours entries changed after a return are those with a later `changedAt` |
+
+**Comment**
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `id` | ident | yes | the comment |
+| `employeeId`, `month` | → Month | yes | the month it belongs to |
+| `authorId` | ident → Employee | yes | who wrote it: the person or the one who decides |
+| `action` | enum | no | the month action it came with (`send`, `approve`, `return`, …); empty for a comment without an action |
+| `content` | text | yes | 1 to 2 000 characters |
+| `createdAt` | datetime | yes | when it was written; comments are shown in this order and never changed |
 
 ## What the system calculates
 
