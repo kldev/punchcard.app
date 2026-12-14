@@ -69,4 +69,5 @@ $lines = @(
 # LF and UTF-8 without BOM on every system: Liquibase checksums the file's text.
 [IO.File]::WriteAllText($file, (($lines -join "`n") + "`n"), [Text.UTF8Encoding]::new($false))
 
-"db/" + [IO.Path]::GetRelativePath($dbDir, $file).Replace('\', '/')
+# The path under db/, without [IO.Path]::GetRelativePath, which Windows PowerShell 5.1 (.NET Framework) lacks.
+"db/" + $file.Substring($dbDir.Length).TrimStart('\', '/').Replace('\', '/')

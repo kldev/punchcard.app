@@ -43,7 +43,12 @@ if ($Dev -and $Kind -ne 'data') {
 
 # Slug: lowercase ASCII, words joined with "-" (Polish letters transliterated), as the bash script makes it.
 function ConvertTo-Slug([string] $Text) {
-    $polish = @{ 'ą' = 'a'; 'ć' = 'c'; 'ę' = 'e'; 'ł' = 'l'; 'ń' = 'n'; 'ó' = 'o'; 'ś' = 's'; 'ź' = 'z'; 'ż' = 'z' }
+    # Code points, not the letters: Windows PowerShell 5.1 reads a script without a BOM as ANSI, so the file stays ASCII.
+    $polish = @{
+        [string][char]0x0105 = 'a'; [string][char]0x0107 = 'c'; [string][char]0x0119 = 'e'
+        [string][char]0x0142 = 'l'; [string][char]0x0144 = 'n'; [string][char]0x00F3 = 'o'
+        [string][char]0x015B = 's'; [string][char]0x017A = 'z'; [string][char]0x017C = 'z'
+    }
     $slug = -join ($Text.ToLowerInvariant().ToCharArray() | ForEach-Object {
             $c = [string]$_
             if ($polish.ContainsKey($c)) { $polish[$c] } else { $c }
@@ -98,4 +103,5 @@ if ($Kind -eq 'data') {
 # LF and UTF-8 without BOM on every system: Liquibase checksums the file's text.
 [IO.File]::WriteAllText($file, (($lines -join "`n") + "`n"), [Text.UTF8Encoding]::new($false))
 
-"db/" + [IO.Path]::GetRelativePath($dbDir, $file).Replace('\', '/')
+# The path under db/, without [IO.Path]::GetRelativePath, which Windows PowerShell 5.1 (.NET Framework) lacks.
+"db/" + $file.Substring($dbDir.Length).TrimStart('\', '/').Replace('\', '/')

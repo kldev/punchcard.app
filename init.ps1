@@ -14,9 +14,12 @@ Set-Location $PSScriptRoot
 $envFile = Join-Path $PSScriptRoot 'sql.env'
 $project = 'src/Punchcard.Api'
 
-# A random secret as lower-case hex, like openssl rand -hex <bytes>.
+# A random secret as lower-case hex, like openssl rand -hex <bytes>. Written for Windows PowerShell 5.1 too.
 function New-HexSecret([int] $Bytes) {
-    [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes($Bytes)).ToLowerInvariant()
+    $buffer = New-Object byte[] $Bytes
+    $generator = [Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $generator.GetBytes($buffer) } finally { $generator.Dispose() }
+    -join ($buffer | ForEach-Object { $_.ToString('x2') })
 }
 
 function Invoke-Native([string] $Exe, [string[]] $Arguments) {
@@ -63,7 +66,8 @@ $lines = @(
 Write-EnvFile (($lines -join "`n") + "`n")
 
 # Only the owner reads the file, as chmod 600 in init.sh.
-if ($IsWindows) {
+# $IsWindows does not exist in Windows PowerShell 5.1 (the Desktop edition), which runs only on Windows.
+if ($IsWindows -or $PSVersionTable.PSEdition -eq 'Desktop') {
     $null = icacls $envFile /inheritance:r /grant:r "${env:USERNAME}:(R,W)"
 } else {
     chmod 600 $envFile
