@@ -27,6 +27,7 @@ dotnet csharpier format .     # formatting; the Husky pre-commit hook formats st
 # Local stack, docker compose (needs sql.env: ./init.sh creates it and the admin password in user secrets)
 ./start.sh                    # SQL Server (localhost:2443), db-init, Liquibase migrate, seed
 ./start.sh migrate | seed | logs | down | reset
+./start.ps1 [the same commands]   # PowerShell, the same as start.sh (aspire and aspire-reset too); ./init.ps1 as init.sh
 # Or Aspire: SQL Server, migrations, seed and the API in one dashboard (no sql.env)
 ./start.sh aspire             # aspire run --project src/Punchcard.AppHost
 aspire publish --project src/Punchcard.AppHost/Punchcard.AppHost.csproj -o infra   # Bicep: App Service + Azure SQL
