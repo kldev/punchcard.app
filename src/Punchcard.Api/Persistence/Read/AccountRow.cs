@@ -14,6 +14,9 @@ public sealed class AccountRow
     [Column("status")]
     public required string Status { get; init; }
 
+    [Column("must_change_password")]
+    public bool MustChangePassword { get; init; }
+
     [Column("failed_attempts")]
     public short FailedAttempts { get; init; }
 

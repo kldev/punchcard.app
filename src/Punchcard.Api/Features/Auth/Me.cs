@@ -7,10 +7,13 @@ using Punchcard.Api.Security;
 
 namespace Punchcard.Api.Features.Auth;
 
-/// <summary>GET /api/auth/me: the signed-in account and its roles; 401 without a session.</summary>
+/// <summary>
+/// GET /api/auth/me: the signed-in account, its roles, and whether it must change a temporary password first (then this
+/// still answers); 401 without a session.
+/// </summary>
 public static class Me
 {
-    public sealed record Response(long Id, string Username, IReadOnlyList<string> Roles);
+    public sealed record Response(long Id, string Username, IReadOnlyList<string> Roles, bool MustChangePassword);
 
     /// <summary>The account of the session (ICurrentPerson); null when it no longer exists.</summary>
     public sealed record Query : IQuery<Response?>;
@@ -19,6 +22,7 @@ public static class Me
         group
             .MapGet(ApiEndpoints.Auth.Me, Endpoint)
             .RequireSignedIn()
+            .AllowedBeforePasswordChange()
             .WithName(nameof(Me))
             .WithSummary("Get the signed-in account");
 
@@ -34,7 +38,9 @@ public static class Me
                 .Select(a => new { a.Id, a.Username })
                 .SingleOrDefaultAsync(ct);
             // The roles come with the session, as they are on this request.
-            return account is null ? null : new Response(account.Id, account.Username, person.Roles);
+            return account is null
+                ? null
+                : new Response(account.Id, account.Username, person.Roles, person.MustChangePassword);
         }
     }
 }

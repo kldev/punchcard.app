@@ -15,5 +15,7 @@ public sealed class AccountsEndpoints : IEndpointGroup
         AddAccountRole.Map(group);
         RemoveAccountRole.Map(group);
         ListSignIns.Map(group);
+        ChangeAccountStatus.Map(group);
+        ResetPassword.Map(group);
     }
 }

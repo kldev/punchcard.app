@@ -14,12 +14,23 @@ internal sealed class CurrentPerson : ICurrentPerson
 
     public bool HasRole(string role) => Roles.Contains(role);
 
-    internal void SignedIn(long userId, IReadOnlyList<string> roles)
+    public long? SessionId { get; private set; }
+
+    public bool MustChangePassword { get; private set; }
+
+    internal void SignedIn(
+        long userId,
+        IReadOnlyList<string> roles,
+        long? sessionId = null,
+        bool mustChangePassword = false
+    )
     {
         if (UserId is not null)
             throw new InvalidOperationException("The person of a request is set once.");
 
         UserId = userId;
         Roles = roles;
+        SessionId = sessionId;
+        MustChangePassword = mustChangePassword;
     }
 }

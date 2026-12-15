@@ -8,6 +8,17 @@ public static class AccountStatus
     public const string Active = "active";
     public const string Blocked = "blocked";
     public static readonly string[] All = [Active, Blocked];
+    public const int Length = 20;
+
+    /// <summary>
+    /// 51058 for a status that is not one of <see cref="All"/>, before the procedure: a longer text would reach it cut to
+    /// <see cref="Length"/> characters.
+    /// </summary>
+    public static void EnsureKnown(string status)
+    {
+        if (!All.Contains(status))
+            throw new RefusedException([new Problem(51058, "#/status", "A status is active or blocked.")]);
+    }
 }
 
 /// <summary>The codes of app.account_roles.role (docs/domain.md, Roles); every account has Employee.</summary>

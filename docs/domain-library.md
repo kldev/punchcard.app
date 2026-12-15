@@ -214,7 +214,8 @@ session as `@user_id`, and the procedure writes hours only for that user.
 | 51051 | A password has 6 to 128 characters; the minimum is a setting (`Passwords__MinLength`). | API only |
 | 51052 | A password is not the username. | API only |
 | 51057 | A password has at least one letter and one digit; a setting can turn it off (`Passwords__RequireLetterAndDigit`). | API only |
-| 51053 | Changing one's own password needs the current one. | procedure |
+| 51058 | An account status is `active` or `blocked`. | API and procedure |
+| 51053 | Changing one's own password needs the current one. | API only |
 | 51054 | An employee's name has 1 to 100 characters; the end of employment is not before its start. | procedure |
 | 51055 | A role is `employee`, `manager` or `owner`. | API and procedure |
 | 51056 | Every account keeps the `employee` role. | procedure |
@@ -223,6 +224,8 @@ session as `@user_id`, and the procedure writes hours only for that user.
 | 51910 | An employee has at most one account. | procedure |
 | 51911 | A supervisor is not the employee and does not report to them, directly or not. | procedure |
 | 51303 | Nobody blocks their own account or changes their own roles. | procedure |
+| 51305 | Nobody resets their own password; they change it with the current one. | procedure |
+| 51306 | After a reset, the account only changes its password, reads who it is and signs out until the change. | API |
 | 51404 | The employee exists. | procedure |
 | 51405 | The account exists. | procedure, and the API for reads |
 | 51406 | The supervisor exists. | procedure |

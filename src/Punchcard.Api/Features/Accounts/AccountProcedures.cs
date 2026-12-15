@@ -72,3 +72,53 @@ public sealed record AccountsCreateTestUsers(int Count, string PasswordHash) : I
     public static AccountsCreateTestUsers WithPassword(int count, string password) =>
         new(count, Passwords.Hash(password));
 }
+
+/// <summary>app.account_status_change: blocks or unblocks an account; false when it had that status already.</summary>
+public sealed record AccountStatusChange(long AccountId, string Status) : IProcedure<bool>
+{
+    public string Name => "app.account_status_change";
+
+    public DynamicParameters Parameters() =>
+        new DynamicParameters()
+            .Id("account_id", AccountId)
+            .Code("status", Status, AccountStatus.Length)
+            .Output("changed", DbType.Boolean);
+
+    public bool Result(DynamicParameters output) => output.Get<bool>("changed");
+}
+
+/// <summary>app.account_password_reset: a temporary password the person must change at the next sign-in.</summary>
+public sealed record AccountPasswordReset(long AccountId, string PasswordHash) : IProcedure<bool>
+{
+    public string Name => "app.account_password_reset";
+
+    public DynamicParameters Parameters() =>
+        new DynamicParameters()
+            .Id("account_id", AccountId)
+            .Code("password_hash", PasswordHash, AccountColumns.PasswordHash);
+
+    public bool Result(DynamicParameters output) => true;
+
+    /// <summary>Hashes the password here, so nobody passes a plain password where the hash goes.</summary>
+    public static AccountPasswordReset WithPassword(long accountId, string password) =>
+        new(accountId, Passwords.Hash(password));
+}
+
+/// <summary>
+/// app.account_password_change: the signed-in person's new password; ends their other sessions, not
+/// <paramref name="SessionId"/>.
+/// </summary>
+public sealed record AccountPasswordChange(long? SessionId, string PasswordHash) : IProcedure<bool>
+{
+    public string Name => "app.account_password_change";
+
+    public DynamicParameters Parameters() =>
+        new DynamicParameters()
+            .Id("session_id", SessionId)
+            .Code("password_hash", PasswordHash, AccountColumns.PasswordHash);
+
+    public bool Result(DynamicParameters output) => true;
+
+    public static AccountPasswordChange WithPassword(long? sessionId, string password) =>
+        new(sessionId, Passwords.Hash(password));
+}

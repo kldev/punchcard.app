@@ -46,8 +46,16 @@ public sealed record SignInAttempt(
 /// <summary>A started session: its id and the key for the cookie.</summary>
 public sealed record StartedSession(long Id, string Key);
 
-/// <summary>A valid session: its account and the account's roles as they are now.</summary>
-public sealed record ActiveSession(long AccountId, IReadOnlyList<string> Roles);
+/// <summary>
+/// A valid session: its account, the account's roles as they are now, its id, and whether the account must change its
+/// password first.
+/// </summary>
+public sealed record ActiveSession(
+    long AccountId,
+    IReadOnlyList<string> Roles,
+    long SessionId,
+    bool MustChangePassword
+);
 
 public interface ISessionStore
 {
@@ -151,11 +159,13 @@ internal sealed class SessionStore(
                 .Int("idle_minutes", (int)options.Value.IdleTimeout.TotalMinutes),
             ct
         );
-        return row is null ? null : new ActiveSession(row.account_id, row.roles?.Split(',') ?? []);
+        return row is null
+            ? null
+            : new ActiveSession(row.account_id, row.roles?.Split(',') ?? [], row.session_id, row.must_change_password);
     }
 
     // Column names as app.session_check returns them.
-    private sealed record SessionRow(long account_id, string? roles);
+    private sealed record SessionRow(long account_id, string? roles, long session_id, bool must_change_password);
 
     public async Task EndAsync(string key, CancellationToken ct)
     {

@@ -535,7 +535,8 @@ The screen is described in [hours-sheet.md](hours-sheet.md), and how hours are w
 - An hour belongs to one project. It is not shared between projects.
 - Hours are whole quarters. There is no start and end of work during the day.
 - Only work on projects is recorded. Leave, sickness and days off are outside the system.
-- One company, one time zone, weeks from Monday to Sunday, numbered as in ISO 8601.
+- One company, one time zone (Poland, with summer time), weeks from Monday to Sunday, numbered as in ISO 8601. Every
+  "today" of the system, such as the end of employment, is a day in Poland (`app.company_today()`), not in UTC.
 - The system counts hours, not money. There are no rates and no cost of a project.
 
 ## Open questions

@@ -29,7 +29,7 @@ public sealed class ReadEmployeesTest(ApiFactory api)
         await api.ExecuteSqlAsync(
             """
             UPDATE app.employees SET name = @prefix + N' Cleo', supervisor_id = @ben WHERE id = @cleo;
-            UPDATE app.employees SET employed_to = DATEADD(DAY, -1, CAST(SYSUTCDATETIME() AS date)) WHERE id = @ada;
+            UPDATE app.employees SET employed_to = DATEADD(DAY, -1, (SELECT today FROM app.company_today())) WHERE id = @ada;
             """,
             new
             {

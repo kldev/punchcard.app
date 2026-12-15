@@ -20,6 +20,15 @@ public static class ApiEndpoints
         public const string SignIns = Base + "/accounts/{id:long}/sign-ins";
 
         public static string SignInsOf(long id) => $"{Base}/accounts/{id}/sign-ins";
+
+        public const string Status = Base + "/accounts/{id:long}/status";
+
+        public static string StatusOf(long id) => $"{Base}/accounts/{id}/status";
+
+        /// <summary>An owner gives the account a temporary password.</summary>
+        public const string Password = Base + "/accounts/{id:long}/password";
+
+        public static string PasswordOf(long id) => $"{Base}/accounts/{id}/password";
     }
 
     public static class Employees
@@ -49,5 +58,8 @@ public static class ApiEndpoints
         public const string SignIn = Base + "/auth/sign-in";
         public const string SignOut = Base + "/auth/sign-out";
         public const string Me = Base + "/auth/me";
+
+        /// <summary>The signed-in person changes their own password.</summary>
+        public const string Password = Base + "/auth/password";
     }
 }

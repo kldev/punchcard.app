@@ -78,7 +78,7 @@ public sealed class ListAccountsTest(ApiFactory api)
             JsonDocument.Parse(body).RootElement.GetProperty("content").GetArrayLength() <= Slices.DefaultPageSize
         );
         Assert.DoesNotContain("secret-hash", body);
-        Assert.DoesNotContain("password", body, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("hash", body, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

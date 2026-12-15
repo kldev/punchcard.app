@@ -9,4 +9,13 @@ public interface ICurrentPerson
     IReadOnlyList<string> Roles { get; }
 
     bool HasRole(string role);
+
+    /// <summary>The session of this request; null without one, and for the system account.</summary>
+    long? SessionId { get; }
+
+    /// <summary>
+    /// An owner gave a temporary password: until it is changed, only the endpoints marked
+    /// <c>AllowedBeforePasswordChange</c> answer; the others refuse with 51306.
+    /// </summary>
+    bool MustChangePassword { get; }
 }

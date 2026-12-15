@@ -55,6 +55,7 @@ public static class ListAccounts
         long Id,
         string Username,
         string Status,
+        bool MustChangePassword,
         int FailedAttempts,
         DateTime? LockedUntil,
         DateTime? LastSignInAt
@@ -108,7 +109,15 @@ public static class ListAccounts
             // id last: a stable order, so no row moves between slices.
             return await sorted
                 .ThenBy(a => a.Id)
-                .Select(a => new Response(a.Id, a.Username, a.Status, a.FailedAttempts, a.LockedUntil, a.LastSignInAt))
+                .Select(a => new Response(
+                    a.Id,
+                    a.Username,
+                    a.Status,
+                    a.MustChangePassword,
+                    a.FailedAttempts,
+                    a.LockedUntil,
+                    a.LastSignInAt
+                ))
                 .ToSliceAsync(query.Page, query.PageSize, ct);
         }
     }

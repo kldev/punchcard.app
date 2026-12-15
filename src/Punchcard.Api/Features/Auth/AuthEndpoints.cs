@@ -12,5 +12,6 @@ public sealed class AuthEndpoints : IEndpointGroup
         SignIn.Map(group);
         SignOut.Map(group);
         Me.Map(group);
+        ChangePassword.Map(group);
     }
 }

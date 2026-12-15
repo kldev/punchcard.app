@@ -140,7 +140,10 @@ public sealed class ChangeEmployeeTest(ApiFactory api)
             HttpStatusCode.OK,
             (await leaver.PostAsJsonAsync(ApiEndpoints.Auth.SignIn, signIn, Ct)).StatusCode
         );
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        // Today in the company's time zone, as the database counts it.
+        var today = DateOnly.FromDateTime(
+            await api.QuerySingleAsync<DateTime>("SELECT today FROM app.company_today()")
+        );
 
         // The last day is today: the person still works.
         await EmploymentAsync(owner, id, From, today);

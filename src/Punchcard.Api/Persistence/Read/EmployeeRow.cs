@@ -23,7 +23,7 @@ public sealed class EmployeeRow
     [Column("employed_to")]
     public DateOnly? EmployedTo { get; init; }
 
-    /// <summary>Works here today: no last day, or it is today or later (UTC date).</summary>
+    /// <summary>Works here today: no last day, or it is today or later (today in Poland, app.company_today).</summary>
     [Column("employed")]
     public bool Employed { get; init; }
 
