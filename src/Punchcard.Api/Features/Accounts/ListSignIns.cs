@@ -11,7 +11,7 @@ namespace Punchcard.Api.Features.Accounts;
 
 /// <summary>
 /// GET /api/accounts/{id}/sign-ins?result=wrong_password&amp;page=1&amp;pageSize=25: a slice of an account's sign-in
-/// attempts, the newest first. Only an owner (docs/domain.md: an owner manages accounts); a missing account is 404 (51404).
+/// attempts, the newest first. Only an owner (docs/domain.md: an owner manages accounts); a missing account is 404 (51405).
 /// </summary>
 public static class ListSignIns
 {
@@ -70,7 +70,7 @@ public static class ListSignIns
         public async ValueTask<SliceResponse<Response>> Handle(Query query, CancellationToken ct)
         {
             if (!await db.Accounts.WithId(query.AccountId).AnyAsync(ct))
-                throw new RefusedException([new Problem(51404, null, "The account does not exist.")]);
+                throw new RefusedException([new Problem(51405, null, "The account does not exist.")]);
 
             var attempts = db.SignInHistory.Where(s => s.AccountId == query.AccountId);
             if (query.Results.Count > 0)

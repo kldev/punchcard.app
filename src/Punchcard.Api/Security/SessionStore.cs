@@ -90,7 +90,7 @@ internal sealed class SessionStore(
         return await connection.QuerySingleOrDefaultAsync<SignInAccount>(
             new CommandDefinition(
                 "SELECT id, password_hash AS PasswordHash, status, locked_until AS LockedUntil FROM app.sign_in_account(@username)",
-                new DynamicParameters().Text("username", username, AccountColumns.Username),
+                new DynamicParameters().Text("username", Username.Normalize(username), AccountColumns.Username),
                 cancellationToken: ct
             )
         );

@@ -12,7 +12,7 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 | 51400 – 51499 | refusal: not found                     | `THROW`                                | 404  |
 | 51900 – 51999 | refusal: conflict with the stored data | `THROW`                                | 409  |
 
-`@problems` holds every problem found at once: `[{ "number": 51044, "pointer": "#/username", "detail": "..." }]`.
+`@problems` holds every problem found at once: `[{ "number": 51050, "pointer": "#/username", "detail": "..." }]`.
 `pointer` is the JSON Pointer of the field in the request; a problem of the whole request has none.
 
 ## Programming errors (50xxx)
@@ -31,7 +31,9 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 
 | Number | Raised by         | Pointer       | Message                              | HTTP |
 |--------|-------------------|---------------|--------------------------------------|------|
-| 51044  | `app.accounts_create` | `#/username`  | A username has 1 to 100 characters.  | 400  |
+| 51050  | `app.accounts_create`; the API first (`Username`) | `#/username`  | A username has 3 to 32 characters: lower-case letters, digits, dot, dash and underscore. | 400  |
+| 51051  | the API only (`PasswordRules`): the database never sees a password | `#/password` | A password has 12 to 128 characters. | 400 |
+| 51052  | the API only (`PasswordRules`) | `#/password` | A password is not the username. | 400 |
 | 51054  | `app.employee_create` | `#/name`, `#/employedFrom`, `#/employedTo` | A name has 1 to 100 characters; employment has a first day; its end is not before its start. | 400  |
 | 51055  | `app.account_role_add`, `app.account_role_remove` | `#/role` | A role is employee, manager or owner. | 400  |
 | 51056  | `app.account_role_remove` | `#/role` | Every account keeps the employee role. | 400  |
@@ -42,14 +44,14 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 |--------|------------------------|----------------------------------|------|
 | 51300  | the API (`RequireRole`), before the handler | Your roles do not allow this. | 403 |
 | 51303  | `app.account_role_add`, `app.account_role_remove` | Nobody changes their own roles.  | 403  |
-| 51404  | `app.account_role_add`, `app.account_role_remove` | The account does not exist.      | 404  |
-| 51405  | `app.accounts_create` | The employee does not exist.     | 404  |
+| 51404  | `app.accounts_create` | The employee does not exist.     | 404  |
+| 51405  | `app.account_role_add`, `app.account_role_remove`; the API (`ListSignIns`) | The account does not exist.      | 404  |
 | 51406  | `app.employee_create` | The supervisor does not exist.   | 404  |
 
 ## Conflicts (519xx)
 
 | Number | Raised by         | Message                          | HTTP |
 |--------|-------------------|----------------------------------|------|
-| 51901  | `app.accounts_create` | This username is already taken.  | 409  |
+| 51904  | `app.accounts_create` | This username is already taken.  | 409  |
 | 51905  | `app.account_role_remove` | At least one active owner always remains. | 409  |
 | 51910  | `app.accounts_create` | The employee has an account already. | 409  |

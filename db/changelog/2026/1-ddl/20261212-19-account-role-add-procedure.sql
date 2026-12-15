@@ -29,7 +29,7 @@ BEGIN
         THROW 51303, N'Nobody changes their own roles.', 1;
 
     IF NOT EXISTS (SELECT 1 FROM app.accounts WHERE id = @account_id AND username <> N'system')
-        THROW 51404, N'The account does not exist.', 1;
+        THROW 51405, N'The account does not exist.', 1;
 
     INSERT app.account_roles (account_id, role, changed_by)
     SELECT @account_id, @role, @user_id

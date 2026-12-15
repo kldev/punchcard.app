@@ -39,12 +39,12 @@ public sealed class AccountsAuditTest(ApiFactory api)
         var quiet = await api.CreateAccountAsync(TestAccounts.NewUsername("quiet"), Ct);
         var loud = await api.CreateAccountAsync(TestAccounts.NewUsername("loud"), Ct);
 
-        // One statement: quiet only signs in, loud signs in and is disabled.
+        // One statement: quiet only signs in, loud signs in and is blocked.
         await api.ExecuteSqlAsync(
             """
             UPDATE app.accounts
             SET last_sign_in_at = SYSUTCDATETIME(), failed_attempts = 0,
-                status = CASE WHEN id = @loud THEN 'disabled' ELSE status END
+                status = CASE WHEN id = @loud THEN 'blocked' ELSE status END
             WHERE id IN (@quiet, @loud)
             """,
             new { quiet, loud }
@@ -53,7 +53,7 @@ public sealed class AccountsAuditTest(ApiFactory api)
         Assert.Equal(0, await EntriesAsync(quiet, "update"));
         Assert.Equal(1, await EntriesAsync(loud, "update"));
         Assert.Equal(
-            "disabled",
+            "blocked",
             await api.QuerySingleAsync<string>(
                 """
                 SELECT JSON_VALUE(new_row, '$.status') FROM audit.change_log

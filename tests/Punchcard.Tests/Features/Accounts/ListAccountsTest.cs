@@ -13,14 +13,14 @@ namespace Punchcard.Tests.Features.Accounts;
 [Collection(ApiCollection.Name)]
 public sealed class ListAccountsTest(ApiFactory api)
 {
-    /// <summary>Three accounts under a prefix no other test uses: {prefix}.a, {prefix}.b (disabled), {prefix}.c.</summary>
+    /// <summary>Three accounts under a prefix no other test uses: {prefix}.a, {prefix}.b (blocked), {prefix}.c.</summary>
     private async Task<string> CreateAccountsAsync()
     {
-        var prefix = $"L{Guid.NewGuid():N}"[..12];
+        var prefix = $"l{Guid.NewGuid():N}"[..12];
         foreach (var name in new[] { "c", "a", "b" })
             await api.CreateAccountAsync($"{prefix}.{name}", Ct);
         await api.ExecuteSqlAsync(
-            "UPDATE app.accounts SET status = 'disabled' WHERE username = @username",
+            "UPDATE app.accounts SET status = 'blocked' WHERE username = @username",
             new { username = $"{prefix}.b" }
         );
         return prefix;
@@ -55,12 +55,12 @@ public sealed class ListAccountsTest(ApiFactory api)
     {
         var prefix = await CreateAccountsAsync();
 
-        var disabled = await GetAsync($"search={prefix}&status=disabled");
+        var blocked = await GetAsync($"search={prefix}&status=blocked");
         var active = await GetAsync($"search={prefix}&status=active&dir=desc");
-        var both = await GetAsync($"search={prefix}&status=active&status=disabled");
+        var both = await GetAsync($"search={prefix}&status=active&status=blocked");
 
-        Assert.Equal(["b"], Names(disabled, prefix));
-        Assert.Equal("disabled", disabled.Content[0].Status);
+        Assert.Equal(["b"], Names(blocked, prefix));
+        Assert.Equal("blocked", blocked.Content[0].Status);
         Assert.Equal(["c", "a"], Names(active, prefix));
         Assert.Equal(3, both.Content.Count);
     }
@@ -95,7 +95,7 @@ public sealed class ListAccountsTest(ApiFactory api)
     [InlineData("page=0", "Page")]
     [InlineData("sort=password_hash", "Sort")]
     [InlineData("dir=up", "Dir")]
-    [InlineData("status=active&status=blocked", "Status")]
+    [InlineData("status=active&status=disabled", "Status")]
     public async Task InvalidQueryIsBadRequestNamingTheField(string query, string field)
     {
         var response = await (await api.SignedInClientAsync(Ct)).GetAsync($"{ApiEndpoints.Accounts.List}?{query}", Ct);

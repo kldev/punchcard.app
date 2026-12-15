@@ -69,7 +69,7 @@ public sealed class CreateAccountTest(ApiFactory api)
         var response = await PostAsync(client, username, NewPassword, employeeId: long.MaxValue);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        Assert.Equal(51405, await ProblemNumberAsync(response));
+        Assert.Equal(51404, await ProblemNumberAsync(response));
         Assert.Equal(0, await CountAsync(username));
     }
 
@@ -161,7 +161,7 @@ public sealed class CreateAccountTest(ApiFactory api)
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
-        Assert.Equal(51901, problem.RootElement.GetProperty("problems")[0].GetProperty("number").GetInt32());
+        Assert.Equal(51904, problem.RootElement.GetProperty("problems")[0].GetProperty("number").GetInt32());
         Assert.Equal(1, await CountAsync(username));
     }
 
@@ -209,6 +209,44 @@ public sealed class CreateAccountTest(ApiFactory api)
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(0, await CountAsync(username[..AccountColumns.Username]));
+    }
+
+    [Fact]
+    public async Task BrokenUsernameAndPasswordAre400TogetherAndCreateNothing()
+    {
+        using var client = await api.SignedInClientAsync(Ct, AccountRole.Owner);
+
+        var response = await PostAsync(client, "ab", "short");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
+        Assert.Equal(
+            [(51050, "#/username"), (51051, "#/password")],
+            problem
+                .RootElement.GetProperty("problems")
+                .EnumerateArray()
+                .Select(p => (p.GetProperty("number").GetInt32(), p.GetProperty("pointer").GetString()))
+        );
+        Assert.Equal(0, await CountAsync("ab"));
+    }
+
+    [Fact]
+    public async Task UsernameIsKeptInLowerCaseAndSignsInInAnyCase()
+    {
+        using var client = await api.SignedInClientAsync(Ct, AccountRole.Owner);
+        var username = TestAccounts.NewUsername("lower");
+
+        var response = await PostAsync(client, username.ToUpperInvariant(), NewPassword);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(username, (await response.Content.ReadFromJsonAsync<CreateAccount.Response>(Ct))!.Username);
+        using var newcomer = api.Client();
+        var signIn = await newcomer.PostAsJsonAsync(
+            ApiEndpoints.Auth.SignIn,
+            new SignIn.Request(username.ToUpperInvariant(), NewPassword),
+            Ct
+        );
+        Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
     }
 
     [Fact]

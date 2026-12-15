@@ -9,7 +9,7 @@ namespace Punchcard.Api.Features.Accounts;
 /// <summary>
 /// DELETE /api/accounts/{id}/roles/{role}: an owner takes a role from an account (docs/domain.md, Roles). Not having it
 /// changes nothing, so the answer is 204 either way. Refused: an unknown role (400, 51055), employee, which every account
-/// keeps (400, 51056), own roles (403, 51303), an account that does not exist (404, 51404), the last active owner
+/// keeps (400, 51056), own roles (403, 51303), an account that does not exist (404, 51405), the last active owner
 /// (409, 51905). The change works on the account's next request.
 /// </summary>
 public static class RemoveAccountRole

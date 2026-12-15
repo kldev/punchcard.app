@@ -148,6 +148,6 @@ public sealed class AccountRolesTest(ApiFactory api)
 
         var response = await AddAsync(owner, long.MaxValue, AccountRole.Manager);
 
-        Assert.Equal((HttpStatusCode.NotFound, 51404), (response.StatusCode, await ProblemNumberAsync(response)));
+        Assert.Equal((HttpStatusCode.NotFound, 51405), (response.StatusCode, await ProblemNumberAsync(response)));
     }
 }

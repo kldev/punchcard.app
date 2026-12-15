@@ -9,7 +9,7 @@ namespace Punchcard.Api.Features.Accounts;
 /// <summary>
 /// PUT /api/accounts/{id}/roles/{role}: an owner gives an account a role (docs/domain.md, Roles). Having it already
 /// changes nothing, so the answer is 204 either way. Refused: an unknown role (400, 51055), own roles (403, 51303), an
-/// account that does not exist (404, 51404). The change works on the account's next request.
+/// account that does not exist (404, 51405). The change works on the account's next request.
 /// </summary>
 public static class AddAccountRole
 {

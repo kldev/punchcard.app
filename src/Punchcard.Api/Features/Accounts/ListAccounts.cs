@@ -7,7 +7,7 @@ using Punchcard.Api.Persistence.Read;
 namespace Punchcard.Api.Features.Accounts;
 
 /// <summary>
-/// GET /api/accounts?search=&amp;status=active&amp;status=disabled&amp;sort=username&amp;dir=asc&amp;page=1&amp;pageSize=25:
+/// GET /api/accounts?search=&amp;status=active&amp;status=blocked&amp;sort=username&amp;dir=asc&amp;page=1&amp;pageSize=25:
 /// a slice of the accounts. Needs a session; every signed-in person sees every account (no roles yet).
 /// </summary>
 public static class ListAccounts

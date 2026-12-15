@@ -108,13 +108,13 @@ public sealed class SessionTest(ApiFactory api)
     }
 
     [Fact]
-    public async Task DisabledAccountLosesItsSessionAtTheNextRequestAndCannotSignIn()
+    public async Task BlockedAccountLosesItsSessionAtTheNextRequestAndCannotSignIn()
     {
         var (id, username) = await CreateAccountAsync();
         var (_, key) = await SignInAsync(username, TestAccounts.Password);
         Assert.Equal(HttpStatusCode.OK, (await MeAsync(key)).StatusCode);
 
-        await api.ExecuteSqlAsync("UPDATE app.accounts SET status = 'disabled' WHERE id = @id", new { id });
+        await api.ExecuteSqlAsync("UPDATE app.accounts SET status = 'blocked' WHERE id = @id", new { id });
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await MeAsync(key)).StatusCode);
         Assert.Equal(

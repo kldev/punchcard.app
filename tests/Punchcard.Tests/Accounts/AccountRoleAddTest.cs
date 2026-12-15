@@ -54,6 +54,6 @@ public sealed class AccountRoleAddTest(ApiFactory api)
     {
         var refused = await Assert.ThrowsAsync<RefusedException>(() => AddAsync(long.MaxValue, AccountRole.Owner));
 
-        Assert.Equal((51404, StatusCodes.Status404NotFound), (refused.Problems[0].Number, refused.Status));
+        Assert.Equal((51405, StatusCodes.Status404NotFound), (refused.Problems[0].Number, refused.Status));
     }
 }

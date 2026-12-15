@@ -22,11 +22,4 @@ public static class PasswordRules
             problems.Add(new Problem(51052, "#/password", "A password is not the username."));
         return problems;
     }
-
-    /// <summary>Refuses the request (400 with the problems) when a rule is broken.</summary>
-    public static void Ensure(string username, string password)
-    {
-        if (Check(username, password) is { Count: > 0 } problems)
-            throw new RefusedException(problems);
-    }
 }

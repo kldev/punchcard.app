@@ -98,7 +98,7 @@ public sealed class ListSignInsTest(ApiFactory api)
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
-        Assert.Equal(51404, problem.RootElement.GetProperty("problems")[0].GetProperty("number").GetInt32());
+        Assert.Equal(51405, problem.RootElement.GetProperty("problems")[0].GetProperty("number").GetInt32());
     }
 
     [Theory]

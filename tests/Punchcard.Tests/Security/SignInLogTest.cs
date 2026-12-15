@@ -81,7 +81,7 @@ public sealed class SignInLogTest(ApiFactory api)
     public async Task ABlockedAccountIsRecordedAsNotActive()
     {
         var (id, username) = await NewAccountAsync();
-        await api.ExecuteSqlAsync("UPDATE app.accounts SET status = 'disabled' WHERE id = @id", new { id });
+        await api.ExecuteSqlAsync("UPDATE app.accounts SET status = 'blocked' WHERE id = @id", new { id });
 
         Assert.Equal(HttpStatusCode.Unauthorized, await SignInAsync(username, TestAccounts.Password));
 

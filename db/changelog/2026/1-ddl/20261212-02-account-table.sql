@@ -13,5 +13,5 @@ create table app.accounts (
     last_sign_in_at    DATETIME2           null,
     CONSTRAINT pk_accounts PRIMARY KEY (id),
     CONSTRAINT ux_accounts_username UNIQUE (username),
-    CONSTRAINT ck_accounts_status CHECK (status in ('active', 'disabled'))
+    CONSTRAINT ck_accounts_status CHECK (status in ('active', 'blocked'))
 )

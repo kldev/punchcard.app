@@ -16,20 +16,20 @@ public sealed class AccountRoleRemoveTest(ApiFactory api)
     {
         var systemId = await api.SystemAccountIdAsync();
         var lastOwner = await api.CreateAccountAsync(TestAccounts.NewUsername("lastowner"), Ct);
-        var disabledOwner = await api.CreateAccountAsync(TestAccounts.NewUsername("offowner"), Ct);
+        var blockedOwner = await api.CreateAccountAsync(TestAccounts.NewUsername("offowner"), Ct);
         await api.AddRoleAsync(lastOwner, "owner", Ct);
-        await api.AddRoleAsync(disabledOwner, "owner", Ct);
+        await api.AddRoleAsync(blockedOwner, "owner", Ct);
 
         await using var db = new SqlConnection(api.ConnectionString);
         await db.OpenAsync(Ct);
         await using var transaction = (SqlTransaction)await db.BeginTransactionAsync(Ct);
-        // Only lastOwner is an active owner: every other owner loses the role, disabledOwner keeps it but is disabled.
+        // Only lastOwner is an active owner: every other owner loses the role, blockedOwner keeps it but is blocked.
         await db.ExecuteAsync(
             """
-            DELETE app.account_roles WHERE role = 'owner' AND account_id NOT IN (@lastOwner, @disabledOwner);
-            UPDATE app.accounts SET status = 'disabled' WHERE id = @disabledOwner;
+            DELETE app.account_roles WHERE role = 'owner' AND account_id NOT IN (@lastOwner, @blockedOwner);
+            UPDATE app.accounts SET status = 'blocked' WHERE id = @blockedOwner;
             """,
-            new { lastOwner, disabledOwner },
+            new { lastOwner, blockedOwner },
             transaction
         );
 

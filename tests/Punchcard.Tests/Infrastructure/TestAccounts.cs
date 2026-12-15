@@ -84,7 +84,7 @@ public static class TestAccounts
         return await db.QuerySingleAsync<T>(sql, parameters);
     }
 
-    /// <summary>A change no procedure makes yet, such as disabling an account or moving a session back in time.</summary>
+    /// <summary>A change no procedure makes yet, such as blocking an account or moving a session back in time.</summary>
     public static async Task<T[]> QueryAsync<T>(this ApiFactory api, string sql, object? parameters = null)
     {
         await using var db = new SqlConnection(api.ConnectionString);
