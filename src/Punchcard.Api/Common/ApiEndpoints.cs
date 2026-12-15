@@ -97,6 +97,14 @@ public static class ApiEndpoints
         public const string Mine = Base + "/my/assignments";
     }
 
+    public static class Hours
+    {
+        /// <summary>The signed-in person's week: any day of it, such as 2026-10-07 for the week from 5 October.</summary>
+        public const string Week = Base + "/my/weeks/{day}";
+
+        public static string WeekOf(DateOnly day) => $"{Base}/my/weeks/{day:yyyy-MM-dd}";
+    }
+
     public static class Auth
     {
         public const string SignIn = Base + "/auth/sign-in";
