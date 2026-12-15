@@ -220,6 +220,8 @@ Something hours are recorded on. **A project may have nobody assigned**; that is
 | `Closed` | finished; final | no | no |
 
 - The end date may be open.
+- `Closed` is final: a closed project changes neither its status nor its name, dates or planned hours, so reports of
+  past periods stay as they were. The code never changes.
 - `plannedHours` *(proposal)*: how many hours it should take, to compare with how many it took.
 - Work that is nobody's project, such as meetings or training, is recorded on a permanent project **Internal work**.
   Every working hour therefore has a project, and the sum of projects equals the sum of people.

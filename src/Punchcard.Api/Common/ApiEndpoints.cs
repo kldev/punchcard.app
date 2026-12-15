@@ -53,6 +53,33 @@ public static class ApiEndpoints
         public static string SupervisorOf(long id) => $"{Base}/employees/{id}/supervisor";
     }
 
+    /// <summary>Projects by their code, such as PRJ-07.</summary>
+    public static class Projects
+    {
+        public const string List = Base + "/projects";
+        public const string Create = Base + "/projects";
+
+        public const string One = Base + "/projects/{code}";
+
+        public static string OneOf(string code) => $"{Base}/projects/{Uri.EscapeDataString(code)}";
+
+        public const string Name = Base + "/projects/{code}/name";
+
+        public static string NameOf(string code) => $"{OneOf(code)}/name";
+
+        public const string Dates = Base + "/projects/{code}/dates";
+
+        public static string DatesOf(string code) => $"{OneOf(code)}/dates";
+
+        public const string PlannedHours = Base + "/projects/{code}/planned-hours";
+
+        public static string PlannedHoursOf(string code) => $"{OneOf(code)}/planned-hours";
+
+        public const string Status = Base + "/projects/{code}/status";
+
+        public static string StatusOf(string code) => $"{OneOf(code)}/status";
+    }
+
     public static class Auth
     {
         public const string SignIn = Base + "/auth/sign-in";

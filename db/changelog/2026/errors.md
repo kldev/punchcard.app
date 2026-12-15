@@ -19,7 +19,7 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 
 | Number | Raised by            | Message                                             |
 |--------|----------------------|-----------------------------------------------------|
-| 50001  | `app.accounts_create`, `app.accounts_create_test_users`, `app.employee_create`, `app.employee_rename`, `app.employee_employment_change`, `app.employee_supervisor_change`, `app.account_role_add`, `app.account_role_remove`, `app.account_status_change`, `app.account_password_reset`, `app.account_password_change` | The user is not set. (`@user_id` is NULL) |
+| 50001  | `app.accounts_create`, `app.accounts_create_test_users`, `app.employee_create`, `app.employee_rename`, `app.employee_employment_change`, `app.employee_supervisor_change`, `app.account_role_add`, `app.account_role_remove`, `app.account_status_change`, `app.account_password_reset`, `app.account_password_change`, `app.project_create`, `app.project_rename`, `app.project_dates_change`, `app.project_planned_hours_change`, `app.project_status_change` | The user is not set. (`@user_id` is NULL) |
 | 50002  | `audit.audit_trigger_create` | There is no such table.                           |
 | 50003  | `audit.change_record`      | change_record is called only from audit triggers.   |
 | 50004  | `app.accounts_create_test_users` | The count of test users is 1 to 99999.      |
@@ -27,6 +27,16 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 | 50006  | `app.sign_in_failed` | A failed sign-in needs an account, a number of attempts and a lock time. |
 | 50007  | `audit.sign_in_log_add` | An attempt has an account unless the user is unknown, and a session only when signed in. |
 | 50008  | `app.account_password_reset`, `app.account_password_change` | A new password needs its hash. |
+
+## Projects (5102x)
+
+| Number | Raised by         | Pointer       | Message                              | HTTP |
+|--------|-------------------|---------------|--------------------------------------|------|
+| 51020  | `app.project_create`; the API first (`ProjectCode`) | `#/code` | A code is 2 to 20 upper-case letters, digits or dashes, and starts with a letter. | 400 |
+| 51021  | `app.project_create`, `app.project_rename` | `#/name` | A name has 1 to 100 characters. | 400 |
+| 51022  | `app.project_create`, `app.project_dates_change` | `#/startsOn`, `#/endsOn` | A project has a first day; its end is not before its start. | 400 |
+| 51023  | `app.project_create`, `app.project_planned_hours_change`; the API first (`PlannedHours`) | `#/plannedHours` | Planned hours are more than 0, in steps of 15 minutes. | 400 |
+| 51028  | `app.project_status_change`; the API first (`ProjectStatus`) | `#/status` | A project status is planned, active, on_hold or closed. | 400 |
 
 ## People and accounts (510xx)
 
@@ -50,6 +60,7 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 | 51303  | `app.account_role_add`, `app.account_role_remove`, `app.account_status_change` | Nobody changes their own roles, nor blocks or unblocks their own account. | 403  |
 | 51305  | `app.account_password_reset` | Nobody resets their own password; change it with the current one. | 403  |
 | 51306  | the API (`RequireSignedIn`), before the handler | Change the temporary password first. | 403  |
+| 51401  | `app.project_rename`, `app.project_dates_change`, `app.project_planned_hours_change`, `app.project_status_change`; the API (`GetProject`, and a route code no project can have) | The project does not exist. | 404  |
 | 51404  | `app.accounts_create`, `app.employee_rename`, `app.employee_employment_change`, `app.employee_supervisor_change`; the API (`GetEmployee`) | The employee does not exist.     | 404  |
 | 51405  | `app.account_role_add`, `app.account_role_remove`, `app.account_status_change`, `app.account_password_reset`, `app.account_password_change`; the API (`ListSignIns`, `ResetPassword`, `ChangePassword`) | The account does not exist.      | 404  |
 | 51406  | `app.employee_create`, `app.employee_supervisor_change` | The supervisor does not exist.   | 404  |
@@ -58,7 +69,10 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 
 | Number | Raised by         | Message                          | HTTP |
 |--------|-------------------|----------------------------------|------|
+| 51903  | `app.project_status_change` | A project does not go from one status to the other (the flow in docs/domain-library.md). | 409  |
 | 51904  | `app.accounts_create` | This username is already taken.  | 409  |
 | 51905  | `app.account_role_remove`, `app.account_status_change` | At least one active owner always remains. | 409  |
+| 51908  | `app.project_create` | This project code is already taken. | 409  |
 | 51910  | `app.accounts_create` | The employee has an account already. | 409  |
 | 51911  | `app.employee_supervisor_change` | The supervisor is the employee or reports to them. | 409  |
+| 51912  | `app.project_rename`, `app.project_dates_change`, `app.project_planned_hours_change` | A closed project does not change. | 409  |

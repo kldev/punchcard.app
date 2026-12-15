@@ -180,17 +180,19 @@ session as `@user_id`, and the procedure writes hours only for that user.
 
 | No. | Rule | Where |
 |---|---|---|
-| 51020 | A code is 2 to 20 upper-case letters, digits or dashes, and starts with a letter. | procedure |
+| 51020 | A code is 2 to 20 upper-case letters, digits or dashes, and starts with a letter. It is kept in upper case. | API and procedure |
 | 51021 | A name has 1 to 100 characters. | procedure |
 | 51022 | The end of a project or an assignment is not before its start. | procedure |
-| 51023 | Planned hours, when given, are more than 0. | procedure |
+| 51023 | Planned hours, when given, are more than 0, in steps of 15 minutes. | API and procedure |
 | 51024 | An assignment fits within the dates of the project and the employment. | procedure |
 | 51025 | Two assignments of one person to one project do not overlap. | procedure |
 | 51026 | An assignment is not shortened past a day with hours above zero. The answer lists the days. | procedure |
 | 51027 | An assignment with hours is ended, not deleted. | procedure |
-| 51903 | The project status change is allowed by the diagram above. | API and procedure |
+| 51028 | A project status is `planned`, `active`, `on_hold` or `closed`. | API and procedure |
+| 51903 | The project status change is allowed by the diagram above. | procedure |
 | 51907 | A project is not closed while it has hours after its last day. | procedure |
 | 51908 | The code of a project is unique. | procedure |
+| 51912 | A closed project does not change: not its name, dates nor planned hours. | procedure |
 | 51401 | The project exists. | procedure |
 
 ### Months and comments
