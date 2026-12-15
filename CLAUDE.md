@@ -36,11 +36,10 @@ dotnet run --project src/Punchcard.Api   # API alone: https://localhost:7219, Sc
 # Load test (k6): builds the API in Release, starts it with dotnet run, runs k6, stops the API
 perf/run.sh                   # perf/k6/accounts.js; needs the compose database and sql.env
 
-# New changeset files (dated, numbered): never write the file name by hand. Every argument left out is asked for.
-db/scripts/new-ddl.sh "feature name"     # db/changelog/2026/1-ddl/<yyyymmdd>-<nn>-<name>.sql
-db/scripts/new-data.sh "feature name" [--dev]
-db/scripts/new-routine.sh [view|function] [name] [comment]   # db/changelog/routines/<views|functions>/<name>.sql
-# PowerShell, the same files byte for byte: db/powershell/New-Ddl.ps1, New-Data.ps1 [-Dev], New-Routine.ps1
+# New SQL files: never write the file name by hand. Every argument left out is asked for.
+db/scripts/new-sql.sh [module] [table|function|view|procedure|audit|data] [name] [comment] [--dev]
+#   e.g. new-sql.sh projects procedure project_archive  ->  db/changelog/04-projects/app.project_archive.procedure.sql
+# PowerShell, the same file byte for byte: db/powershell/New-Sql.ps1 [the same] [-Dev]
 ```
 
 ## Architecture
@@ -52,20 +51,21 @@ cannot: password hashing (BCrypt) and password rules, because the database never
 **Procedure contract.** A write procedure takes `@user_id` (the signed-in person; NULL → THROW 50001) and returns
 `@problems nvarchar(max) OUTPUT` (JSON list of `{number, pointer, detail}`) for invalid data, or `THROW`s for the other
 refusals. Number ranges decide the HTTP status (`RefusedException`): 50xxx programming error 500, 51000–51299 400,
-513xx 403, 514xx 404, 519xx 409. Every number is listed in `db/changelog/2026/errors.md` — add new ones there.
+513xx 403, 514xx 404, 519xx 409. Every number is listed in `db/errors.md` — add new ones there.
 Sign-in/session routines (`sign_in_account`, `session_*`, `sign_in_failed`, `audit.sign_in_log_add`) run before there is
 a person and have no `@user_id`.
 
 **Audit.** `audit.audit_trigger_create @schema, @table` generates an AFTER trigger that writes whole rows to
 `audit.change_log`; it needs `id` and `changed_by` columns. On DELETE the audit takes `changed_by` from the deleted row,
 so a procedure that deletes first updates `changed_by` to the person deleting. `app.accounts` has its own hand-written
-trigger (changeset 21) that ignores sign-in columns — do not regenerate it.
+trigger (`02-accounts/app.tr_accounts_audit.trigger.sql`) that ignores sign-in columns — do not regenerate it.
 
-**Liquibase layout** (`db/changelog.yaml` includes everything in path order):
-- `db/changelog/2026/1-ddl/<yyyymmdd>-<nn>-<name>.sql`: tables, procedures, triggers; one changeset per file, id = file
-  name. Run once: a change to an applied changeset is a new file (or, since the DB may be reset, an in-place edit plus
-  `./start.sh reset` — say so when you do it).
-- `db/changelog/routines/views|functions/*.sql`: `runOnChange`, edit in place.
+**Liquibase layout** (`db/changelog.yaml`, recipe in `docs/dev/database-changes.md`): a folder per module,
+`db/changelog/<nn>-<module>/` (`00-core`, `01-employees`, `02-accounts`, `03-auth`, `04-projects`, `05-assignments`,
+`06-hours`), one object per file named by its kind. `<nn>-<schema>.<table>.table.sql` and `<nn>-<name>.data.sql` run
+once; `<schema>.<name>.function|view|procedure|trigger.sql` are `runOnChange`, edited in place. The changelog reads all
+tables first, then functions, views, procedures, triggers and data, each over every module. No production yet: a table
+is edited in place too, then `./start.sh reset` — say so when you do it.
 
 **API (`src/Punchcard.Api`)** — vertical slices:
 - `Features/<Area>/<Operation>.cs`: request, validation, Mediator `Command`/`Query` + `Handler`, endpoint mapping

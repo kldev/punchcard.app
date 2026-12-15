@@ -5,7 +5,7 @@ public sealed record Problem(int Number, string? Pointer, string Detail);
 /// <summary>All problems of one request; the API turns it into ProblemDetails with the status of the range.</summary>
 public sealed class RefusedException(IReadOnlyList<Problem> problems) : Exception(problems[0].Detail)
 {
-    /// <summary>The ranges of refusal numbers (db/changelog/2026/errors.md): the one place that knows them.</summary>
+    /// <summary>The ranges of refusal numbers (db/errors.md): the one place that knows them.</summary>
     private static readonly (int First, int Last, int Status, string Title)[] Ranges =
     [
         (51000, 51299, StatusCodes.Status400BadRequest, "The request is not valid."),

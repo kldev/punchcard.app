@@ -14,6 +14,14 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
 
     public IQueryable<EmployeeRow> Employees => Set<EmployeeRow>();
 
+    public IQueryable<ProjectRow> Projects => Set<ProjectRow>();
+
+    public IQueryable<AssignmentRow> Assignments => Set<AssignmentRow>();
+
+    public IQueryable<HoursEntryRow> HoursEntries => Set<HoursEntryRow>();
+
+    public IQueryable<MonthRow> Months => Set<MonthRow>();
+
     /// <summary>app.seed_accounts(): the accounts the seed creates, how many there should be and how many there are.</summary>
     public IQueryable<SeedAccountRow> SeedAccounts() => FromExpression(() => SeedAccounts());
 
@@ -37,6 +45,30 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
         {
             e.HasNoKey();
             e.ToView("employee_list", "app");
+        });
+
+        modelBuilder.Entity<ProjectRow>(e =>
+        {
+            e.HasNoKey();
+            e.ToView("project_list", "app");
+        });
+
+        modelBuilder.Entity<AssignmentRow>(e =>
+        {
+            e.HasNoKey();
+            e.ToView("assignment_list", "app");
+        });
+
+        modelBuilder.Entity<HoursEntryRow>(e =>
+        {
+            e.HasNoKey();
+            e.ToView("hours_entry_list", "app");
+        });
+
+        modelBuilder.Entity<MonthRow>(e =>
+        {
+            e.HasNoKey();
+            e.ToView("month_list", "app");
         });
 
         modelBuilder.Entity<SeedAccountRow>(e =>
