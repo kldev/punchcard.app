@@ -1,12 +1,42 @@
-# The changelog, read in path order:
-#   changelog/2026/1-ddl/<yyyymmdd>-<nn>-<name>.sql   schemas, tables, indexes, triggers - run once, never edited;
-#                                                     a change is a new file
-#   changelog/modules/<nn>-<module>/views|procedures/<schema>.<name>.sql
-#                                                     one object per file, runOnChange: edit the file, it runs again
-# Runs as the application's one database user.
+# The changelog: one folder per module, changelog/<nn>-<module>/, one object per file, named by its kind:
+#   <nn>-<schema>.<table>.table.sql   a table with its keys, constraints and indexes - runs once; <nn> orders the
+#                                      tables of a module (a foreign key needs its table first)
+#   <schema>.<name>.function.sql      inline table function    \
+#   <schema>.<name>.view.sql          view                      | runOnChange: one file per object, edited in place;
+#   <schema>.<name>.procedure.sql     procedure                 | the changeset runs again when the file changes
+#   <schema>.<name>.trigger.sql       trigger                  /
+#   <nn>-<name>.data.sql              data - runs once; context:dev for local development only
+# Liquibase reads them in phases, each over every module in path order: all tables first, then functions, views,
+# procedures, triggers and data. So a view may read a table of a later module, and a procedure may call a function of
+# any module. New files: db/scripts/new-sql.sh (db/powershell/New-Sql.ps1). Runs as the application's one database user.
 databaseChangeLog:
   - includeAll:
       path: changelog/
       relativeToChangelogFile: true
-      endsWithFilter: .sql
+      endsWithFilter: .table.sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/
+      relativeToChangelogFile: true
+      endsWithFilter: .function.sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/
+      relativeToChangelogFile: true
+      endsWithFilter: .view.sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/
+      relativeToChangelogFile: true
+      endsWithFilter: .procedure.sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/
+      relativeToChangelogFile: true
+      endsWithFilter: .trigger.sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/
+      relativeToChangelogFile: true
+      endsWithFilter: .data.sql
       errorIfMissingOrEmpty: true

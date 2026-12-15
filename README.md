@@ -23,7 +23,7 @@ Today the base is in place: accounts, roles, sessions, sign-in with lockout and 
   schema `app`. The API adds only what a database cannot do: hashing passwords with BCrypt and checking password rules.
 - **One contract for every refusal.** A procedure takes `@user_id` and returns `@problems` (a JSON list of
   `{number, pointer, detail}`) or `THROW`s; the number range decides the HTTP status (51xxx 400, 513xx 403, 514xx 404,
-  519xx 409). Every number is registered in [`db/changelog/2026/errors.md`](db/changelog/2026/errors.md).
+  519xx 409). Every number is registered in [`db/errors.md`](db/errors.md).
 - **Everything is audited.** A generated trigger writes whole rows of every change to `audit.change_log`; every
   procedure call goes to `audit.call_log` (without passwords or hashes) and every sign-in attempt to
   `audit.sign_in_log`. The accounts table has its own trigger, so signing in does not flood the audit.
@@ -104,7 +104,7 @@ sequenceDiagram
 | API | ASP.NET Core on .NET 11, minimal APIs in vertical slices, Mediator 3 (source generated) |
 | Database | SQL Server (`mcr.microsoft.com/mssql/azure-sql-db-server`), stored procedures, views, table functions |
 | Data access | Dapper for procedures, EF Core 11 read-only for views |
-| Migrations | Liquibase 5, one changeset per file, routines with `runOnChange` |
+| Migrations | Liquibase 5, a folder per module, one object per file; routines with `runOnChange` |
 | Security | session cookie with SHA-256 in the database, BCrypt, roles employee · manager · owner |
 | API docs | OpenAPI with Scalar at `/docs` (Development) |
 | Local run | docker compose, or Aspire 17 AppHost (SQL Server, migrations, seed, API, dashboard) |
@@ -121,7 +121,7 @@ sequenceDiagram
 | [docs/recording-hours.md](docs/recording-hours.md) | saving a week, sending a month, deciding about it |
 | [docs/hours-sheet.md](docs/hours-sheet.md) | the week sheet component, edited like a spreadsheet |
 | [docs/dev/](docs/dev/) | recipes: a write, a read, changing the database, tests |
-| [db/changelog/2026/errors.md](db/changelog/2026/errors.md) | every error number, its procedure and HTTP status |
+| [db/errors.md](db/errors.md) | every error number, its procedure and HTTP status |
 | [CLAUDE.md](CLAUDE.md) | commands and architecture in short, for coding agents |
 
 ## Run it

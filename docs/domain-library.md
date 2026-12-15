@@ -147,7 +147,7 @@ checks first is still checked by the procedure: a request can skip the page, and
 ## Rules
 
 Each rule has a number used everywhere: in the procedure, in the API and in its answer. The ranges give the HTTP status.
-Every number a procedure raises is also listed in `db/changelog/2026/errors.md`.
+Every number a procedure raises is also listed in `db/errors.md`.
 
 | Range | HTTP | Means |
 |---|---|---|
