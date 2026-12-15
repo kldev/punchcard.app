@@ -211,8 +211,9 @@ session as `@user_id`, and the procedure writes hours only for that user.
 | No. | Rule | Where |
 |---|---|---|
 | 51050 | A username has 3 to 32 characters: lower-case letters, digits, dot, dash and underscore. It is kept in lower case. | API and procedure |
-| 51051 | A password has 12 to 128 characters. | API only |
+| 51051 | A password has 6 to 128 characters; the minimum is a setting (`Passwords__MinLength`). | API only |
 | 51052 | A password is not the username. | API only |
+| 51057 | A password has at least one letter and one digit; a setting can turn it off (`Passwords__RequireLetterAndDigit`). | API only |
 | 51053 | Changing one's own password needs the current one. | procedure |
 | 51054 | An employee's name has 1 to 100 characters; the end of employment is not before its start. | procedure |
 | 51055 | A role is `employee`, `manager` or `owner`. | API and procedure |

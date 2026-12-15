@@ -25,7 +25,7 @@ public sealed class GlobalExceptionHandlerTest : IAsyncLifetime
         {
             throw new RefusedException([
                 new Problem(51050, "#/username", "A username has 3 to 32 characters."),
-                new Problem(51051, "#/password", "A password has 12 to 128 characters."),
+                new Problem(51051, "#/password", "A password has 6 to 128 characters."),
             ]);
         });
         _app.MapGet("/taken", () =>

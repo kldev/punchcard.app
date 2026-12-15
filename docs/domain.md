@@ -154,8 +154,9 @@ How an employee signs in. **One employee has at most one account**, and every ac
   employee: it runs the seed and is never used to sign in by a person.
 - **Ending employment blocks the account** on the day after the last day. The account and its history stay.
 - A forgotten password is reset by an owner, who gives a temporary one. There is no email in this system.
-- The rules for a password: at least 12 characters, not the same as the username. Nothing more, because complicated rules
-  make people write passwords down.
+- The rules for a password: at least 6 characters with at least one letter and one digit, not the same as the username.
+  Nothing more, because complicated rules make people write passwords down. The length and the letter-and-digit rule are
+  settings (`Passwords__MinLength`, `Passwords__RequireLetterAndDigit`), so a real installation can ask for more.
 
 ### Roles
 

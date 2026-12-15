@@ -180,7 +180,9 @@ public sealed class CreateAccountTest(ApiFactory api)
     }
 
     [Theory]
-    [InlineData("short", new[] { 51051 })]
+    [InlineData("sh0rt", new[] { 51051 })]
+    [InlineData("only-letters", new[] { 51057 })]
+    [InlineData("123456789", new[] { 51057 })]
     [InlineData("{username}", new[] { 51052 })]
     [InlineData("{USERNAME}", new[] { 51052 })]
     public async Task PasswordBreakingItsRulesIs400WithTheirNumbers(string password, int[] numbers)
@@ -216,7 +218,7 @@ public sealed class CreateAccountTest(ApiFactory api)
     {
         using var client = await api.SignedInClientAsync(Ct, AccountRole.Owner);
 
-        var response = await PostAsync(client, "ab", "short");
+        var response = await PostAsync(client, "ab", "sh0rt");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Mediator;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Extensions.Options;
 using Punchcard.Api.Common;
 using Punchcard.Api.Errors;
 using Punchcard.Api.Persistence;
@@ -13,7 +14,7 @@ namespace Punchcard.Api.Features.Accounts;
 /// POST /api/accounts: a new active account with a password (hashed here, bcrypt) for an employee who has none
 /// (docs/domain.md, Account; the employee comes first, POST /api/employees). Only an owner creates accounts
 /// (docs/domain.md, Roles); anyone else gets 403 with 51300. A password breaking <see cref="PasswordRules"/> is a 400
-/// with 51051 or 51052, a username breaking <see cref="Username"/> with 51050, all at once; the username is kept in
+/// with 51051, 51057 or 51052, a username breaking <see cref="Username"/> with 51050, all at once; the username is kept in
 /// lower case. An employee that does not exist is a 404 (51404); an employee with an account already (51910) and a taken
 /// username (51904) are a 409 from the procedure.
 /// </summary>
@@ -43,12 +44,13 @@ public static class CreateAccount
         );
 
     /// <summary>Runs in the transaction of TransactionBehavior.</summary>
-    internal sealed class Handler(DbSession db, PunchcardMetrics metrics) : ICommandHandler<Command, Response>
+    internal sealed class Handler(DbSession db, PunchcardMetrics metrics, IOptions<PasswordOptions> passwords)
+        : ICommandHandler<Command, Response>
     {
         public async ValueTask<Response> Handle(Command command, CancellationToken ct)
         {
             var username = Username.Normalize(command.Username);
-            List<Problem> problems = [.. PasswordRules.Check(username, command.Password)];
+            List<Problem> problems = [.. PasswordRules.Check(username, command.Password, passwords.Value)];
             if (Username.Check(username) is { } problem)
                 problems.Insert(0, problem);
             if (problems.Count > 0)

@@ -70,7 +70,7 @@ public sealed class PunchcardMetricsTest(ApiFactory api)
         var request = new CreateAccount.Request(
             await api.CreateEmployeeAsync(username, Ct),
             username,
-            "a-long-enough-password"
+            "a-good-password-1"
         );
 
         Assert.Equal(
