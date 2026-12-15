@@ -9,15 +9,19 @@ public static class RoleEndpoints
     public const int NotAllowed = 51300;
 
     /// <summary>
-    /// The endpoint needs the role (<see cref="AccountRole"/>). Without it: 403 before the handler, as refusal 51300 - the
-    /// same ProblemDetails as a refusal from a procedure. A session is required by the group, so it is checked first.
+    /// The endpoint needs one of the roles (<see cref="AccountRole"/>). Without any: 403 before the handler, as refusal
+    /// 51300 - the same ProblemDetails as a refusal from a procedure. A session is required by the group, so it is checked
+    /// first.
     /// </summary>
-    public static TBuilder RequireRole<TBuilder>(this TBuilder builder, string role)
+    public static TBuilder RequireRole<TBuilder>(this TBuilder builder, params string[] roles)
         where TBuilder : IEndpointConventionBuilder =>
         builder.AddEndpointFilter(
             (context, next) =>
-                context.HttpContext.RequestServices.GetRequiredService<ICurrentPerson>().HasRole(role)
+            {
+                var person = context.HttpContext.RequestServices.GetRequiredService<ICurrentPerson>();
+                return roles.Any(person.HasRole)
                     ? next(context)
-                    : throw new RefusedException([new Problem(NotAllowed, null, "Your roles do not allow this.")])
+                    : throw new RefusedException([new Problem(NotAllowed, null, "Your roles do not allow this.")]);
+            }
         );
 }

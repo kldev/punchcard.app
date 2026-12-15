@@ -25,6 +25,23 @@ public static class ApiEndpoints
     public static class Employees
     {
         public const string Create = Base + "/employees";
+        public const string List = Base + "/employees";
+
+        public const string One = Base + "/employees/{id:long}";
+
+        public static string OneOf(long id) => $"{Base}/employees/{id}";
+
+        public const string Name = Base + "/employees/{id:long}/name";
+
+        public static string NameOf(long id) => $"{Base}/employees/{id}/name";
+
+        public const string Employment = Base + "/employees/{id:long}/employment";
+
+        public static string EmploymentOf(long id) => $"{Base}/employees/{id}/employment";
+
+        public const string Supervisor = Base + "/employees/{id:long}/supervisor";
+
+        public static string SupervisorOf(long id) => $"{Base}/employees/{id}/supervisor";
     }
 
     public static class Auth

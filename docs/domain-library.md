@@ -221,6 +221,7 @@ session as `@user_id`, and the procedure writes hours only for that user.
 | 51904 | A username is unique without regard to letter case. | procedure |
 | 51905 | At least one active owner always remains. | procedure |
 | 51910 | An employee has at most one account. | procedure |
+| 51911 | A supervisor is not the employee and does not report to them, directly or not. | procedure |
 | 51303 | Nobody blocks their own account or changes their own roles. | procedure |
 | 51404 | The employee exists. | procedure |
 | 51405 | The account exists. | procedure, and the API for reads |

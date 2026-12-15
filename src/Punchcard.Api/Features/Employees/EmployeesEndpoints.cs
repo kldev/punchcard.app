@@ -10,6 +10,11 @@ public sealed class EmployeesEndpoints : IEndpointGroup
     {
         var group = app.MapGroup("").WithTags("Employees").RequireSignedIn();
 
+        ListEmployees.Map(group);
+        GetEmployee.Map(group);
         CreateEmployee.Map(group);
+        RenameEmployee.Map(group);
+        ChangeEmployment.Map(group);
+        ChangeSupervisor.Map(group);
     }
 }

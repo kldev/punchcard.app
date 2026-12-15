@@ -25,7 +25,7 @@ A write is a stored procedure, a record that describes it, and a slice that call
 5. **Slice** — `Features/<Area>/<Operation>.cs`, as `AddAccountRole.cs` / `CreateAccount.cs`:
    - `Command : ICommand<T>` and `Handler(DbSession db) : ICommandHandler`; the handler calls
      `db.CallAsync(new <Record>(...), ct)`. `TransactionBehavior` gives the transaction; no `BeginAsync` by hand.
-   - Checks the database cannot make go in the handler before the call (passwords: `PasswordRules.Ensure`; a code that
+   - Checks the database cannot make go in the handler before the call (passwords: `PasswordRules.Check`; a code that
      a parameter would cut: `AccountRole.EnsureKnown`). Throw `RefusedException` with the same numbers as the procedure.
    - Endpoint: `internal static void Map(RouteGroupBuilder group)`, route constant in `Common/ApiEndpoints.cs` (plus a
      `...Of(id)` method for tests), `.RequireRole(...)` when a role is needed, `.WithName`, `.WithSummary`. Register it

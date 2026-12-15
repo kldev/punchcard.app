@@ -25,3 +25,47 @@ public sealed record EmployeeCreate(
 
     public long Result(DynamicParameters output) => output.Get<long>("new_employee_id");
 }
+
+/// <summary>app.employee_rename: true when the name changed (the same name again changes nothing).</summary>
+public sealed record EmployeeRename(long EmployeeId, string EmployeeName) : IProcedure<bool>
+{
+    public string Name => "app.employee_rename";
+
+    public DynamicParameters Parameters() =>
+        new DynamicParameters()
+            .Id("employee_id", EmployeeId)
+            .Text("name", EmployeeName, EmployeeColumns.Name)
+            .Output("changed", DbType.Boolean);
+
+    public bool Result(DynamicParameters output) => output.Get<bool>("changed");
+}
+
+/// <summary>app.employee_employment_change: true when the dates changed.</summary>
+public sealed record EmployeeEmploymentChange(long EmployeeId, DateOnly EmployedFrom, DateOnly? EmployedTo)
+    : IProcedure<bool>
+{
+    public string Name => "app.employee_employment_change";
+
+    public DynamicParameters Parameters() =>
+        new DynamicParameters()
+            .Id("employee_id", EmployeeId)
+            .Date("employed_from", EmployedFrom)
+            .Date("employed_to", EmployedTo)
+            .Output("changed", DbType.Boolean);
+
+    public bool Result(DynamicParameters output) => output.Get<bool>("changed");
+}
+
+/// <summary>app.employee_supervisor_change: true when the supervisor changed; null puts the person at the top.</summary>
+public sealed record EmployeeSupervisorChange(long EmployeeId, long? SupervisorId) : IProcedure<bool>
+{
+    public string Name => "app.employee_supervisor_change";
+
+    public DynamicParameters Parameters() =>
+        new DynamicParameters()
+            .Id("employee_id", EmployeeId)
+            .Id("supervisor_id", SupervisorId)
+            .Output("changed", DbType.Boolean);
+
+    public bool Result(DynamicParameters output) => output.Get<bool>("changed");
+}
