@@ -4,6 +4,8 @@
 # Every argument left out is asked for: the kind, the name, and for data asked for that way, whether it is dev only.
 #   ./db/scripts/new-changeset.sh [ddl|data] [feature name] [--dev]
 set -euo pipefail
+# sed y/ąć.../ below needs a UTF-8 locale; Git Bash on Windows starts without one.
+export LC_ALL=C.UTF-8
 . "$(dirname "$0")/lib-prompts.sh"
 
 usage() {
