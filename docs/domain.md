@@ -239,7 +239,10 @@ Says **who may record hours on what, and when**.
 | `to` | date | no | the last day, which counts; empty while open; not before `from` |
 
 - It has a first day and a last day; both days count. The last day may be open.
-- It must fit within the dates of the project and the employment.
+- It must fit within the dates of the project and the employment. An open assignment does not fit a project or an
+  employment that ends. New dates of a project or an employment that would leave an assignment outside are refused:
+  the assignment is changed first.
+- A closed project keeps its assignments as they were: they are not added, changed or deleted.
 - A person can have several projects at once, and can return to a project: that is a second assignment.
 - Two assignments of one person to one project cannot overlap.
 - It does not say how many hours to work. That would be planning of capacity, which is out of scope.
@@ -332,7 +335,9 @@ whatever the month, while approval goes month by month. Hours on PRJ-01:
 
 8. An assignment cannot be shortened past days that still have hours. A cell cleared to zero is gone and is not in the way.
 9. An assignment with lines is not deleted; it is ended. Without lines it can be deleted.
-10. Closing a project ends its assignments on the project's last day. It is refused when there are hours after that day.
+10. Closing a project ends its assignments on the project's last day. A project without a last day gets one: the day it
+    is closed (or its first day, if that is later). Assignments that would start after the last day are removed. Closing
+    is refused when there are hours after that day.
 11. A project with lines is never deleted.
 
 **Reports**

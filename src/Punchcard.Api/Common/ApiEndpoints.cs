@@ -80,6 +80,23 @@ public static class ApiEndpoints
         public static string StatusOf(string code) => $"{OneOf(code)}/status";
     }
 
+    public static class Assignments
+    {
+        public const string List = Base + "/assignments";
+        public const string Create = Base + "/assignments";
+
+        public const string One = Base + "/assignments/{id:long}";
+
+        public static string OneOf(long id) => $"{Base}/assignments/{id}";
+
+        public const string Dates = Base + "/assignments/{id:long}/dates";
+
+        public static string DatesOf(long id) => $"{Base}/assignments/{id}/dates";
+
+        /// <summary>The signed-in person's own assignments: the rows of their hours sheet.</summary>
+        public const string Mine = Base + "/my/assignments";
+    }
+
     public static class Auth
     {
         public const string SignIn = Base + "/auth/sign-in";

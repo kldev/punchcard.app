@@ -192,8 +192,9 @@ session as `@user_id`, and the procedure writes hours only for that user.
 | 51903 | The project status change is allowed by the diagram above. | procedure |
 | 51907 | A project is not closed while it has hours after its last day. | procedure |
 | 51908 | The code of a project is unique. | procedure |
-| 51912 | A closed project does not change: not its name, dates nor planned hours. | procedure |
+| 51912 | A closed project does not change: not its name, dates nor planned hours, nor its assignments. | procedure |
 | 51401 | The project exists. | procedure |
+| 51402 | The assignment exists. | procedure |
 
 ### Months and comments
 
