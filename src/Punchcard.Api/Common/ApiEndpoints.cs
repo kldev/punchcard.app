@@ -111,6 +111,9 @@ public static class ApiEndpoints
     /// </summary>
     public static class Months
     {
+        /// <summary>The signed-in person's own months, newest first.</summary>
+        public const string MyList = Base + "/my/months";
+
         /// <summary>The signed-in person's own month.</summary>
         public const string Mine = Base + "/my/months/{month}";
 

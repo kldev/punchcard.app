@@ -13,6 +13,7 @@ public sealed class MonthsEndpoints : IEndpointGroup
     {
         var group = app.MapGroup("").WithTags("Months").RequireSignedIn();
 
+        ListMyMonths.Map(group);
         GetMyMonth.Map(group);
         SendMonth.Map(group);
         TakeBackMonth.Map(group);
