@@ -159,6 +159,9 @@ public static class ApiEndpoints
 
         public static string ProjectOf(string code) => $"{Projects}/{Uri.EscapeDataString(code)}";
 
+        /// <summary>Active and planned projects nobody is on.</summary>
+        public const string ProjectsWithoutPeople = Base + "/reports/projects-without-people";
+
         /// <summary>The query string of a period, and of a CSV file when asked.</summary>
         public static string Period(DateOnly from, DateOnly to, bool csv = false) =>
             $"?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}{(csv ? "&format=csv" : "")}";
