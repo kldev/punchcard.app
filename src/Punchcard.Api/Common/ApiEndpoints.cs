@@ -139,6 +139,10 @@ public static class ApiEndpoints
         public const string Return = One + "/return";
 
         public static string ReturnOf(long employeeId, DateOnly month) => $"{OneOf(employeeId, month)}/return";
+
+        public const string Reopen = One + "/reopen";
+
+        public static string ReopenOf(long employeeId, DateOnly month) => $"{OneOf(employeeId, month)}/reopen";
     }
 
     public static class Auth

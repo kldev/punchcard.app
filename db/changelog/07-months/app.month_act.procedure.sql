@@ -4,18 +4,20 @@
 --comment: month_act (procedure)
 
 -- Takes an action on a month (docs/domain-library.md, Month action): the one place of the rules of the months, called
--- by the procedure of every action (app.month_send, app.month_take_back, app.month_approve, app.month_return), which
--- names it in @action. The person's own actions (send, take_back) act on the month of the signed-in person; a decision
--- (approve, return) on the month of @employee_id. @month is any day of the month. @row_version is the version the
--- person saw (NULL for a month without a row: it is draft); after the call, the new one. @comment comes with the
--- action; trimmed, empty is none. A return sets returned_at: the hours entries saved after it are new to the supervisor.
+-- by the procedure of every action (app.month_send, app.month_take_back, app.month_approve, app.month_return,
+-- app.month_reopen), which names it in @action. The person's own actions (send, take_back) act on the month of the
+-- signed-in person; a decision (approve, return, reopen) on the month of @employee_id. @month is any day of the month.
+-- @row_version is the version the person saw (NULL for a month without a row: it is draft); after the call, the new
+-- one. @comment comes with the action; trimmed, empty is none. A return or a reopening sets returned_at: the hours
+-- entries saved after it are new to the supervisor.
 -- Refused, in this order:
---   1. the request, all problems at once: 51040 (a month is sent on its last day or later), 51042 (returning requires
---      a comment), 51044 (a comment has 1 to 2 000 characters);
+--   0. 51300 (reopening needs the owner role), as the API refuses it before anything else;
+--   1. the request, all problems at once: 51040 (a month is sent on its last day or later), 51042 (returning and
+--      reopening require a comment), 51044 (a comment has 1 to 2 000 characters);
 --   2. whose month: 51404 (an own action of an account without an employee); for a decision, 51302 (nobody decides
 --      about their own month), 51403 (the month exists and the person may see it: they supervise the person now, or
---      are a manager or an owner; a former supervisor does not), 51304 (only the current supervisor decides, an owner
---      for people without one);
+--      are a manager or an owner; a former supervisor does not), 51304 (approving and returning: only the current
+--      supervisor decides, an owner for people without one);
 --   3. 51902 (the action is not allowed in the current status, or the version is not the one the person saw);
 --   4. 51041 (a month is sent only with more than zero hours).
 -- The month row is locked (UPDLOCK, HOLDLOCK) as app.hours_week_save locks it, so a save and an action on the same
@@ -48,11 +50,20 @@ BEGIN
     VALUES ('send', 'draft', 'submitted', 0), ('send', 'returned', 'submitted', 0),
            ('take_back', 'submitted', 'draft', 0),
            ('approve', 'submitted', 'approved', 1),
-           ('return', 'submitted', 'returned', 1);
+           ('return', 'submitted', 'returned', 1),
+           ('reopen', 'approved', 'returned', 1);
 
     DECLARE @decision bit = (SELECT MAX(CAST(decision AS int)) FROM @flow WHERE action = @action);
     IF @decision IS NULL
         THROW 50009, N'There is no such month action.', 1;
+
+    -- Bits, never NULL: a NULL in a condition below would let a refusal through.
+    DECLARE @owner bit = IIF(EXISTS (SELECT 1 FROM app.account_roles WHERE account_id = @user_id AND role = 'owner'), 1, 0);
+    DECLARE @manager bit = IIF(EXISTS (SELECT 1 FROM app.account_roles WHERE account_id = @user_id AND role = 'manager'), 1, 0);
+
+    -- Reopening is the owner's (capability reopen_month), whatever the month; first, as the API's RequireRole.
+    IF @action = 'reopen' AND @owner = 0
+        THROW 51300, N'Your roles do not allow this.', 1;
 
     SET @month = DATEFROMPARTS(YEAR(@month), MONTH(@month), 1);
     SET @comment = NULLIF(TRIM(@comment), N'');
@@ -94,10 +105,7 @@ BEGIN
     FROM app.employees WITH (HOLDLOCK)
     WHERE id = @employee_id;
 
-    -- Bits, never NULL: a NULL in a condition below would let a refusal through.
     DECLARE @supervises bit = IIF(@supervisor_id = @me, 1, 0);
-    DECLARE @owner bit = IIF(EXISTS (SELECT 1 FROM app.account_roles WHERE account_id = @user_id AND role = 'owner'), 1, 0);
-    DECLARE @manager bit = IIF(EXISTS (SELECT 1 FROM app.account_roles WHERE account_id = @user_id AND role = 'manager'), 1, 0);
 
     DECLARE @month_id bigint, @status varchar(20) = 'draft', @version binary(8);
     SELECT @month_id = id, @status = status, @version = row_version
@@ -108,7 +116,7 @@ BEGIN
     BEGIN
         IF @person_exists = 0 OR @month_id IS NULL OR (@supervises = 0 AND @owner = 0 AND @manager = 0)
             THROW 51403, N'The month does not exist, or you may not see it.', 1;
-        IF @supervises = 0 AND NOT (@supervisor_id IS NULL AND @owner = 1)
+        IF @action <> 'reopen' AND @supervises = 0 AND NOT (@supervisor_id IS NULL AND @owner = 1)
             THROW 51304, N'Only the current supervisor decides; an owner for people without one.', 1;
     END;
 
