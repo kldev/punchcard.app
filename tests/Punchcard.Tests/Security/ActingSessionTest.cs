@@ -1,6 +1,8 @@
 using System.Net;
 using Punchcard.Api.Common;
 using Punchcard.Api.Features.Auth;
+using Punchcard.Api.Features.Hours;
+using Punchcard.Tests.Features.Months;
 using Punchcard.Tests.Infrastructure;
 
 namespace Punchcard.Tests.Security;
@@ -106,5 +108,39 @@ public sealed class ActingSessionTest(ApiFactory api)
         );
 
         Assert.Equal(owner.AccountId, (await MeAsync(owner.Client))!.Id);
+    }
+
+    [Fact]
+    public async Task WhatTheOwnerWritesAsTheAccountIsAuditedWithTheOwner()
+    {
+        using var person = await api.PersonAsync();
+        await person.SaveHoursAsync(8); // the person themself
+        using var owner = await ActingOwnerAsync(person.AccountId);
+
+        var response = await owner.Client.PutAsJsonAsync(
+            ApiEndpoints.Hours.WeekOf(MonthTests.Day.AddDays(1)),
+            new SaveWeek.Request([new SaveWeek.CellInput(person.Code, MonthTests.Day.AddDays(1), 6)]),
+            Ct
+        );
+
+        response.EnsureSuccessStatusCode();
+        var changes = await api.QueryAsync<(long ChangedBy, long? ActedBy)>(
+            """
+            SELECT changed_by, acted_by FROM audit.change_log
+            WHERE table_name = 'app.hours_entries' AND JSON_VALUE(new_row, '$.employee_id') = @employeeId
+            ORDER BY id
+            """,
+            new { employeeId = person.EmployeeId.ToString() }
+        );
+        Assert.Equal([(person.AccountId, null), (person.AccountId, owner.AccountId)], changes);
+        var calls = await api.QueryAsync<(long UserId, long? ActedBy)>(
+            """
+            SELECT user_id, acted_by FROM audit.call_log
+            WHERE procedure_name = 'app.hours_week_save' AND user_id = @accountId
+            ORDER BY id
+            """,
+            new { person.AccountId }
+        );
+        Assert.Equal([(person.AccountId, null), (person.AccountId, owner.AccountId)], calls);
     }
 }

@@ -57,9 +57,29 @@ public sealed class DbSession(
         {
             _connection = options.Value.Connect();
             await _connection.OpenAsync(ct);
+            await ActedByAsync(_connection, ct);
         }
         _transaction ??= (SqlTransaction)await _connection.BeginTransactionAsync(ct);
         return (_connection, _transaction);
+    }
+
+    /// <summary>
+    /// While an owner acts as another account, the audit triggers (audit.change_record) read the owner from the
+    /// connection's SESSION_CONTEXT acted_by. Read-only, so no procedure changes it; a pooled connection is reset before
+    /// its next use.
+    /// </summary>
+    private async Task ActedByAsync(SqlConnection connection, CancellationToken ct)
+    {
+        if (person.ActedBy is not { } actedBy)
+            return;
+
+        await connection.ExecuteAsync(
+            new CommandDefinition(
+                "EXEC sys.sp_set_session_context @key = N'acted_by', @value = @actedBy, @read_only = 1",
+                new { actedBy },
+                cancellationToken: ct
+            )
+        );
     }
 
     /// <summary>Calls a write procedure described by its record and returns its result.</summary>
@@ -89,7 +109,16 @@ public sealed class DbSession(
         {
             var elapsed = Stopwatch.GetElapsedTime(started);
             metrics.ProcedureCalled(procedure, result, elapsed);
-            return new(person.UserId, procedure, described, result, number, problems, (int)elapsed.TotalMilliseconds);
+            return new(
+                person.UserId,
+                procedure,
+                described,
+                result,
+                number,
+                problems,
+                (int)elapsed.TotalMilliseconds,
+                person.ActedBy
+            );
         }
 
         try
