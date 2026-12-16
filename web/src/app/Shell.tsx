@@ -1,12 +1,18 @@
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { ActingBar } from './ActingBar'
 import { AppSidebar } from './AppSidebar'
 import { AppToolbar } from './AppToolbar'
 import { EmptySection } from './EmptySection'
+import { MonthsPage } from '@/features/months/MonthsPage'
 import { navigate, useLocation } from './router'
-import { sectionAt, sections } from './sections'
+import { sectionAt, sections, type SectionId } from './sections'
 import { useSession } from './useSession'
+
+/** The screens built so far; every other section is an empty page with its header. */
+const pages: Partial<Record<SectionId, () => ReactNode>> = {
+  months: () => <MonthsPage />,
+}
 
 /** The app for a signed-in person: sidebar, top bar and the screen of the address. */
 export function Shell() {
@@ -32,7 +38,7 @@ export function Shell() {
         <SidebarInset className="min-w-0">
           <AppToolbar section={section} />
           <main className="mx-auto w-full max-w-[110rem] flex-1 p-4 sm:p-6 lg:p-8">
-            <EmptySection key={section.id} section={section} />
+            {pages[section.id]?.() ?? <EmptySection key={section.id} section={section} />}
           </main>
         </SidebarInset>
       </SidebarProvider>
