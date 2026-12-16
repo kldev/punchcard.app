@@ -3,21 +3,27 @@ import { CheckCheckIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { useApproveMonths, useListMonths } from '@/api/endpoints/months/months'
 import type { ListMonthsResponse } from '@/api/models'
+import { navigate, useLocation } from '@/app/router'
 import { PageHeader } from '@/app/PageHeader'
 import { useSession } from '@/app/useSession'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { showError } from '@/lib/errors'
 import { ApprovalDialog } from './ApprovalDialog'
 import { monthId, useApprovalsChanged } from './approvals-data'
 import { ApprovalsTable } from './ApprovalsTable'
+import { DecidedTab } from './DecidedTab'
 
 /**
  * Approvals (design 11-12): the sent months of the people this person decides about - their own people, and for an owner
- * people without a supervisor. One opens to be approved or returned; several picked are approved at once.
+ * people without a supervisor. One opens to be approved or returned; several picked are approved at once. Decided
+ * (?tab=decided): the months approved or returned, read again; an owner reopens an approved one there.
  */
 export function ApprovalsPage() {
   const { me } = useSession()
+  const { search } = useLocation()
+  const tab = search.get('tab') === 'decided' ? 'decided' : 'waiting'
   const list = useListMonths({ PageSize: 100 })
   const approveAll = useApproveMonths()
   const changed = useApprovalsChanged()
@@ -53,24 +59,37 @@ export function ApprovalsPage() {
         title="Approvals"
         description="A month covers all projects of a person. Approve it, or return it with a comment; after a return you see exactly the cells written since then."
         actions={
-          <Button onClick={approvePicked} disabled={chosen.length === 0 || approveAll.isPending}>
-            <CheckCheckIcon /> Approve {chosen.length > 0 ? chosen.length : ''} picked
-          </Button>
+          tab === 'waiting' && (
+            <Button onClick={approvePicked} disabled={chosen.length === 0 || approveAll.isPending}>
+              <CheckCheckIcon /> Approve {chosen.length > 0 ? chosen.length : ''} picked
+            </Button>
+          )
         }
       />
-      {list.isPending ? (
-        <Skeleton className="h-48 w-full rounded-lg" />
-      ) : list.isError ? (
-        <div role="alert" className="rounded-lg border border-deduction/40 bg-deduction/5 p-4 text-sm">
-          {list.error instanceof Error ? list.error.message : 'The months did not load.'}{' '}
-          <Button variant="link" className="px-0" onClick={() => void list.refetch()}>
-            Try again
-          </Button>
-        </div>
-      ) : (
-        <ApprovalsTable months={months} picked={picked} onPick={setPicked} onOpen={setOpen} />
-      )}
-      {list.data?.hasMore && <p className="text-xs text-muted-foreground">Only the 100 oldest are shown; decide about them to see the rest.</p>}
+      <Tabs value={tab} onValueChange={(v) => navigate(v === 'waiting' ? '/approvals' : `/approvals?tab=${v}`, { replace: true })}>
+        <TabsList>
+          <TabsTrigger value="waiting">Waiting{list.data ? ` · ${months.length}${list.data.hasMore ? '+' : ''}` : ''}</TabsTrigger>
+          <TabsTrigger value="decided">Decided</TabsTrigger>
+        </TabsList>
+        <TabsContent value="waiting" className="space-y-3 pt-4">
+          {list.isPending ? (
+            <Skeleton className="h-48 w-full rounded-lg" />
+          ) : list.isError ? (
+            <div role="alert" className="rounded-lg border border-deduction/40 bg-deduction/5 p-4 text-sm">
+              {list.error instanceof Error ? list.error.message : 'The months did not load.'}{' '}
+              <Button variant="link" className="px-0" onClick={() => void list.refetch()}>
+                Try again
+              </Button>
+            </div>
+          ) : (
+            <ApprovalsTable months={months} picked={picked} onPick={setPicked} onOpen={setOpen} />
+          )}
+          {list.data?.hasMore && <p className="text-xs text-muted-foreground">Only the 100 oldest are shown; decide about them to see the rest.</p>}
+        </TabsContent>
+        <TabsContent value="decided" className="pt-4">
+          <DecidedTab onOpen={setOpen} />
+        </TabsContent>
+      </Tabs>
       <ApprovalDialog month={open} meId={String(me.id)} onClose={() => setOpen(null)} />
     </div>
   )
