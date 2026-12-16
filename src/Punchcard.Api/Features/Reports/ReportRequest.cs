@@ -8,7 +8,7 @@ namespace Punchcard.Api.Features.Reports;
 /// The query string of every report: the period (from, to: both days count; 51060 when missing or wrong) and the format,
 /// json (default) or csv.
 /// </summary>
-public class ReportRequest
+public record ReportRequest
 {
     public DateOnly? From { get; init; }
 

@@ -162,6 +162,9 @@ public static class ApiEndpoints
         /// <summary>Active and planned projects nobody is on.</summary>
         public const string ProjectsWithoutPeople = Base + "/reports/projects-without-people";
 
+        /// <summary>People and projects by day; &amp;employeeId= for one person.</summary>
+        public const string Week = Base + "/reports/week";
+
         /// <summary>The query string of a period, and of a CSV file when asked.</summary>
         public static string Period(DateOnly from, DateOnly to, bool csv = false) =>
             $"?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}{(csv ? "&format=csv" : "")}";
