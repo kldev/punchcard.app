@@ -16,4 +16,5 @@ export interface WeekHoursRow {
   projectName: string;
   hours: ReportHours;
   days: IReadOnlyListOfWeekHoursDay;
+  monthStatus: string;
 }
