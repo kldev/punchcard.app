@@ -21,3 +21,5 @@ CREATE TABLE audit.change_log
 );
 
 CREATE INDEX ix_audit_change_log_row ON audit.change_log (table_name, row_id, changed_at);
+-- The Audit screen: every change, the newest first (app.audit_change_list).
+CREATE INDEX ix_audit_change_log_changed_at ON audit.change_log (changed_at);
