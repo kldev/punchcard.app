@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Punchcard.Api.Telemetry;
 
 namespace Punchcard.Api.Errors;
 
@@ -10,6 +11,7 @@ namespace Punchcard.Api.Errors;
 /// </summary>
 internal sealed class GlobalExceptionHandler(
     IProblemDetailsService problemDetails,
+    PunchcardMetrics metrics,
     ILogger<GlobalExceptionHandler> logger
 ) : IExceptionHandler
 {
@@ -27,6 +29,7 @@ internal sealed class GlobalExceptionHandler(
         ProblemDetails problem;
         if (exception is RefusedException refused)
         {
+            metrics.Refused(refused.Problems[0].Number);
             problem = new ProblemDetails
             {
                 Status = refused.Status,

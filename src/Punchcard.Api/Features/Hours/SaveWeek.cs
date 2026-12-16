@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Punchcard.Api.Common;
 using Punchcard.Api.Errors;
 using Punchcard.Api.Persistence;
+using Punchcard.Api.Telemetry;
 
 namespace Punchcard.Api.Features.Hours;
 
@@ -53,7 +54,8 @@ public static class SaveWeek
     ) => TypedResults.Ok(await sender.Send(new Command(day, request.Cells), ct));
 
     /// <summary>Runs in the transaction of TransactionBehavior; @user_id is the person, never taken from the request.</summary>
-    internal sealed class Handler(DbSession db, TimeProvider time) : ICommandHandler<Command, Response>
+    internal sealed class Handler(DbSession db, TimeProvider time, PunchcardMetrics metrics)
+        : ICommandHandler<Command, Response>
     {
         public async ValueTask<Response> Handle(Command command, CancellationToken ct)
         {
@@ -86,7 +88,9 @@ public static class SaveWeek
             if (problems.Count > 0)
                 throw new RefusedException(problems);
 
-            var saved = await db.CallAsync(new HoursWeekSave(week, cells), ct);
+            var result = await db.CallAsync(new HoursWeekSave(week, cells), ct);
+            metrics.HoursSaved(result.Added, result.Changed, result.Removed);
+            var saved = result.Cells;
             return new Response(
                 week,
                 [

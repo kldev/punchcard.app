@@ -292,6 +292,17 @@ locks and checks the same row.
 Saves, cells added, changed and removed per save, saves with no change, conflicts, months by status, months waiting for a decision and the
 age of the oldest, duration of a save, refusals by reason. Without names, projects or ids of people in labels.
 
+In the meter `Punchcard.Api` (`Telemetry/PunchcardMetrics.cs`), exported by OpenTelemetry:
+
+| Metric | What | Labels |
+|---|---|---|
+| `punchcard.hours.saves` | saves of a week | `changed`: true, or false for a save with no change |
+| `punchcard.hours.cells` | cells of a save, from the MERGE of `app.hours_week_save` | `change`: added, changed, removed |
+| `punchcard.refusals` | refused requests; 519xx are the conflicts | `number` of the first problem |
+| `punchcard.months` | months now (counted every `Metrics__MonthsInterval`, one minute) | `status`; `submitted` wait for a decision |
+| `punchcard.months.oldest_waiting` | seconds since the oldest month waiting was sent | |
+| `punchcard.procedure.duration` | time of a procedure call, a save among them | `procedure`, `result` |
+
 ## Tests
 
 On a real Azure SQL Database container, connected as the application user:
