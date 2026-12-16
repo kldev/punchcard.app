@@ -9,7 +9,8 @@ namespace Punchcard.Api.Features.Accounts;
 
 /// <summary>
 /// GET /api/accounts?search=&amp;status=active&amp;status=blocked&amp;sort=username&amp;dir=asc&amp;page=1&amp;pageSize=25:
-/// a slice of the accounts with their sign-in state. An owner only (403, 51300): accounts are an owner's work.
+/// a slice of the accounts with their sign-in state, employee
+/// and roles (employee, manager, owner; the system account has no employee). An owner only (403, 51300): accounts are an owner's work.
 /// </summary>
 public static class ListAccounts
 {
@@ -59,7 +60,9 @@ public static class ListAccounts
         bool MustChangePassword,
         int FailedAttempts,
         DateTime? LockedUntil,
-        DateTime? LastSignInAt
+        DateTime? LastSignInAt,
+        long? EmployeeId,
+        IReadOnlyList<string> Roles
     );
 
     public sealed record Query(
@@ -118,7 +121,9 @@ public static class ListAccounts
                     a.MustChangePassword,
                     a.FailedAttempts,
                     a.LockedUntil,
-                    a.LastSignInAt
+                    a.LastSignInAt,
+                    a.EmployeeId,
+                    a.Roles == null ? Array.Empty<string>() : a.Roles.Split(',', StringSplitOptions.None)
                 ))
                 .ToSliceAsync(query.Page, query.PageSize, ct);
         }

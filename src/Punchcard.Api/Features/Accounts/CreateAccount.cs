@@ -11,8 +11,9 @@ using Punchcard.Api.Telemetry;
 namespace Punchcard.Api.Features.Accounts;
 
 /// <summary>
-/// POST /api/accounts: a new active account with a password (hashed here, bcrypt) for an employee who has none
-/// (docs/domain.md, Account; the employee comes first, POST /api/employees). Only an owner creates accounts
+/// POST /api/accounts: a new active account with a temporary password (hashed here, bcrypt) for an employee who
+/// has none (docs/domain.md, Account; the employee comes first, POST /api/employees): the owner passes it on and the first
+/// sign-in asks for a new one, as after a reset. Only an owner creates accounts
 /// (docs/domain.md, Roles); anyone else gets 403 with 51300. A password breaking <see cref="PasswordRules"/> is a 400
 /// with 51051, 51057 or 51052, a username breaking <see cref="Username"/> with 51050, all at once; the username is kept in
 /// lower case. An employee that does not exist is a 404 (51404); an employee with an account already (51910) and a taken
@@ -57,7 +58,7 @@ public static class CreateAccount
                 throw new RefusedException(problems);
 
             var id = await db.CallAsync(
-                AccountsCreate.WithPassword(command.EmployeeId, username, command.Password),
+                AccountsCreate.WithPassword(command.EmployeeId, username, command.Password, mustChangePassword: true),
                 ct
             );
             metrics.AccountCreated();

@@ -4,12 +4,15 @@
 --comment: accounts_create (procedure)
 
 -- An account for an employee who has none (docs/domain.md, Account). The employee is created first
--- (app.employee_create); an employee may stay without an account.
+-- (app.employee_create); an employee may stay without an account. @must_change_password 1: the password is temporary
+-- and the first sign-in asks for a new one, as after app.account_password_reset (an owner creating an account through
+-- the API); 0 for the seed.
 CREATE OR ALTER PROCEDURE app.accounts_create
     @user_id bigint,
     @employee_id bigint,
     @username nvarchar(100),
     @password_hash varchar(255),
+    @must_change_password bit = 0,
     @new_user_id bigint = NULL OUTPUT,
     @problems nvarchar(max) = NULL OUTPUT
 AS
@@ -42,8 +45,8 @@ BEGIN
     IF EXISTS (SELECT 1 FROM app.accounts AS a WITH (UPDLOCK, HOLDLOCK) WHERE a.username = @username)
         THROW 51904, N'This username is already taken.', 1;
 
-    INSERT app.accounts (employee_id, username, password_hash, changed_by)
-    VALUES (@employee_id, @username, @password_hash, @user_id);
+    INSERT app.accounts (employee_id, username, password_hash, must_change_password, changed_by)
+    VALUES (@employee_id, @username, @password_hash, ISNULL(@must_change_password, 0), @user_id);
     SET @new_user_id = SCOPE_IDENTITY();
 
     -- Every account is an employee (docs/domain.md, Roles).

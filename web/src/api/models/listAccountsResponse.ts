@@ -18,4 +18,10 @@ export interface ListAccountsResponse {
   lockedUntil: string | null;
   /** @nullable */
   lastSignInAt: string | null;
+  /**
+     * @nullable
+     * @pattern ^-?(?:0|[1-9]\d*)$
+     */
+  employeeId: number | string | null;
+  roles: string[];
 }

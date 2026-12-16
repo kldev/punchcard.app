@@ -7,7 +7,12 @@ using Punchcard.Api.Security;
 namespace Punchcard.Api.Features.Accounts;
 
 /// <summary>app.accounts_create: a new account of an employee who has none; the result is its id.</summary>
-public sealed record AccountsCreate(long EmployeeId, string Username, string PasswordHash) : IProcedure<long>
+public sealed record AccountsCreate(
+    long EmployeeId,
+    string Username,
+    string PasswordHash,
+    bool MustChangePassword = false
+) : IProcedure<long>
 {
     public string Name => "app.accounts_create";
 
@@ -16,13 +21,18 @@ public sealed record AccountsCreate(long EmployeeId, string Username, string Pas
             .Id("employee_id", EmployeeId)
             .Text("username", Username, AccountColumns.Username)
             .Code("password_hash", PasswordHash, AccountColumns.PasswordHash)
+            .Bit("must_change_password", MustChangePassword)
             .Output("new_user_id", DbType.Int64);
 
     public long Result(DynamicParameters output) => output.Get<long>("new_user_id");
 
     /// <summary>Hashes the password here, so nobody passes a plain password where the hash goes.</summary>
-    public static AccountsCreate WithPassword(long employeeId, string username, string password) =>
-        new(employeeId, username, Passwords.Hash(password));
+    public static AccountsCreate WithPassword(
+        long employeeId,
+        string username,
+        string password,
+        bool mustChangePassword = false
+    ) => new(employeeId, username, Passwords.Hash(password), mustChangePassword);
 }
 
 /// <summary>app.account_role_add: gives an account a role; the result is false when it had it already.</summary>
