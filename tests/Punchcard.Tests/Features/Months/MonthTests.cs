@@ -1,7 +1,3 @@
-using System.Data;
-using System.Text.Json;
-using Dapper;
-using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Punchcard.Api.Common;
 using Punchcard.Api.Features.Assignments;
@@ -91,37 +87,6 @@ internal static class MonthTests
     public static async Task<GetMyMonth.Response> MonthAsync(this Person person, DateOnly? month = null) =>
         (await person.Client.GetFromJsonAsync<GetMyMonth.Response>(ApiEndpoints.Months.MineOf(month ?? Day), Ct))!;
 
-    /// <summary>
-    /// A month procedure as the account, past the API: "" when it went through, otherwise its problems as
-    /// "51040 51044#/comment", or the number it threw.
-    /// </summary>
-    public static async Task<string> ProcedureAsync(this ApiFactory api, string procedure, long accountId, object args)
-    {
-        var parameters = new DynamicParameters(args);
-        parameters.Add("user_id", accountId, DbType.Int64);
-        parameters.Add("problems", dbType: DbType.String, direction: ParameterDirection.Output, size: -1);
-        await using var db = new SqlConnection(api.ConnectionString);
-        try
-        {
-            await db.ExecuteAsync(procedure, parameters, commandType: CommandType.StoredProcedure);
-        }
-        catch (SqlException e)
-        {
-            return e.Number.ToString();
-        }
-        return parameters.Get<string?>("problems") is { } json
-            ? string.Join(
-                " ",
-                JsonDocument
-                    .Parse(json)
-                    .RootElement.EnumerateArray()
-                    .Select(p =>
-                        $"{p.GetProperty("number").GetInt32()}{(p.TryGetProperty("pointer", out var pointer) ? pointer.GetString() : "")}"
-                    )
-            )
-            : "";
-    }
-
     /// <summary>The person sends their month with the version they read now; the new status and version.</summary>
     public static async Task<MonthActions.Response> SendMonthAsync(this Person person)
     {
@@ -157,7 +122,7 @@ internal static class MonthTests
         string? comment = null
     ) => client.PostAsJsonAsync(route, new MonthActions.Request(rowVersion, comment), Ct);
 
-    /// <summary>A decision procedure as the account, past the API, on the person's last month; as <see cref="ProcedureAsync"/>.</summary>
+    /// <summary>A decision procedure as the account, past the API, on the person's last month; as <see cref="Procedures.ProcedureAsync"/>.</summary>
     public static Task<string> DecisionProcedureAsync(
         this ApiFactory api,
         string procedure,
