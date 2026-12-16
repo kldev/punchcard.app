@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { useSession } from '@/app/useSession'
 import { DialogForm, FormDialog } from '@/components/common/FormDialog'
 import { useToday } from '@/hooks/use-today'
 import { AccountPanel } from './AccountPanel'
 import { AccountStatusBadge } from './AccountStatusBadge'
 import { EmployeeFields } from './EmployeeFields'
 import { NoAccountPanel } from './NoAccountPanel'
+import { PersonAssignments } from './PersonAssignments'
 import type { Person } from './people-data'
 import { useSavePerson, type PersonForm } from './useSavePerson'
 
@@ -18,7 +20,10 @@ export interface PersonDialogProps {
   onPassword: (shown: { username: string; password: string }) => void
 }
 
-/** Wide card of one person: employment and supervisor on the left, the account with roles and actions on the right. */
+/**
+ * Wide card of one person: employment and supervisor on the left, the account with roles and actions on the right, and
+ * below them the person's assignments for who manages them.
+ */
 export function PersonDialog(props: PersonDialogProps) {
   return (
     <FormDialog open={props.person !== null} onClose={props.onClose} className="max-h-[94vh] overflow-y-auto sm:max-w-5xl">
@@ -29,6 +34,7 @@ export function PersonDialog(props: PersonDialogProps) {
 
 function PersonCard({ person, meId, owners, now, onClose, onPassword }: Omit<PersonDialogProps, 'person'> & { person: Person | null }) {
   const today = useToday()
+  const { can } = useSession()
   const e = person?.employee
   const account = person?.account
   const [form, setForm] = useState<PersonForm>({
@@ -77,6 +83,7 @@ function PersonCard({ person, meId, owners, now, onClose, onPassword }: Omit<Per
           </section>
         )}
       </div>
+      {person && can('manage_assignments') && <PersonAssignments employeeId={Number(person.employee.id)} name={person.employee.name} />}
     </DialogForm>
   )
 }
