@@ -98,7 +98,8 @@ The API checks 51040, 51042 and 51044 first; the procedure checks them again.
 | 51304  | `app.month_act` (approve, return) | Only the current supervisor decides; an owner for people without one. | 403 |
 | 51305  | `app.account_password_reset` | Nobody resets their own password; change it with the current one. | 403  |
 | 51306  | the API (`RequireSignedIn`), before the handler | Change the temporary password first. | 403  |
-| 51307  | `app.session_act_as` | Nobody acts as themself. | 403 |
+| 51307  | `app.session_act_as` (`ActAs`) | Nobody acts as themself. | 403 |
+| 51308  | the API only (`ChangePassword`) | Acting as somebody, nobody changes their password. | 403 |
 | 51401  | `app.project_rename`, `app.project_dates_change`, `app.project_planned_hours_change`, `app.project_status_change`, `app.assignment_create`; the API (`GetProject`, and a route code no project can have) | The project does not exist. | 404  |
 | 51402  | `app.assignment_dates_change`, `app.assignment_delete`; the API (`GetAssignment`) | The assignment does not exist. | 404  |
 | 51403  | `app.month_act` (approve, return, reopen), the API (`GetMonth`): a month without hours, or of a person one does not supervise without the manager or owner role | The month does not exist, or you may not see it. | 404  |
