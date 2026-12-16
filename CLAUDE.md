@@ -42,6 +42,7 @@ yarn build                    # into src/Punchcard.Api/wwwroot: the API serves t
 yarn lint
 ./e2e.sh && (cd web && yarn e2e)   # Playwright on a separate compose stack (punchcard-e2e, :8095) with the demo seed; screenshots to docs/screens
 ./e2e.sh stop | start | status | logs | down   # ./e2e.ps1 the same (web/e2e/stack.sh, stack.ps1)
+showcase/run.sh [stop | start | status | logs | down]   # to look at: database, seed, API with the page on :8090, no .env (showcase/README.md)
 
 # Load test (k6): builds the API in Release, starts it with dotnet run, runs k6, stops the API
 perf/run.sh                   # perf/k6/accounts.js; needs the compose database and .env
