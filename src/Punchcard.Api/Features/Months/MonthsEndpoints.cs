@@ -14,5 +14,6 @@ public sealed class MonthsEndpoints : IEndpointGroup
         var group = app.MapGroup("").WithTags("Months").RequireSignedIn();
 
         GetMyMonth.Map(group);
+        SendMonth.Map(group);
     }
 }

@@ -115,6 +115,10 @@ public static class ApiEndpoints
         public const string Mine = Base + "/my/months/{month}";
 
         public static string MineOf(DateOnly month) => $"{Base}/my/months/{month:yyyy-MM-dd}";
+
+        public const string Send = Mine + "/send";
+
+        public static string SendOf(DateOnly month) => $"{MineOf(month)}/send";
     }
 
     public static class Auth

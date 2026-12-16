@@ -1,8 +1,13 @@
+using System.Data;
+using System.Text.Json;
+using Dapper;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Punchcard.Api.Common;
 using Punchcard.Api.Features.Assignments;
 using Punchcard.Api.Features.Auth;
 using Punchcard.Api.Features.Hours;
+using Punchcard.Api.Features.Months;
 using Punchcard.Api.Features.Projects;
 using Punchcard.Api.Persistence;
 using Punchcard.Api.Security;
@@ -79,5 +84,40 @@ internal static class MonthTests
         response.EnsureSuccessStatusCode();
         var saved = (await response.Content.ReadFromJsonAsync<SaveWeek.Response>(Ct))!;
         return saved.Cells.SingleOrDefault(c => c.Day == on)?.RowVersion ?? [];
+    }
+
+    /// <summary>The person's month as they read it.</summary>
+    public static async Task<GetMyMonth.Response> MonthAsync(this Person person, DateOnly? month = null) =>
+        (await person.Client.GetFromJsonAsync<GetMyMonth.Response>(ApiEndpoints.Months.MineOf(month ?? Day), Ct))!;
+
+    /// <summary>
+    /// A month procedure as the account, past the API: "" when it went through, otherwise its problems as
+    /// "51040 51044#/comment", or the number it threw.
+    /// </summary>
+    public static async Task<string> ProcedureAsync(this ApiFactory api, string procedure, long accountId, object args)
+    {
+        var parameters = new DynamicParameters(args);
+        parameters.Add("user_id", accountId, DbType.Int64);
+        parameters.Add("problems", dbType: DbType.String, direction: ParameterDirection.Output, size: -1);
+        await using var db = new SqlConnection(api.ConnectionString);
+        try
+        {
+            await db.ExecuteAsync(procedure, parameters, commandType: CommandType.StoredProcedure);
+        }
+        catch (SqlException e)
+        {
+            return e.Number.ToString();
+        }
+        return parameters.Get<string?>("problems") is { } json
+            ? string.Join(
+                " ",
+                JsonDocument
+                    .Parse(json)
+                    .RootElement.EnumerateArray()
+                    .Select(p =>
+                        $"{p.GetProperty("number").GetInt32()}{(p.TryGetProperty("pointer", out var pointer) ? pointer.GetString() : "")}"
+                    )
+            )
+            : "";
     }
 }

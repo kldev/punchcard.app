@@ -1,0 +1,19 @@
+using Dapper;
+using Punchcard.Api.Common;
+using Punchcard.Api.Persistence;
+
+namespace Punchcard.Api.Features.Months;
+
+/// <summary>
+/// app.month_send: the signed-in person sends their month; the result is its new row version. The version is the one
+/// the person saw, null for a month without hours.
+/// </summary>
+public sealed record MonthSend(DateOnly Month, byte[]? RowVersion, string? Comment) : IProcedure<byte[]>
+{
+    public string Name => "app.month_send";
+
+    public DynamicParameters Parameters() =>
+        new DynamicParameters().Date("month", Month).RowVersion("row_version", RowVersion).Text("comment", Comment, -1);
+
+    public byte[] Result(DynamicParameters output) => output.Get<byte[]>("row_version");
+}
