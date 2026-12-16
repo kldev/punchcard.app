@@ -148,4 +148,33 @@ internal static class MonthTests
         await person.SendMonthAsync();
         return person;
     }
+
+    /// <summary>A decision on the person's month (approve, return, reopen) through the API.</summary>
+    public static Task<HttpResponseMessage> DecideAsync(
+        this HttpClient client,
+        string route,
+        byte[]? rowVersion,
+        string? comment = null
+    ) => client.PostAsJsonAsync(route, new MonthActions.Request(rowVersion, comment), Ct);
+
+    /// <summary>A decision procedure as the account, past the API, on the person's last month; as <see cref="ProcedureAsync"/>.</summary>
+    public static Task<string> DecisionProcedureAsync(
+        this ApiFactory api,
+        string procedure,
+        long accountId,
+        Person person,
+        byte[]? rowVersion,
+        string? comment = null
+    ) =>
+        api.ProcedureAsync(
+            procedure,
+            accountId,
+            new
+            {
+                employee_id = person.EmployeeId,
+                month = LastMonth.ToDateTime(TimeOnly.MinValue),
+                row_version = rowVersion,
+                comment,
+            }
+        );
 }

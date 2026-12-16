@@ -28,3 +28,19 @@ public sealed record MonthTakeBack(DateOnly Month, byte[]? RowVersion, string? C
 
     public byte[] Result(DynamicParameters output) => output.Get<byte[]>("row_version");
 }
+
+/// <summary>app.month_approve: the one who decides approves a sent month of a person; the result is its new row version.</summary>
+public sealed record MonthApprove(long EmployeeId, DateOnly Month, byte[]? RowVersion, string? Comment)
+    : IProcedure<byte[]>
+{
+    public string Name => "app.month_approve";
+
+    public DynamicParameters Parameters() =>
+        new DynamicParameters()
+            .Id("employee_id", EmployeeId)
+            .Date("month", Month)
+            .RowVersion("row_version", RowVersion)
+            .Text("comment", Comment, -1);
+
+    public byte[] Result(DynamicParameters output) => output.Get<byte[]>("row_version");
+}

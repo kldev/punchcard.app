@@ -131,6 +131,10 @@ public static class ApiEndpoints
         public const string One = Base + "/months/{employeeId:long}/{month}";
 
         public static string OneOf(long employeeId, DateOnly month) => $"{Base}/months/{employeeId}/{month:yyyy-MM-dd}";
+
+        public const string Approve = One + "/approve";
+
+        public static string ApproveOf(long employeeId, DateOnly month) => $"{OneOf(employeeId, month)}/approve";
     }
 
     public static class Auth

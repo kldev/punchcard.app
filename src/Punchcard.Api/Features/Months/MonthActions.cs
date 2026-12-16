@@ -1,5 +1,6 @@
 using Punchcard.Api.Common;
 using Punchcard.Api.Errors;
+using Punchcard.Api.Persistence.Read;
 
 namespace Punchcard.Api.Features.Months;
 
@@ -24,5 +25,12 @@ public static class MonthActions
         var normalized = MonthComment.Normalize(comment);
         var problems = before.Concat(MonthComment.Check(normalized, required)).ToList();
         return problems.Count > 0 ? throw new RefusedException(problems) : normalized;
+    }
+
+    /// <summary>51302 before the procedure, which checks it again: nobody decides about their own month.</summary>
+    public static async Task EnsureNotOwnAsync(ReadDbContext db, long accountId, long employeeId, CancellationToken ct)
+    {
+        if (await db.EmployeeOfAsync(accountId, ct) == employeeId)
+            throw new RefusedException([new Problem(51302, null, "Nobody decides about their own month.")]);
     }
 }

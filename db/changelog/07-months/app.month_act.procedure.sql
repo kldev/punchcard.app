@@ -4,21 +4,27 @@
 --comment: month_act (procedure)
 
 -- Takes an action on a month (docs/domain-library.md, Month action): the one place of the rules of the months, called
--- by a procedure for every action (app.month_send, app.month_take_back, ...), which names it in @action. @month is any day of the month.
--- @row_version is the version the person saw (NULL for a month without a row: it is draft); after the call, the new one.
--- @comment comes with the action; trimmed, empty is none.
+-- by the procedure of every action (app.month_send, app.month_take_back, app.month_approve), which names it in
+-- @action. The person's own actions (send, take_back) act on the month of the signed-in person; a decision (approve)
+-- on the month of @employee_id. @month is any day of the month. @row_version is the version the person saw (NULL for a
+-- month without a row: it is draft); after the call, the new one. @comment comes with the action; trimmed, empty is
+-- none.
 -- Refused, in this order:
 --   1. the request, all problems at once: 51040 (a month is sent on its last day or later), 51044 (a comment has 1 to
 --      2 000 characters);
---   2. 51404 (the account has no employee);
+--   2. whose month: 51404 (an own action of an account without an employee); for a decision, 51302 (nobody decides
+--      about their own month), 51403 (the month exists and the person may see it: they supervise the person now, or
+--      are a manager or an owner; a former supervisor does not), 51304 (only the current supervisor decides, an owner
+--      for people without one);
 --   3. 51902 (the action is not allowed in the current status, or the version is not the one the person saw);
 --   4. 51041 (a month is sent only with more than zero hours).
 -- The month row is locked (UPDLOCK, HOLDLOCK) as app.hours_week_save locks it, so a save and an action on the same
--- month wait for each other: hours never land in a month that was just sent. The status and the comment are written in
--- the caller's transaction.
+-- month wait for each other: hours never land in a month that was just sent. The employee row is held too, so the
+-- supervisor does not change during a decision. The status and the comment are written in the caller's transaction.
 CREATE OR ALTER PROCEDURE app.month_act
     @user_id bigint,
     @action varchar(20),
+    @employee_id bigint = NULL,
     @month date,
     @row_version binary(8) = NULL OUTPUT,
     @comment nvarchar(max) = NULL,
@@ -30,13 +36,21 @@ BEGIN
     IF @user_id IS NULL
         THROW 50001, N'The user is not set.', 1;
 
-    -- From, to: the flow of a month.
-    DECLARE @flow TABLE (action varchar(20) NOT NULL, from_status varchar(20) NOT NULL, to_status varchar(20) NOT NULL);
-    INSERT @flow (action, from_status, to_status)
-    VALUES ('send', 'draft', 'submitted'), ('send', 'returned', 'submitted'),
-           ('take_back', 'submitted', 'draft');
+    -- The flow of a month; decision: taken by the one who decides, otherwise by the person on their own month.
+    DECLARE @flow TABLE
+    (
+        action      varchar(20) NOT NULL,
+        from_status varchar(20) NOT NULL,
+        to_status   varchar(20) NOT NULL,
+        decision    bit         NOT NULL
+    );
+    INSERT @flow (action, from_status, to_status, decision)
+    VALUES ('send', 'draft', 'submitted', 0), ('send', 'returned', 'submitted', 0),
+           ('take_back', 'submitted', 'draft', 0),
+           ('approve', 'submitted', 'approved', 1);
 
-    IF NOT EXISTS (SELECT 1 FROM @flow WHERE action = @action)
+    DECLARE @decision bit = (SELECT MAX(CAST(decision AS int)) FROM @flow WHERE action = @action);
+    IF @decision IS NULL
         THROW 50009, N'There is no such month action.', 1;
 
     SET @month = DATEFROMPARTS(YEAR(@month), MONTH(@month), 1);
@@ -60,17 +74,41 @@ BEGIN
     IF @problems IS NOT NULL
         RETURN;
 
-    -- 2. Whose month: the person's own.
-    DECLARE @employee_id bigint = (SELECT employee_id FROM app.accounts WHERE id = @user_id);
-    IF @employee_id IS NULL
-        THROW 51404, N'The account has no employee.', 1;
+    -- 2. Whose month.
+    DECLARE @me bigint = (SELECT employee_id FROM app.accounts WHERE id = @user_id);
+    IF @decision = 0
+    BEGIN
+        IF @me IS NULL
+            THROW 51404, N'The account has no employee.', 1;
+        SET @employee_id = @me;
+    END;
+    ELSE IF @employee_id = @me
+        THROW 51302, N'Nobody decides about their own month.', 1;
 
-    -- 3. The status and the version the person saw. No row: a draft month without a version.
+    DECLARE @person_exists bit = 0, @supervisor_id bigint;
+    SELECT @person_exists = 1, @supervisor_id = supervisor_id
+    FROM app.employees WITH (HOLDLOCK)
+    WHERE id = @employee_id;
+
+    -- Bits, never NULL: a NULL in a condition below would let a refusal through.
+    DECLARE @supervises bit = IIF(@supervisor_id = @me, 1, 0);
+    DECLARE @owner bit = IIF(EXISTS (SELECT 1 FROM app.account_roles WHERE account_id = @user_id AND role = 'owner'), 1, 0);
+    DECLARE @manager bit = IIF(EXISTS (SELECT 1 FROM app.account_roles WHERE account_id = @user_id AND role = 'manager'), 1, 0);
+
     DECLARE @month_id bigint, @status varchar(20) = 'draft', @version binary(8);
     SELECT @month_id = id, @status = status, @version = row_version
     FROM app.months WITH (UPDLOCK, HOLDLOCK)
     WHERE employee_id = @employee_id AND month = @month;
 
+    IF @decision = 1
+    BEGIN
+        IF @person_exists = 0 OR @month_id IS NULL OR (@supervises = 0 AND @owner = 0 AND @manager = 0)
+            THROW 51403, N'The month does not exist, or you may not see it.', 1;
+        IF @supervises = 0 AND NOT (@supervisor_id IS NULL AND @owner = 1)
+            THROW 51304, N'Only the current supervisor decides; an owner for people without one.', 1;
+    END;
+
+    -- 3. The status and the version the person saw. No row: a draft month without a version.
     DECLARE @to_status varchar(20) = (SELECT to_status FROM @flow WHERE action = @action AND from_status = @status);
     IF @to_status IS NULL
     BEGIN
