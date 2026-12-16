@@ -123,6 +123,9 @@ public static class ApiEndpoints
         public const string TakeBack = Mine + "/take-back";
 
         public static string TakeBackOf(DateOnly month) => $"{MineOf(month)}/take-back";
+
+        /// <summary>The sent months waiting for the signed-in person's decision.</summary>
+        public const string List = Base + "/months";
     }
 
     public static class Auth

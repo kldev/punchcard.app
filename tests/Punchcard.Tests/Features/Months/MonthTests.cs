@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Punchcard.Api.Common;
 using Punchcard.Api.Features.Assignments;
 using Punchcard.Api.Features.Auth;
+using Punchcard.Api.Features.Employees;
 using Punchcard.Api.Features.Hours;
 using Punchcard.Api.Features.Months;
 using Punchcard.Api.Features.Projects;
@@ -131,5 +132,20 @@ internal static class MonthTests
         );
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<MonthActions.Response>(Ct))!;
+    }
+
+    /// <summary>The supervisor of the person becomes the other one (null: nobody).</summary>
+    public static Task SuperviseAsync(this ApiFactory api, Person person, Person? supervisor) =>
+        api.CallAsync(new EmployeeSupervisorChange(person.EmployeeId, supervisor?.EmployeeId));
+
+    /// <summary>A person with hours in last month, sent.</summary>
+    public static async Task<Person> SentAsync(this ApiFactory api, Person? supervisor = null)
+    {
+        var person = await api.PersonAsync();
+        if (supervisor is not null)
+            await api.SuperviseAsync(person, supervisor);
+        await person.SaveHoursAsync(8);
+        await person.SendMonthAsync();
+        return person;
     }
 }
