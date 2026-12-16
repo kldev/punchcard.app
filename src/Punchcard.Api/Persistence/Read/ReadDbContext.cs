@@ -26,6 +26,10 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
 
     public IQueryable<MonthCommentRow> MonthComments => Set<MonthCommentRow>();
 
+    public IQueryable<AuditSignInRow> AuditSignIns => Set<AuditSignInRow>();
+
+    public IQueryable<AuditChangeRow> AuditChanges => Set<AuditChangeRow>();
+
     /// <summary>app.seed_accounts(): the accounts the seed creates, how many there should be and how many there are.</summary>
     public IQueryable<SeedAccountRow> SeedAccounts() => FromExpression(() => SeedAccounts());
 
@@ -47,6 +51,18 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
         {
             e.HasNoKey();
             e.ToView("sign_in_history", "app");
+        });
+
+        modelBuilder.Entity<AuditSignInRow>(e =>
+        {
+            e.HasNoKey();
+            e.ToView("audit_sign_in_list", "app");
+        });
+
+        modelBuilder.Entity<AuditChangeRow>(e =>
+        {
+            e.HasNoKey();
+            e.ToView("audit_change_list", "app");
         });
 
         modelBuilder.Entity<SessionRow>(e =>

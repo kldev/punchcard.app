@@ -31,6 +31,9 @@ public static class SignInResult
 
     /// <summary>The results an account's history can have (unknown_user has no account).</summary>
     public static readonly string[] OfAccount = [SignedIn, WrongPassword, Locked, NotActive];
+
+    /// <summary>Every result, as the check constraint of audit.sign_in_log lists them.</summary>
+    public static readonly string[] All = [SignedIn, WrongPassword, Locked, NotActive, UnknownUser];
 }
 
 /// <summary>One sign-in attempt for audit.sign_in_log: never the password, never the typed username.</summary>

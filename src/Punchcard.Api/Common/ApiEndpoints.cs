@@ -186,6 +186,13 @@ public static class ApiEndpoints
             $"?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}{(csv ? "&format=csv" : "")}";
     }
 
+    /// <summary>The audit, read only: every sign-in attempt and every change of an audited table (an owner).</summary>
+    public static class Audit
+    {
+        public const string SignIns = Base + "/audit/sign-ins";
+        public const string Changes = Base + "/audit/changes";
+    }
+
     public static class Auth
     {
         public const string SignIn = Base + "/auth/sign-in";
