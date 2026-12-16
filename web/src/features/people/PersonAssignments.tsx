@@ -2,7 +2,7 @@ import { useListAssignments } from '@/api/endpoints/assignments/assignments'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useEndAssignment } from '@/features/projects/useEndAssignment'
-import { shortDay } from '@/lib/format'
+import { dayOfYear } from '@/lib/format'
 
 /**
  * The projects of one person (GET /api/assignments?employeeId=): the current and coming ones first, then the ended,
@@ -43,7 +43,7 @@ export function PersonAssignments({ employeeId, name }: { employeeId: number; na
                 {a.projectStatus !== 'active' && <span className="ml-1.5 text-xs text-muted-foreground">{a.projectStatus.replace('_', ' ')}</span>}
               </TableCell>
               <TableCell className="font-mono text-[0.8125rem] whitespace-nowrap">
-                {shortDay(a.from)} – {a.to ? shortDay(a.to) : 'open'}
+                {dayOfYear(a.from, today)} – {a.to ? dayOfYear(a.to, today) : 'open'}
                 {ended(a.to) && <span className="ml-1.5 font-sans text-xs">ended</span>}
                 {a.from > today && <span className="ml-1.5 font-sans text-xs text-[#b86c06]">starts later</span>}
               </TableCell>

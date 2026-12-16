@@ -2,7 +2,7 @@ import { useListAssignments } from '@/api/endpoints/assignments/assignments'
 import type { ListProjectsResponse } from '@/api/models'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { shortDay } from '@/lib/format'
+import { dayOfYear } from '@/lib/format'
 import { AssignForm } from './AssignForm'
 import { useEndAssignment } from './useEndAssignment'
 
@@ -42,7 +42,7 @@ export function AssignmentsEditor({ project }: { project: ListProjectsResponse }
               <TableRow key={String(a.id)} className={ended ? 'text-muted-foreground' : ''}>
                 <TableCell className="font-medium">{a.employeeName}</TableCell>
                 <TableCell className="font-mono text-[0.8125rem] whitespace-nowrap">
-                  {shortDay(a.from)} – {a.to ? shortDay(a.to) : 'open'}
+                  {dayOfYear(a.from, today)} – {a.to ? dayOfYear(a.to, today) : 'open'}
                   {ended && <span className="ml-1.5 font-sans text-xs">ended</span>}
                   {a.from > today && <span className="ml-1.5 font-sans text-xs text-[#b86c06]">starts later</span>}
                 </TableCell>
