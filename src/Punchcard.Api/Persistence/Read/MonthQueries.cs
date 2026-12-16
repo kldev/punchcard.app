@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Punchcard.Api.Common;
 using Punchcard.Api.Errors;
 
 namespace Punchcard.Api.Persistence.Read;
@@ -19,6 +20,25 @@ public static class MonthQueries
         employeeId is { } me
             ? months.Where(m => m.EmployeeId != me && (m.SupervisorId == me || (owner && m.SupervisorId == null)))
             : months.Where(m => owner && m.SupervisorId == null);
+
+    /// <summary>
+    /// The decided months the person sees in Approvals: those they decide about now (DecidedBy), and for an owner who
+    /// reopens (reopen_month) also every approved month but their own, as app.month_act lets them reopen it.
+    /// </summary>
+    public static IQueryable<MonthRow> DecidedOrReopenedBy(
+        this IQueryable<MonthRow> months,
+        long? employeeId,
+        bool owner,
+        bool reopens
+    ) =>
+        months.Where(m =>
+            (employeeId == null || m.EmployeeId != employeeId)
+            && (
+                (employeeId != null && m.SupervisorId == employeeId)
+                || (owner && m.SupervisorId == null)
+                || (reopens && m.Status == MonthStatus.Approved)
+            )
+        );
 
     /// <summary>Months the person may read: their own, of their people, and every month for a manager and an owner.</summary>
     public static IQueryable<MonthRow> VisibleTo(this IQueryable<MonthRow> months, long? employeeId, bool readsAll) =>

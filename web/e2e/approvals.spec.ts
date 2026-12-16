@@ -82,3 +82,51 @@ test('an owner approves several picked months at once', async ({ page }) => {
 
   await sentAgain(employeeId, 'olga.koziol', month)
 })
+
+test('an owner reopens an approved month from Decided; its supervisor reads it there without Reopen', async ({ page }) => {
+  const name = 'Luiza Kruszewski' // supervised by people.supervisor, last month approved by them; no other test uses her
+  const username = 'luiza.kruszewski'
+  const today = new Date()
+  const last = new Date(Date.UTC(today.getFullYear(), today.getMonth() - 1, 1))
+  const month = last.toISOString().slice(0, 10)
+  const label = last.toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const row = page.getByRole('row', { name: `${name} ${label}: open` })
+
+  await signIn(page, people.owner, undefined, '/approvals?tab=decided')
+  await page.getByLabel('Month').click()
+  await page.getByRole('option', { name: label }).click()
+  await expect(row).toBeVisible()
+  await shot(page, '11-approvals-decided')
+
+  await row.click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('grid')).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Approve' })).toHaveCount(0)
+  await expect(dialog.getByRole('button', { name: 'Reopen' })).toBeDisabled()
+  await dialog.getByLabel('Your comment').fill('The 3rd belongs to another project, please fix it.')
+  await dialog.getByRole('button', { name: 'Reopen' }).click()
+  await expect(page.getByText(/: reopened with your comment\.$/)).toBeVisible()
+  // now returned, and her supervisor decides about it again: gone from the owner's list (approved months only of others)
+  await expect(row).toHaveCount(0)
+
+  // the person sees the month returned, with the comment
+  const person = await as(username)
+  const mine = await (await person.get(`/api/my/months/${month}`)).json()
+  expect(mine.status).toBe('returned')
+  expect(JSON.stringify(mine.comments)).toContain('The 3rd belongs to another project')
+  await person.dispose()
+
+  // set back: sent again, approved by the supervisor, as the scenario left it
+  await send(username, month)
+  const supervisor = await as(people.supervisor)
+  const { employeeId } = await waiting(supervisor, name)
+  const m = await (await supervisor.get(`/api/months/${employeeId}/${month}`)).json()
+  expect((await supervisor.post(`/api/months/${employeeId}/${month}/approve`, { data: { rowVersion: m.rowVersion } })).ok()).toBeTruthy()
+  await supervisor.dispose()
+
+  await page.context().clearCookies()
+  await signIn(page, people.supervisor, undefined, '/approvals?tab=decided')
+  await row.click()
+  await expect(dialog.getByRole('grid')).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Reopen' })).toHaveCount(0)
+})

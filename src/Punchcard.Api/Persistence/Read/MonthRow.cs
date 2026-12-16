@@ -34,6 +34,13 @@ public sealed class MonthRow
     [Column("status_changed_at")]
     public DateTime StatusChangedAt { get; init; }
 
+    /// <summary>The account of the last action: for an approved or returned month who decided or reopened it.</summary>
+    [Column("status_changed_by")]
+    public long? StatusChangedBy { get; init; }
+
+    [Column("status_changed_by_name")]
+    public string? StatusChangedByName { get; init; }
+
     /// <summary>The last return or reopening; hours entries changed after it are new to the supervisor.</summary>
     [Column("returned_at")]
     public DateTime? ReturnedAt { get; init; }

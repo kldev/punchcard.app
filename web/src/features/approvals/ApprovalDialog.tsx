@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { CheckIcon, CornerUpLeftIcon, MessageSquareIcon } from 'lucide-react'
+import { CheckIcon, CornerUpLeftIcon, MessageSquareIcon, RotateCcwIcon } from 'lucide-react'
 import { useGetMonth } from '@/api/endpoints/months/months'
 import type { ListMonthsResponse } from '@/api/models'
+import { useSession } from '@/app/useSession'
 import { FormDialog } from '@/components/common/FormDialog'
 import { Conversation } from '@/components/hours/Conversation'
 import { HoursSheet } from '@/components/hours/HoursSheet'
@@ -14,7 +15,11 @@ import { day, hours, monthName, shortDay } from '@/lib/format'
 import { monthDays, sheetOf } from './approvals-data'
 import { useDecision } from './useDecision'
 
-/** Wide dialog: the whole month read-only, entries saved since the last return marked, the conversation, Approve or Return. */
+/**
+ * Wide dialog: the whole month read-only, entries saved since the last return marked, the conversation, and Approve or
+ * Return for a sent month. A decided month (Approvals, Decided) is only read and commented on; an owner reopens an
+ * approved one (reopen_month), with a comment that says why.
+ */
 export function ApprovalDialog({ month, meId, onClose }: { month: ListMonthsResponse | null; meId: string; onClose: () => void }) {
   return (
     <FormDialog open={month !== null} onClose={onClose} className="max-h-[94vh] overflow-y-auto sm:max-w-[min(96vw,90rem)]">
@@ -32,6 +37,9 @@ function Approval({ of, meId, onClose }: { of: ListMonthsResponse; meId: string;
   const name = of.employeeName
   const sheet = m && sheetOf(m)
   const trimmed = text.trim()
+  const { can } = useSession()
+  const decided = of.status !== 'submitted'
+  const reopens = can('reopen_month') && of.status === 'approved'
 
   return (
     <>
@@ -40,7 +48,9 @@ function Approval({ of, meId, onClose }: { of: ListMonthsResponse; meId: string;
           {name} · {monthName(of.month)}
         </DialogTitle>
         <DialogDescription>
-          Sent {shortDay(of.statusChangedAt.slice(0, 10))}, {hours(of.hours)} in all. Approving needs no comment; returning needs one.
+          {decided
+            ? `${of.status === 'approved' ? 'Approved' : 'Returned'}${of.statusChangedByName ? ` by ${of.statusChangedByName}` : ''} on ${shortDay(of.statusChangedAt.slice(0, 10))}, ${hours(of.hours)} in all.${reopens ? ' Reopening needs a comment: the person changes the month and sends it again.' : ''}`
+            : `Sent ${shortDay(of.statusChangedAt.slice(0, 10))}, ${hours(of.hours)} in all. Approving needs no comment; returning needs one.`}
         </DialogDescription>
       </DialogHeader>
 
@@ -74,7 +84,7 @@ function Approval({ of, meId, onClose }: { of: ListMonthsResponse; meId: string;
             <section className="space-y-2">
               <h3 className="font-mono text-[0.6875rem] tracking-[0.08em] text-primary/70 uppercase">Conversation</h3>
               <Conversation items={m.comments} meId={meId} />
-              <Textarea aria-label="Your comment" placeholder="Comment - required to return, optional to approve" value={text} onChange={(e) => setText(e.target.value)} rows={2} />
+              <Textarea aria-label="Your comment" placeholder={decided ? (reopens ? 'Comment - required to reopen' : 'Comment') : 'Comment - required to return, optional to approve'} value={text} onChange={(e) => setText(e.target.value)} rows={2} />
             </section>
           </div>
         </>
@@ -87,12 +97,22 @@ function Approval({ of, meId, onClose }: { of: ListMonthsResponse; meId: string;
         <Button variant="outline" disabled={!m || !trimmed || decision.busy} onClick={() => void decision.add(trimmed).then((ok) => ok && setText(''))}>
           <MessageSquareIcon /> Comment only
         </Button>
-        <Button variant="outline" className="text-deduction" disabled={!m || !trimmed || decision.busy} title={trimmed ? undefined : 'Write what to change'} onClick={() => decision.decide('return', trimmed)}>
-          <CornerUpLeftIcon /> Return
-        </Button>
-        <Button disabled={!m || decision.busy} onClick={() => decision.decide('approve', trimmed)}>
-          <CheckIcon /> Approve
-        </Button>
+        {decided ? (
+          reopens && (
+            <Button variant="outline" className="text-deduction" disabled={!m || !trimmed || decision.busy} title={trimmed ? undefined : 'Write why'} onClick={() => decision.decide('reopen', trimmed)}>
+              <RotateCcwIcon /> Reopen
+            </Button>
+          )
+        ) : (
+          <>
+            <Button variant="outline" className="text-deduction" disabled={!m || !trimmed || decision.busy} title={trimmed ? undefined : 'Write what to change'} onClick={() => decision.decide('return', trimmed)}>
+              <CornerUpLeftIcon /> Return
+            </Button>
+            <Button disabled={!m || decision.busy} onClick={() => decision.decide('approve', trimmed)}>
+              <CheckIcon /> Approve
+            </Button>
+          </>
+        )}
       </DialogFooter>
     </>
   )
