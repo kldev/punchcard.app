@@ -97,6 +97,6 @@ public sealed class ProjectsWithoutPeopleTest(ApiFactory api)
             System.Text.Encoding.UTF8.GetString((await csv.Content.ReadAsByteArrayAsync(Ct))[3..])
         );
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
-        Assert.Equal("51300", await ProjectTests.ProblemsAsync(forbidden));
+        Assert.Equal("51301", await ProjectTests.ProblemsAsync(forbidden));
     }
 }

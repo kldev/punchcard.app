@@ -95,7 +95,7 @@ Reports are reads: the API checks their rules.
 | Number | Raised by         | Pointer       | Message                              | HTTP |
 |--------|-------------------|---------------|--------------------------------------|------|
 | 51060  | the API (`Period`: every report) | `#/from`, `#/to` | A period has a first and a last day, the last not before the first, at most 366 days. | 400 |
-| 51301  | the API (`WeekHours`) | | The hours of other people are for a manager, an owner, or their supervisor. | 403 |
+| 51301  | the API (`AllProjects`, `ProjectHours`, `ProjectsWithoutPeople`, `WeekHours`) | | Project reports are for a manager or an owner; the week report of other people also for their supervisor. | 403 |
 
 ## Not allowed (513xx) and not found (514xx)
 

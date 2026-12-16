@@ -11,7 +11,7 @@ namespace Punchcard.Api.Features.Reports;
 /// GET /api/reports/projects-without-people?from=&amp;to=[&amp;format=csv]: what is nobody doing? (docs/domain.md,
 /// Reports) Active and planned projects running in the period that nobody is assigned to on any day of it: active ones
 /// first, then planned, the longest without people first; since when nobody is on them (the day after the last
-/// assignment ended, or the project's start), and the last person. A manager and an owner (403, 51300); 400 (51060)
+/// assignment ended, or the project's start), and the last person. A manager and an owner (403, 51301); 400 (51060)
 /// for a wrong period.
 /// </summary>
 public static class ProjectsWithoutPeople
@@ -32,7 +32,7 @@ public static class ProjectsWithoutPeople
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapGet(ApiEndpoints.Reports.ProjectsWithoutPeople, Endpoint)
-            .RequireRole(AccountRole.Manager, AccountRole.Owner)
+            .RequireProjectReports()
             .WithName(nameof(ProjectsWithoutPeople))
             .WithSummary("Report of the projects nobody is on");
 

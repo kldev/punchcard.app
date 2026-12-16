@@ -116,7 +116,7 @@ public sealed class ProjectHoursTest(ApiFactory api)
         var missing = await manager.GetAsync(Url(ProjectTests.NewCode("X")), Ct);
 
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
-        Assert.Equal("51300", await ProjectTests.ProblemsAsync(forbidden));
+        Assert.Equal("51301", await ProjectTests.ProblemsAsync(forbidden));
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
         Assert.Equal("51401", await ProjectTests.ProblemsAsync(missing));
     }

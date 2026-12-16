@@ -11,7 +11,7 @@ namespace Punchcard.Api.Features.Reports;
 /// <summary>
 /// GET /api/reports/projects/{code}?from=&amp;to=[&amp;format=csv]: how much work did a project take? (docs/domain.md,
 /// Reports) Its hours of the period, of all people: in total, by person, by week, and by person and week; each approved
-/// and not yet (rule 12); with its planned hours and the used part of the plan. A manager and an owner (403, 51300);
+/// and not yet (rule 12); with its planned hours and the used part of the plan. A manager and an owner (403, 51301);
 /// 404 (51401) for a project that does not exist; 400 (51060) for a wrong period. The CSV file has the person and week
 /// rows.
 /// </summary>
@@ -42,7 +42,7 @@ public static class ProjectHours
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapGet(ApiEndpoints.Reports.Project, Endpoint)
-            .RequireRole(AccountRole.Manager, AccountRole.Owner)
+            .RequireProjectReports()
             .WithName(nameof(ProjectHours))
             .WithSummary("Report of the hours of a project");
 

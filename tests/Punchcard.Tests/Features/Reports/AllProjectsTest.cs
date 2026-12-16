@@ -85,6 +85,6 @@ public sealed class AllProjectsTest(ApiFactory api)
         var response = await employee.GetAsync(Url(), Ct);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-        Assert.Equal("51300", await ProjectTests.ProblemsAsync(response));
+        Assert.Equal("51301", await ProjectTests.ProblemsAsync(response));
     }
 }

@@ -11,7 +11,7 @@ namespace Punchcard.Api.Features.Reports;
 /// GET /api/reports/projects?from=&amp;to=[&amp;format=csv]: where did our time go? (docs/domain.md, Reports) Every project
 /// that runs in the period or has hours in it, also with zero hours (rule 13), by code: its hours of all people,
 /// approved and not yet (rule 12), its planned hours and the used part of the plan in percent; and the total. A manager
-/// and an owner (403, 51300): a project report is a sum of everybody's hours. 400 (51060) for a wrong period.
+/// and an owner (403, 51301): a project report is a sum of everybody's hours. 400 (51060) for a wrong period.
 /// </summary>
 public static class AllProjects
 {
@@ -31,7 +31,7 @@ public static class AllProjects
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapGet(ApiEndpoints.Reports.Projects, Endpoint)
-            .RequireRole(AccountRole.Manager, AccountRole.Owner)
+            .RequireProjectReports()
             .WithName(nameof(AllProjects))
             .WithSummary("Report of the hours of all projects");
 
