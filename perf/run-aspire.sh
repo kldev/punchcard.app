@@ -32,7 +32,7 @@ else
     aspire_pid=$!
     echo "Aspire runs as process $aspire_pid; it stays running after the test."
 
-    echo "Waiting for $url/health (migrations and the seed of 10000 test users come first)..."
+    echo "Waiting for $url/health (migrations and the seed of the demo scenario come first)..."
     for _ in $(seq 1 120); do
         if ! kill -0 "$aspire_pid" 2>/dev/null; then
             echo "Aspire stopped before the API answered; its log:"
