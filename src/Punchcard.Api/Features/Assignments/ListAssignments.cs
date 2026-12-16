@@ -48,7 +48,7 @@ public static class ListAssignments
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapGet(ApiEndpoints.Assignments.List, Endpoint)
-            .RequireRole(AccountRole.Manager, AccountRole.Owner)
+            .RequireCapability(Capability.ManageAssignments)
             .WithName(nameof(ListAssignments))
             .WithSummary("Get a slice of assignments");
 

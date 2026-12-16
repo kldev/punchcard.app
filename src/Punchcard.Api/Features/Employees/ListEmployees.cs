@@ -52,7 +52,7 @@ public static class ListEmployees
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapGet(ApiEndpoints.Employees.List, Endpoint)
-            .RequireRole(AccountRole.Manager, AccountRole.Owner)
+            .RequireCapability(Capability.ReadPeople)
             .WithName(nameof(ListEmployees))
             .WithSummary("Get a slice of employees");
 

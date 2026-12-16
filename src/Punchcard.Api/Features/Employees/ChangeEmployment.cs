@@ -22,7 +22,7 @@ public static class ChangeEmployment
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapPut(ApiEndpoints.Employees.Employment, Endpoint)
-            .RequireRole(AccountRole.Owner)
+            .RequireCapability(Capability.ManagePeople)
             .WithName(nameof(ChangeEmployment))
             .WithSummary("Change the dates of an employee's employment");
 

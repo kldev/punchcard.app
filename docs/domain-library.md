@@ -115,12 +115,15 @@ Nobody takes `approve`, `return` or `reopen` on their own month.
 
 ### Capability
 
-What a person may do, from their roles. The page builds its menu from this list.
+What a person may do, from their roles. The page builds its menu from this list: `GET /api/auth/me` gives it, with
+`hasPeople` (somebody reports to the person) and no capability until a temporary password is changed. Endpoints check
+a capability, not a role (`RequireCapability`).
 
 | Code | employee | manager | owner |
 |---|---|---|---|
 | `record_own_hours` | ✓ | ✓ | ✓ |
 | `read_all_hours` | | ✓ | ✓ |
+| `read_people` | | ✓ | ✓ |
 | `manage_projects` | | ✓ | ✓ |
 | `manage_assignments` | | ✓ | ✓ |
 | `open_project_reports` | | ✓ | ✓ |
@@ -139,7 +142,7 @@ Reading and deciding about the hours of one's own people is not a capability: it
 | a value the database never sees | **the API only** | password length, password is not the username |
 | the current state of the database | **procedure** | cell changed elsewhere, 24 hours a day, assignment covers the day, month is open, username is free, last owner |
 | only the request | **procedure**, and **the API** too when an early answer with all problems helps | hours in quarters, a cell twice in one save, a comment to return, a username format |
-| which roles a person has | **the API** (`RequireRole`, 51300), and the procedure when the rule is finer than a role | own roles cannot change, nobody decides about their own month |
+| which roles a person has | **the API** (`RequireCapability`, 51300), and the procedure when the rule is finer than a role | own roles cannot change, nobody decides about their own month |
 | which rows a person may see | **query filter of the read context in .NET** | own hours only; a supervisor reads their people |
 
 When in doubt: **if two people acting at the same moment could break the rule, it belongs in the procedure.** A rule the API
@@ -208,7 +211,7 @@ session as `@user_id`, and the procedure writes hours only for that user.
 | 51902 | The action is allowed in the current status, and the version is the one the person saw. | procedure |
 | 51302 | Nobody decides about their own month. | API and procedure |
 | 51304 | Only the current supervisor decides; an owner for people without one. | procedure |
-| 51300 | Only an owner reopens a month (`reopen_month`). | API (`RequireRole`) and procedure |
+| 51300 | Only an owner reopens a month (`reopen_month`). | API (`RequireCapability`) and procedure |
 | 51403 | The month exists and is visible to the person: their own, of their people now, or any for a manager and an owner. | procedure, and the API for reads |
 
 Every action goes through one procedure, `app.month_act`, with the flow above; the procedure of each action
@@ -257,7 +260,7 @@ A wrong username or password gives 401 with the same message for both, so nobody
 | No. | Rule | Where |
 |---|---|---|
 | 50001 | A call without `@user_id` is refused. | procedure |
-| 51300 | An action the person's roles do not allow is refused. | API (`RequireRole`), and the procedure for finer rules |
+| 51300 | An action the person's roles do not allow is refused. | API (`RequireCapability`), and the procedure for finer rules |
 
 ## One write, step by step
 

@@ -21,7 +21,7 @@ public static class ChangeSupervisor
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapPut(ApiEndpoints.Employees.Supervisor, Endpoint)
-            .RequireRole(AccountRole.Owner)
+            .RequireCapability(Capability.ManagePeople)
             .WithName(nameof(ChangeSupervisor))
             .WithSummary("Change an employee's supervisor");
 

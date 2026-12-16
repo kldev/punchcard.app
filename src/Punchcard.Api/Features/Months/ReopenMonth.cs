@@ -22,7 +22,7 @@ public static class ReopenMonth
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapPost(ApiEndpoints.Months.Reopen, Endpoint)
-            .RequireRole(AccountRole.Owner)
+            .RequireCapability(Capability.ReopenMonth)
             .WithName(nameof(ReopenMonth))
             .WithSummary("Reopen an approved month");
 

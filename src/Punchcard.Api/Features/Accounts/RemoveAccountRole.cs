@@ -19,7 +19,7 @@ public static class RemoveAccountRole
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapDelete(ApiEndpoints.Accounts.Role, Endpoint)
-            .RequireRole(AccountRole.Owner)
+            .RequireCapability(Capability.ManageAccounts)
             .WithName(nameof(RemoveAccountRole))
             .WithSummary("Take a role from an account");
 

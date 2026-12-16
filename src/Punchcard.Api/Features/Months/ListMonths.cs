@@ -49,7 +49,12 @@ public static class ListMonths
     ) =>
         TypedResults.Ok(
             await sender.Send(
-                new Query(person.UserId!.Value, person.HasRole(AccountRole.Owner), request.Page, request.PageSize),
+                new Query(
+                    person.UserId!.Value,
+                    person.Can(Capability.DecideWithoutSupervisor),
+                    request.Page,
+                    request.PageSize
+                ),
                 ct
             )
         );

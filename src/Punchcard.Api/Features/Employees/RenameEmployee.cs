@@ -21,7 +21,7 @@ public static class RenameEmployee
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapPut(ApiEndpoints.Employees.Name, Endpoint)
-            .RequireRole(AccountRole.Owner)
+            .RequireCapability(Capability.ManagePeople)
             .WithName(nameof(RenameEmployee))
             .WithSummary("Change an employee's name");
 

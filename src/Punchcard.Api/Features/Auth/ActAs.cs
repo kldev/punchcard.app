@@ -23,7 +23,7 @@ public static class ActAs
         group
             .MapPost(ApiEndpoints.Auth.ActAs, Endpoint)
             .RequireSignedIn()
-            .RequireRole(AccountRole.Owner)
+            .RequireCapability(Capability.ActAsEmployee)
             .WithName(nameof(ActAs))
             .WithSummary("Act as another account");
 

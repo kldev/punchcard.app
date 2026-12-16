@@ -29,7 +29,7 @@ public static class CreateEmployee
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapPost(ApiEndpoints.Employees.Create, Endpoint)
-            .RequireRole(AccountRole.Owner)
+            .RequireCapability(Capability.ManagePeople)
             .WithName(nameof(CreateEmployee))
             .WithSummary("Add an employee");
 

@@ -66,7 +66,7 @@ public sealed class ReopenMonthTest(ApiFactory api)
         using var _ = ada;
 
         var response = await ReopenAsync(boss, ada, version, "Again.");
-        var noComment = await ReopenAsync(boss, ada, version, null); // the role first, as RequireRole
+        var noComment = await ReopenAsync(boss, ada, version, null); // the capability first, as RequireCapability
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Equal("51300", await ProjectTests.ProblemsAsync(response));

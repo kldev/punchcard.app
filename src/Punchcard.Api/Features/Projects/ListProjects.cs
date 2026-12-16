@@ -56,7 +56,7 @@ public static class ListProjects
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapGet(ApiEndpoints.Projects.List, Endpoint)
-            .RequireRole(AccountRole.Manager, AccountRole.Owner)
+            .RequireCapability(Capability.ManageProjects)
             .WithName(nameof(ListProjects))
             .WithSummary("Get a slice of projects");
 
