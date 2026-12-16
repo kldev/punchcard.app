@@ -67,7 +67,7 @@ for the account.
 
 **Liquibase layout** (`db/changelog.yaml`, recipe in `docs/dev/database-changes.md`): a folder per module,
 `db/changelog/<nn>-<module>/` (`00-core`, `01-employees`, `02-accounts`, `03-auth`, `04-projects`, `05-assignments`,
-`06-hours`, `07-months`), one object per file named by its kind. `<nn>-<schema>.<table>.table.sql` and `<nn>-<name>.data.sql` run
+`06-hours`, `07-months`, `08-reports`), one object per file named by its kind. `<nn>-<schema>.<table>.table.sql` and `<nn>-<name>.data.sql` run
 once; `<schema>.<name>.function|view|procedure|trigger.sql` are `runOnChange`, edited in place. The changelog reads all
 tables first, then functions, views, procedures, triggers and data, each over every module. No production yet: a table
 is edited in place too, then `./start.sh reset` — say so when you do it.
