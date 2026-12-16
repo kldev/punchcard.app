@@ -29,6 +29,10 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
 
     public IQueryable<SeedAccountRoleRow> SeedAccountRoles() => FromExpression(() => SeedAccountRoles());
 
+    /// <summary>app.report_entries(@from, @to): the hours entries of a period, for the reports.</summary>
+    public IQueryable<ReportEntryRow> ReportEntries(DateOnly from, DateOnly to) =>
+        FromExpression(() => ReportEntries(from, to));
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<AccountRow>(e =>
@@ -97,6 +101,16 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
         modelBuilder
             .HasDbFunction(typeof(ReadDbContext).GetMethod(nameof(SeedAccountRoles))!)
             .HasName("seed_account_roles")
+            .HasSchema("app");
+
+        modelBuilder.Entity<ReportEntryRow>(e =>
+        {
+            e.HasNoKey();
+            e.ToTable((string?)null);
+        });
+        modelBuilder
+            .HasDbFunction(typeof(ReadDbContext).GetMethod(nameof(ReportEntries))!)
+            .HasName("report_entries")
             .HasSchema("app");
     }
 

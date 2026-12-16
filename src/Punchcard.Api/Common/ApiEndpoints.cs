@@ -145,6 +145,17 @@ public static class ApiEndpoints
         public static string ReopenOf(long employeeId, DateOnly month) => $"{OneOf(employeeId, month)}/reopen";
     }
 
+    /// <summary>Reports: each takes ?from=&amp;to= (a period) and &amp;format=csv for a file.</summary>
+    public static class Reports
+    {
+        /// <summary>The signed-in person's own hours by project and week.</summary>
+        public const string MyHours = Base + "/reports/my-hours";
+
+        /// <summary>The query string of a period, and of a CSV file when asked.</summary>
+        public static string Period(DateOnly from, DateOnly to, bool csv = false) =>
+            $"?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}{(csv ? "&format=csv" : "")}";
+    }
+
     public static class Auth
     {
         public const string SignIn = Base + "/auth/sign-in";
