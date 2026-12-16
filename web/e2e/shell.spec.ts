@@ -37,7 +37,6 @@ test('a refresh on /projects stays on /projects, links move without reloading', 
   expect(await page.evaluate(() => (window as unknown as { marker?: number }).marker)).toBe(1)
   await page.goBack()
   await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible()
-  await shot(page, '13-projects-empty')
 })
 
 test('on a narrow screen the menu opens as a sheet and closes on a move', async ({ page }) => {
