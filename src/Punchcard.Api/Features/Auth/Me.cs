@@ -8,9 +8,10 @@ using Punchcard.Api.Security;
 namespace Punchcard.Api.Features.Auth;
 
 /// <summary>
-/// GET /api/auth/me: the signed-in account, its roles, whether it must change a temporary password first (then this
-/// still answers), and the owner acting as it in this session (POST /api/auth/act-as; null otherwise); 401 without a
-/// session.
+/// GET /api/auth/me: the signed-in account, its roles and what they allow (<see cref="Capability"/>, the page builds its
+/// menu from them), whether somebody reports to it (then it reads and decides their months), whether it must change a
+/// temporary password first (then this still answers, with no capability), and the owner acting as it in this session
+/// (POST /api/auth/act-as; null otherwise); 401 without a session.
 /// </summary>
 public static class Me
 {
@@ -22,6 +23,8 @@ public static class Me
         string Username,
         IReadOnlyList<string> Roles,
         bool MustChangePassword,
+        IReadOnlyList<string> Capabilities,
+        bool HasPeople,
         ActedBy? ActedBy = null
     );
 
@@ -47,16 +50,31 @@ public static class Me
                 .Accounts.WithId(person.UserId)
                 .Select(a => new { a.Id, a.Username })
                 .SingleOrDefaultAsync(ct);
+            if (account is null)
+                return null;
+
             var actedBy = person.ActedBy is null
                 ? null
                 : await db
                     .Accounts.WithId(person.ActedBy)
                     .Select(a => new ActedBy(a.Id, a.Username))
                     .SingleOrDefaultAsync(ct);
+            // Until a temporary password is changed nothing else is allowed (51306): no capability, no people.
+            var allowed = !person.MustChangePassword;
+            var employeeId = await db.EmployeeOfAsync(account.Id, ct);
+            var hasPeople =
+                allowed && employeeId is not null && await db.Employees.AnyAsync(e => e.SupervisorId == employeeId, ct);
+
             // The roles come with the session, as they are on this request.
-            return account is null
-                ? null
-                : new Response(account.Id, account.Username, person.Roles, person.MustChangePassword, actedBy);
+            return new Response(
+                account.Id,
+                account.Username,
+                person.Roles,
+                person.MustChangePassword,
+                allowed ? Capability.Of(person.Roles) : [],
+                hasPeople,
+                actedBy
+            );
         }
     }
 }

@@ -88,9 +88,10 @@ is edited in place too, then `./start.sh reset` — say so when you do it.
   gives `errors` by field.
 - Security: session cookie `punchcard.session` holds a random key, the DB only its SHA-256 (`app.sessions`).
   `SessionMiddleware` fills `ICurrentPerson` (account id + roles, read on every request). Groups/endpoints use
-  `.RequireSignedIn()` (401) and `.RequireRole(AccountRole.Owner)` (403, 51300). Sign-in: same 401 for every failure,
-  lock after `SignIn__MaxFailedAttempts` wrong passwords for `SignIn__LockDuration`, every attempt in
-  `audit.sign_in_log`.
+  `.RequireSignedIn()` (401) and `.RequireCapability(Capability.ManageAccounts)` (403, 51300): endpoints check a
+  capability (`Common/Capabilities.cs`, the table of `docs/domain-library.md`), never a role; `GET /api/auth/me`
+  lists them. Sign-in: same 401 for every failure, lock after `SignIn__MaxFailedAttempts` wrong passwords for
+  `SignIn__LockDuration`, every attempt in `audit.sign_in_log`.
 - `--seed` runs `Seed/SeedAccounts` (accounts from `app.seed_accounts()`, roles from `app.seed_account_roles()`) as the
   `system` account, then the demo scenario named by `Seed__Scenario` (`Seed/Scenarios`, e.g. `software-house`: Bogus
   with a fixed seed, every write through the procedures as the person who would do it, password

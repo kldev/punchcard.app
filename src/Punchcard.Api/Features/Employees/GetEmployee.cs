@@ -19,7 +19,7 @@ public static class GetEmployee
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapGet(ApiEndpoints.Employees.One, Endpoint)
-            .RequireRole(AccountRole.Manager, AccountRole.Owner)
+            .RequireCapability(Capability.ReadPeople)
             .WithName(nameof(GetEmployee))
             .WithSummary("Get an employee");
 

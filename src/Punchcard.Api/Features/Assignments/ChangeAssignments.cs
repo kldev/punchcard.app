@@ -30,7 +30,7 @@ public static class CreateAssignment
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapPost(ApiEndpoints.Assignments.Create, Endpoint)
-            .RequireRole(AccountRole.Manager, AccountRole.Owner)
+            .RequireCapability(Capability.ManageAssignments)
             .WithName(nameof(CreateAssignment))
             .WithSummary("Assign an employee to a project");
 
@@ -70,7 +70,7 @@ public static class ChangeAssignmentDates
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapPut(ApiEndpoints.Assignments.Dates, Endpoint)
-            .RequireRole(AccountRole.Manager, AccountRole.Owner)
+            .RequireCapability(Capability.ManageAssignments)
             .WithName(nameof(ChangeAssignmentDates))
             .WithSummary("Change the first and the last day of an assignment");
 
@@ -99,7 +99,7 @@ public static class DeleteAssignment
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapDelete(ApiEndpoints.Assignments.One, Endpoint)
-            .RequireRole(AccountRole.Manager, AccountRole.Owner)
+            .RequireCapability(Capability.ManageAssignments)
             .WithName(nameof(DeleteAssignment))
             .WithSummary("Remove an assignment made by mistake");
 

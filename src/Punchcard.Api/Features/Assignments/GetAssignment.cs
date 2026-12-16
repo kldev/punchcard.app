@@ -19,7 +19,7 @@ public static class GetAssignment
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapGet(ApiEndpoints.Assignments.One, Endpoint)
-            .RequireRole(AccountRole.Manager, AccountRole.Owner)
+            .RequireCapability(Capability.ManageAssignments)
             .WithName(nameof(GetAssignment))
             .WithSummary("Get an assignment");
 

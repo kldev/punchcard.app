@@ -33,7 +33,7 @@ public static class CreateAccount
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapPost(ApiEndpoints.Accounts.Create, Endpoint)
-            .RequireRole(AccountRole.Owner)
+            .RequireCapability(Capability.ManageAccounts)
             .WithName(nameof(CreateAccount))
             .WithSummary("Create an account for an employee");
 

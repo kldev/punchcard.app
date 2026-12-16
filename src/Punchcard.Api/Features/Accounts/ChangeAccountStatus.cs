@@ -22,7 +22,7 @@ public static class ChangeAccountStatus
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapPut(ApiEndpoints.Accounts.Status, Endpoint)
-            .RequireRole(AccountRole.Owner)
+            .RequireCapability(Capability.ManageAccounts)
             .WithName(nameof(ChangeAccountStatus))
             .WithSummary("Block or unblock an account");
 

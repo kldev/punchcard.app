@@ -21,7 +21,7 @@ public static class RenameProject
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapPut(ApiEndpoints.Projects.Name, Endpoint)
-            .RequireRole(AccountRole.Manager, AccountRole.Owner)
+            .RequireCapability(Capability.ManageProjects)
             .WithName(nameof(RenameProject))
             .WithSummary("Change a project's name");
 
@@ -52,7 +52,7 @@ public static class ChangeProjectDates
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapPut(ApiEndpoints.Projects.Dates, Endpoint)
-            .RequireRole(AccountRole.Manager, AccountRole.Owner)
+            .RequireCapability(Capability.ManageProjects)
             .WithName(nameof(ChangeProjectDates))
             .WithSummary("Change the first and the last day of a project");
 
@@ -87,7 +87,7 @@ public static class ChangePlannedHours
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapPut(ApiEndpoints.Projects.PlannedHours, Endpoint)
-            .RequireRole(AccountRole.Manager, AccountRole.Owner)
+            .RequireCapability(Capability.ManageProjects)
             .WithName(nameof(ChangePlannedHours))
             .WithSummary("Change how many hours a project should take");
 
@@ -126,7 +126,7 @@ public static class ChangeProjectStatus
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapPut(ApiEndpoints.Projects.Status, Endpoint)
-            .RequireRole(AccountRole.Manager, AccountRole.Owner)
+            .RequireCapability(Capability.ManageProjects)
             .WithName(nameof(ChangeProjectStatus))
             .WithSummary("Start, hold, resume or close a project");
 

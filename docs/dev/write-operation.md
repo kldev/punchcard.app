@@ -29,7 +29,7 @@ A write is a stored procedure, a record that describes it, and a slice that call
    - Checks the database cannot make go in the handler before the call (passwords: `PasswordRules.Check`; a code that
      a parameter would cut: `AccountRole.EnsureKnown`). Throw `RefusedException` with the same numbers as the procedure.
    - Endpoint: `internal static void Map(RouteGroupBuilder group)`, route constant in `Common/ApiEndpoints.cs` (plus a
-     `...Of(id)` method for tests), `.RequireRole(...)` when a role is needed, `.WithName`, `.WithSummary`. Register it
+     `...Of(id)` method for tests), `.RequireCapability(Capability....)` when a capability is needed, `.WithName`, `.WithSummary`. Register it
      in the area's `IEndpointGroup` (`AccountsEndpoints.cs`).
    - Result: `TypedResults.Created` / `NoContent` / `Ok`; refusals need no code, `GlobalExceptionHandler` maps them.
 6. **Tests** — see [testing.md](testing.md): over HTTP every refusal with its status and number, the happy path and a

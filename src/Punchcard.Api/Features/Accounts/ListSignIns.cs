@@ -53,7 +53,7 @@ public static class ListSignIns
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapGet(ApiEndpoints.Accounts.SignIns, Endpoint)
-            .RequireRole(AccountRole.Owner)
+            .RequireCapability(Capability.ManageAccounts)
             .WithName(nameof(ListSignIns))
             .WithSummary("Get a slice of an account's sign-in attempts");
 

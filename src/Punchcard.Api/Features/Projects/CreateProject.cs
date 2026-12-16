@@ -30,7 +30,7 @@ public static class CreateProject
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapPost(ApiEndpoints.Projects.Create, Endpoint)
-            .RequireRole(AccountRole.Manager, AccountRole.Owner)
+            .RequireCapability(Capability.ManageProjects)
             .WithName(nameof(CreateProject))
             .WithSummary("Add a project");
 

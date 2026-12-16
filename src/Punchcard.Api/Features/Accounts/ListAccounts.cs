@@ -74,7 +74,7 @@ public static class ListAccounts
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapGet(ApiEndpoints.Accounts.List, Endpoint)
-            .RequireRole(AccountRole.Owner)
+            .RequireCapability(Capability.ManageAccounts)
             .WithName(nameof(ListAccounts))
             .WithSummary("Get a slice of accounts");
 

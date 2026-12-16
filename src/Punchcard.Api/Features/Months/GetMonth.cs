@@ -59,12 +59,7 @@ public static class GetMonth
     ) =>
         TypedResults.Ok(
             await sender.Send(
-                new Query(
-                    person.UserId!.Value,
-                    person.HasRole(AccountRole.Manager) || person.HasRole(AccountRole.Owner),
-                    employeeId,
-                    month
-                ),
+                new Query(person.UserId!.Value, person.Can(Capability.ReadAllHours), employeeId, month),
                 ct
             )
         );

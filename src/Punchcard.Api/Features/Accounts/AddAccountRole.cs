@@ -18,7 +18,7 @@ public static class AddAccountRole
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapPut(ApiEndpoints.Accounts.Role, Endpoint)
-            .RequireRole(AccountRole.Owner)
+            .RequireCapability(Capability.ManageAccounts)
             .WithName(nameof(AddAccountRole))
             .WithSummary("Give an account a role");
 

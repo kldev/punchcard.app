@@ -36,7 +36,7 @@ public static class ResetPassword
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapPut(ApiEndpoints.Accounts.Password, Endpoint)
-            .RequireRole(AccountRole.Owner)
+            .RequireCapability(Capability.ManageAccounts)
             .WithName(nameof(ResetPassword))
             .WithSummary("Give an account a temporary password");
 

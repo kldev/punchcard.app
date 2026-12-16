@@ -86,7 +86,7 @@ public static class WeekHours
         {
             var period = Period.Of(query.From, query.To);
             var entries = db.ReportEntries(period.From, period.To);
-            if (!person.HasRole(AccountRole.Manager) && !person.HasRole(AccountRole.Owner))
+            if (!person.Can(Capability.ReadAllHours))
             {
                 var supervisorId = await db.EmployeeOfAsync(person.UserId!.Value, ct);
                 var people = db.Employees.Where(e => supervisorId != null && e.SupervisorId == supervisorId);

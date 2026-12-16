@@ -19,7 +19,7 @@ public static class GetProject
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapGet(ApiEndpoints.Projects.One, Endpoint)
-            .RequireRole(AccountRole.Manager, AccountRole.Owner)
+            .RequireCapability(Capability.ManageProjects)
             .WithName(nameof(GetProject))
             .WithSummary("Get a project");
 
