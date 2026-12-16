@@ -5,14 +5,10 @@
  * Accounts and sign-in with a session cookie.
  * OpenAPI spec version: 1.0.0
  */
-import type { ApproveMonthsItem } from './approveMonthsItem';
+import type { IReadOnlyListOfApproveMonthsItem } from './iReadOnlyListOfApproveMonthsItem';
 
 export interface ApproveMonthsRequest {
-  /**
-     * @minItems 1
-     * @maxItems 100
-     */
-  months: ApproveMonthsItem[];
+  months: IReadOnlyListOfApproveMonthsItem;
   /** @nullable */
   comment?: string | null;
 }

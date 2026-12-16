@@ -37,7 +37,7 @@ the bar of an owner acting as somebody. Every other screen is an empty page with
 | 02 sign-in-locked | Locked account | `POST /api/auth/sign-in` | the API answers one 401 for every failure (by design: no hint which accounts exist), so the page cannot say "locked until 14:05"; it names the lock as a possible reason |
 | 03 first-password | Set your own password | `PUT /api/auth/password` (`currentPassword`, `newPassword`) | the password policy (`Passwords:MinLength`, `RequireLetterAndDigit`) is configuration the page cannot read: the checklist gives hints, the API's refusal is shown as it comes |
 | 04-08 week | My week | `GET`/`PUT /api/my/weeks/{day}`, `POST /api/my/months/{month}/send` | - |
-| 09 my-months | My months | `GET /api/my/months/{month}`, `send`, `take-back`, `POST /api/my/months/{month}/comments` | a list of one's own months with their status (only one month by address) |
+| 09 my-months | My months | `GET /api/my/months` (list, filter by `status`), `GET /api/my/months/{month}`, `send`, `take-back`, `POST /api/my/months/{month}/comments` | - (hours by project and week of the month: `GET /api/reports/my-hours`) |
 | 10 my-hours | Reports: my hours | `GET /api/reports/my-hours` | - |
 | 11-12 approvals | Approvals | `GET /api/months`, `GET /api/months/{employeeId}/{month}`, `approve`, `return`, `reopen`, `POST /api/months/approve`, comments | which cells changed since the return (the dialog of the design marks them) |
 | 13-14 projects | Projects | `GET`/`POST /api/projects`, `GET /api/projects/{code}`, `PUT .../name, dates, planned-hours, status`; `GET`/`POST /api/assignments`, `PUT /api/assignments/{id}/dates`, `DELETE /api/assignments/{id}` | - |
@@ -48,7 +48,7 @@ the bar of an owner acting as somebody. Every other screen is an empty page with
 | 23, 29-31 my account | My account | `GET /api/auth/me`, `PUT /api/auth/password`, `GET /api/my/assignments` | the person's name, supervisor and people (`me` gives the username only; `GET /api/employees/{id}` needs `read_people`); own sessions and ending them; own sign-ins (`/api/accounts/{id}/sign-ins` is for owners) |
 | 24 account-menu | Account menu | `POST /api/auth/sign-out` | the design shows the full name, the page shows the username |
 | 25 week-narrow | Narrow screen | - | - |
-| 26-28 today | Today | `GET /api/my/weeks/{day}`, `GET /api/my/months/{month}`, `GET /api/months`, `GET /api/my/assignments` | own months in one call (see My months); counters in the sidebar (months waiting, returned months) come from the same lists |
+| 26-28 today | Today | `GET /api/my/weeks/{day}`, `GET /api/my/months`, `GET /api/months`, `GET /api/my/assignments` | - (the counters in the sidebar, months waiting and returned months, come from the same lists) |
 
 ## Acting as somebody
 

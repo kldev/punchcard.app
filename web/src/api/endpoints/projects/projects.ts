@@ -32,7 +32,7 @@ import type {
   ListProjectsParams,
   ListProjectsResponse,
   RenameProjectRequest,
-  SliceResponseOfResponse
+  SliceResponseOfListProjectsResponse
 } from '../../models';
 
 import { apiFetch } from '../../mutator';
@@ -103,9 +103,9 @@ export const getListProjectsUrl = (params?: ListProjectsParams,) => {
 /**
  * @summary Get a slice of projects
  */
-export const listProjects = async (params?: ListProjectsParams, options?: Parameters<typeof apiFetch>[1]): Promise<SliceResponseOfResponse> => {
+export const listProjects = async (params?: ListProjectsParams, options?: Parameters<typeof apiFetch>[1]): Promise<SliceResponseOfListProjectsResponse> => {
 
-  return apiFetch<SliceResponseOfResponse>(getListProjectsUrl(params),
+  return apiFetch<SliceResponseOfListProjectsResponse>(getListProjectsUrl(params),
   {
     ...options,
     method: 'GET'

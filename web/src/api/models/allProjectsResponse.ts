@@ -5,12 +5,12 @@
  * Accounts and sign-in with a session cookie.
  * OpenAPI spec version: 1.0.0
  */
-import type { AllProjectsRow } from './allProjectsRow';
+import type { IReadOnlyListOfAllProjectsRow } from './iReadOnlyListOfAllProjectsRow';
 import type { ReportHours } from './reportHours';
 
 export interface AllProjectsResponse {
   from: string;
   to: string;
   total: ReportHours;
-  rows: AllProjectsRow[];
+  rows: IReadOnlyListOfAllProjectsRow;
 }

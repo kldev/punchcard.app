@@ -5,8 +5,8 @@
  * Accounts and sign-in with a session cookie.
  * OpenAPI spec version: 1.0.0
  */
-import type { SaveWeekCellInput } from './saveWeekCellInput';
+import type { IReadOnlyListOfSaveWeekCellInput } from './iReadOnlyListOfSaveWeekCellInput';
 
 export interface SaveWeekRequest {
-  cells: SaveWeekCellInput[];
+  cells: IReadOnlyListOfSaveWeekCellInput;
 }

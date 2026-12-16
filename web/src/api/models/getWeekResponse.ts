@@ -5,15 +5,15 @@
  * Accounts and sign-in with a session cookie.
  * OpenAPI spec version: 1.0.0
  */
-import type { GetWeekDay } from './getWeekDay';
-import type { GetWeekMonth } from './getWeekMonth';
-import type { GetWeekRow } from './getWeekRow';
+import type { IReadOnlyListOfGetWeekDay } from './iReadOnlyListOfGetWeekDay';
+import type { IReadOnlyListOfGetWeekMonth } from './iReadOnlyListOfGetWeekMonth';
+import type { IReadOnlyListOfGetWeekRow } from './iReadOnlyListOfGetWeekRow';
 
 export interface GetWeekResponse {
   week: string;
-  rows: GetWeekRow[];
-  days: GetWeekDay[];
+  rows: IReadOnlyListOfGetWeekRow;
+  days: IReadOnlyListOfGetWeekDay;
   /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
   total: number | string;
-  months: GetWeekMonth[];
+  months: IReadOnlyListOfGetWeekMonth;
 }

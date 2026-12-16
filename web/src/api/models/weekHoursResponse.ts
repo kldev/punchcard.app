@@ -5,12 +5,12 @@
  * Accounts and sign-in with a session cookie.
  * OpenAPI spec version: 1.0.0
  */
+import type { IReadOnlyListOfWeekHoursRow } from './iReadOnlyListOfWeekHoursRow';
 import type { ReportHours } from './reportHours';
-import type { WeekHoursRow } from './weekHoursRow';
 
 export interface WeekHoursResponse {
   from: string;
   to: string;
   total: ReportHours;
-  rows: WeekHoursRow[];
+  rows: IReadOnlyListOfWeekHoursRow;
 }

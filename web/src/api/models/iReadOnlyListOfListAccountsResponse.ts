@@ -7,7 +7,4 @@
  */
 import type { ListAccountsResponse } from './listAccountsResponse';
 
-export interface SliceResponseOfResponse {
-  content: ListAccountsResponse[];
-  hasMore: boolean;
-}
+export type IReadOnlyListOfListAccountsResponse = ListAccountsResponse[];

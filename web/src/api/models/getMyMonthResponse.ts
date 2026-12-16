@@ -5,7 +5,7 @@
  * Accounts and sign-in with a session cookie.
  * OpenAPI spec version: 1.0.0
  */
-import type { GetMyMonthComment } from './getMyMonthComment';
+import type { IReadOnlyListOfGetMyMonthComment } from './iReadOnlyListOfGetMyMonthComment';
 
 export interface GetMyMonthResponse {
   month: string;
@@ -16,5 +16,5 @@ export interface GetMyMonthResponse {
   statusChangedAt: string | null;
   /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
   hours: number | string;
-  comments: GetMyMonthComment[];
+  comments: IReadOnlyListOfGetMyMonthComment;
 }

@@ -5,10 +5,10 @@
  * Accounts and sign-in with a session cookie.
  * OpenAPI spec version: 1.0.0
  */
-import type { ProjectsWithoutPeopleRow } from './projectsWithoutPeopleRow';
+import type { IReadOnlyListOfProjectsWithoutPeopleRow } from './iReadOnlyListOfProjectsWithoutPeopleRow';
 
 export interface ProjectsWithoutPeopleResponse {
   from: string;
   to: string;
-  rows: ProjectsWithoutPeopleRow[];
+  rows: IReadOnlyListOfProjectsWithoutPeopleRow;
 }
