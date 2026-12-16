@@ -11,6 +11,13 @@ public sealed class MonthRow
     [Column("employee_id")]
     public long EmployeeId { get; init; }
 
+    [Column("employee_name")]
+    public required string EmployeeName { get; init; }
+
+    /// <summary>The current supervisor of the person, who decides about the month; null: an owner decides.</summary>
+    [Column("supervisor_id")]
+    public long? SupervisorId { get; init; }
+
     [Column("account_id")]
     public long? AccountId { get; init; }
 
@@ -26,4 +33,8 @@ public sealed class MonthRow
 
     [Column("status_changed_at")]
     public DateTime StatusChangedAt { get; init; }
+
+    /// <summary>All hours of the month, every project, as minutes.</summary>
+    [Column("minutes")]
+    public int Minutes { get; init; }
 }

@@ -1,18 +1,28 @@
 --liquibase formatted sql
 
 --changeset developer:app.month_list runOnChange:true splitStatements:false
---comment: months of hours with the account of the person
+--comment: months of hours with the person, their supervisor and the hours
 
--- A month that is not here has no entries yet and counts as draft.
+-- A month that is not here has no entries yet and counts as draft. account_id: the account of the person, so a person
+-- reads their own months; supervisor_id: who decides about them now (docs/domain.md, Month and comment). minutes: all
+-- hours of the month, every project; never stored.
 CREATE OR ALTER VIEW app.month_list
 AS
 SELECT
     m.id,
     m.employee_id,
+    e.name AS employee_name,
+    e.supervisor_id,
     acc.id AS account_id,
     m.month,
     m.status,
     m.row_version,
-    m.status_changed_at
+    m.status_changed_at,
+    ISNULL((
+        SELECT SUM(h.minutes)
+        FROM app.hours_entries AS h
+        WHERE h.employee_id = m.employee_id AND h.day >= m.month AND h.day < DATEADD(month, 1, m.month)
+    ), 0) AS minutes
 FROM app.months AS m
+JOIN app.employees AS e ON e.id = m.employee_id
 LEFT JOIN app.accounts AS acc ON acc.employee_id = m.employee_id;

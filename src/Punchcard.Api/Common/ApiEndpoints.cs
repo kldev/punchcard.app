@@ -105,6 +105,18 @@ public static class ApiEndpoints
         public static string WeekOf(DateOnly day) => $"{Base}/my/weeks/{day:yyyy-MM-dd}";
     }
 
+    /// <summary>
+    /// Months of hours. {month} is any day of the month, such as 2026-10-01 or 2026-10-17 for October 2026, as {day} of a
+    /// week is.
+    /// </summary>
+    public static class Months
+    {
+        /// <summary>The signed-in person's own month.</summary>
+        public const string Mine = Base + "/my/months/{month}";
+
+        public static string MineOf(DateOnly month) => $"{Base}/my/months/{month:yyyy-MM-dd}";
+    }
+
     public static class Auth
     {
         public const string SignIn = Base + "/auth/sign-in";
