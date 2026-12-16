@@ -41,4 +41,8 @@ public sealed class MonthRow
     /// <summary>All hours of the month, every project, as minutes.</summary>
     [Column("minutes")]
     public int Minutes { get; init; }
+
+    /// <summary>Days above 12 hours of all projects, marked for the supervisor.</summary>
+    [Column("long_days")]
+    public int LongDays { get; init; }
 }

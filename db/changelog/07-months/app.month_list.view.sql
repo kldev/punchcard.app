@@ -6,7 +6,8 @@
 -- A month that is not here has no entries yet and counts as draft. account_id: the account of the person, so a person
 -- reads their own months; supervisor_id: who decides about them now (docs/domain.md, Month and comment). minutes: all
 -- hours of the month, every project; never stored. returned_at: hours entries changed after it are new to the
--- supervisor.
+-- supervisor. long_days: days above 12 hours of all projects (docs/domain.md, rule 4), marked for the supervisor;
+-- the same 12 as CellHours.LongDayMinutes in the API.
 CREATE OR ALTER VIEW app.month_list
 AS
 SELECT
@@ -24,7 +25,17 @@ SELECT
         SELECT SUM(h.minutes)
         FROM app.hours_entries AS h
         WHERE h.employee_id = m.employee_id AND h.day >= m.month AND h.day < DATEADD(month, 1, m.month)
-    ), 0) AS minutes
+    ), 0) AS minutes,
+    (
+        SELECT COUNT(*)
+        FROM (
+            SELECT h.day
+            FROM app.hours_entries AS h
+            WHERE h.employee_id = m.employee_id AND h.day >= m.month AND h.day < DATEADD(month, 1, m.month)
+            GROUP BY h.day
+            HAVING SUM(h.minutes) > 12 * 60
+        ) AS d
+    ) AS long_days
 FROM app.months AS m
 JOIN app.employees AS e ON e.id = m.employee_id
 LEFT JOIN app.accounts AS acc ON acc.employee_id = m.employee_id;

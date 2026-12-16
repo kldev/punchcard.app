@@ -28,6 +28,12 @@ public static class CellHours
 {
     public const int MaxNote = 500;
 
+    /// <summary>
+    /// A day of all projects above this is long: the supervisor sees a mark (docs/domain.md, rule 4); the same 12 hours as
+    /// app.month_list.long_days.
+    /// </summary>
+    public const int LongDayMinutes = 12 * 60;
+
     /// <summary>The minutes of the hours, or null when they are below 0, above 24 or not whole quarters of an hour.</summary>
     public static int? ToMinutes(decimal hours)
     {

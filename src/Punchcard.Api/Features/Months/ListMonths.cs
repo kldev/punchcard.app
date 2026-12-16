@@ -30,7 +30,8 @@ public static class ListMonths
         string Status,
         byte[] RowVersion,
         DateTime StatusChangedAt,
-        decimal Hours
+        decimal Hours,
+        int LongDays
     );
 
     public sealed record Query(long AccountId, bool Owner, int? Page, int? PageSize) : IQuery<SliceResponse<Response>>;
@@ -78,7 +79,8 @@ public static class ListMonths
                     m.Status,
                     m.RowVersion,
                     m.StatusChangedAt,
-                    m.Minutes / 60m
+                    m.Minutes / 60m,
+                    m.LongDays
                 ))
                 .ToSliceAsync(query.Page, query.PageSize, ct);
         }

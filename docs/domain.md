@@ -334,7 +334,7 @@ whatever the month, while approval goes month by month. Hours on PRJ-01:
 2. Only work on a project. The day is within an assignment to that project, and the project is active.
 3. The day is not in the future.
 4. Hours are from 0 to 24 in steps of 15 minutes. All projects of one day together are at most 24 hours; above 12 the
-   supervisor sees a mark.
+   supervisor sees a mark (`longDays`: their number in the list of months, the days in a month).
 5. The month is in `Draft` or `Returned`. Hours of a sent or approved month cannot change.
 6. A cell that has not changed writes nothing. Saving the same week twice changes nothing.
 7. If the same cell was changed somewhere else after the page read it, for example in another tab, the save is refused

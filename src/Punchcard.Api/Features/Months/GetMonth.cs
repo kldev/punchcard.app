@@ -9,7 +9,8 @@ namespace Punchcard.Api.Features.Months;
 /// <summary>
 /// GET /api/months/{employeeId}/{month}: a person's month as the one who decides about it reads it (docs/recording-hours.md,
 /// Deciding): its status, the version a decision sends back, the hours by project and by day, and the comments in the
-/// order they were added. After a return, every entry saved since then is marked, so the supervisor checks only those.
+/// order they were added. After a return, every entry saved since then is marked, so the supervisor checks only those;
+/// days above 12 hours of all projects are listed in LongDays (docs/domain.md, rule 4).
 /// Visible to the person, their current supervisor, a manager and an owner; to anybody else, a former supervisor too, the
 /// month does not exist (404, 51403), as a month without hours.
 /// </summary>
@@ -28,6 +29,9 @@ public static class GetMonth
 
     public sealed record Project(string ProjectCode, string ProjectName, decimal Hours);
 
+    /// <summary>A day above 12 hours of all projects (<see cref="CellHours.LongDayMinutes"/>), marked for the supervisor.</summary>
+    public sealed record LongDay(DateOnly Day, decimal Hours);
+
     public sealed record Response(
         long EmployeeId,
         string EmployeeName,
@@ -39,6 +43,7 @@ public static class GetMonth
         decimal Hours,
         IReadOnlyList<Project> Projects,
         IReadOnlyList<Entry> Entries,
+        IReadOnlyList<LongDay> LongDays,
         IReadOnlyList<GetMyMonth.Comment> Comments
     );
 
@@ -109,6 +114,13 @@ public static class GetMonth
                         .Select(g => new Project(g.Key.ProjectCode, g.Key.ProjectName, g.Sum(e => e.Hours))),
                 ],
                 entries,
+                [
+                    .. entries
+                        .GroupBy(e => e.Day)
+                        .Where(g => g.Sum(e => e.Hours) * 60 > CellHours.LongDayMinutes)
+                        .OrderBy(g => g.Key)
+                        .Select(g => new LongDay(g.Key, g.Sum(e => e.Hours))),
+                ],
                 await GetMyMonth.CommentsAsync(db, month.Id, ct)
             );
         }
