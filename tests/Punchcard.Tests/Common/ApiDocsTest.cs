@@ -53,5 +53,9 @@ public sealed class ApiDocsTest(ApiFactory api)
         Assert.Contains("CreateAccountResponse", schemas);
         Assert.Contains("SignInResponse", schemas);
         Assert.DoesNotContain("Response", schemas);
+        // every list its own slice schema, not one SliceResponseOfResponse for all
+        Assert.Contains("SliceResponseOfListAccountsResponse", schemas);
+        Assert.Contains("SliceResponseOfListMyMonthsResponse", schemas);
+        Assert.DoesNotContain("SliceResponseOfResponse", schemas);
     }
 }

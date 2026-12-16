@@ -5,9 +5,9 @@
  * Accounts and sign-in with a session cookie.
  * OpenAPI spec version: 1.0.0
  */
-import type { ProjectHoursPerson } from './projectHoursPerson';
-import type { ProjectHoursRow } from './projectHoursRow';
-import type { ProjectHoursWeek } from './projectHoursWeek';
+import type { IReadOnlyListOfProjectHoursPerson } from './iReadOnlyListOfProjectHoursPerson';
+import type { IReadOnlyListOfProjectHoursRow } from './iReadOnlyListOfProjectHoursRow';
+import type { IReadOnlyListOfProjectHoursWeek } from './iReadOnlyListOfProjectHoursWeek';
 import type { ReportHours } from './reportHours';
 
 export interface ProjectHoursResponse {
@@ -27,7 +27,7 @@ export interface ProjectHoursResponse {
      * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
      */
   usedPercent: number | string | null;
-  people: ProjectHoursPerson[];
-  weeks: ProjectHoursWeek[];
-  rows: ProjectHoursRow[];
+  people: IReadOnlyListOfProjectHoursPerson;
+  weeks: IReadOnlyListOfProjectHoursWeek;
+  rows: IReadOnlyListOfProjectHoursRow;
 }

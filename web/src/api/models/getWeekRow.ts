@@ -5,15 +5,15 @@
  * Accounts and sign-in with a session cookie.
  * OpenAPI spec version: 1.0.0
  */
-import type { GetWeekAssigned } from './getWeekAssigned';
-import type { GetWeekCell } from './getWeekCell';
+import type { IReadOnlyListOfGetWeekAssigned } from './iReadOnlyListOfGetWeekAssigned';
+import type { IReadOnlyListOfGetWeekCell } from './iReadOnlyListOfGetWeekCell';
 
 export interface GetWeekRow {
   projectCode: string;
   projectName: string;
   projectStatus: string;
-  assigned: GetWeekAssigned[];
-  cells: GetWeekCell[];
+  assigned: IReadOnlyListOfGetWeekAssigned;
+  cells: IReadOnlyListOfGetWeekCell;
   /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
   total: number | string;
 }

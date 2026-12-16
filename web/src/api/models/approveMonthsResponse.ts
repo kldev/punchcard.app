@@ -5,10 +5,10 @@
  * Accounts and sign-in with a session cookie.
  * OpenAPI spec version: 1.0.0
  */
-import type { ApproveMonthsApproved } from './approveMonthsApproved';
-import type { ApproveMonthsRefused } from './approveMonthsRefused';
+import type { IReadOnlyListOfApproveMonthsApproved } from './iReadOnlyListOfApproveMonthsApproved';
+import type { IReadOnlyListOfApproveMonthsRefused } from './iReadOnlyListOfApproveMonthsRefused';
 
 export interface ApproveMonthsResponse {
-  approved: ApproveMonthsApproved[];
-  refused: ApproveMonthsRefused[];
+  approved: IReadOnlyListOfApproveMonthsApproved;
+  refused: IReadOnlyListOfApproveMonthsRefused;
 }

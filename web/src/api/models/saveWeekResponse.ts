@@ -5,13 +5,13 @@
  * Accounts and sign-in with a session cookie.
  * OpenAPI spec version: 1.0.0
  */
-import type { GetWeekDay } from './getWeekDay';
-import type { SaveWeekCell } from './saveWeekCell';
+import type { IReadOnlyListOfGetWeekDay } from './iReadOnlyListOfGetWeekDay';
+import type { IReadOnlyListOfSaveWeekCell } from './iReadOnlyListOfSaveWeekCell';
 
 export interface SaveWeekResponse {
   week: string;
-  cells: SaveWeekCell[];
-  days: GetWeekDay[];
+  cells: IReadOnlyListOfSaveWeekCell;
+  days: IReadOnlyListOfGetWeekDay;
   /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
   total: number | string;
 }

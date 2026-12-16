@@ -5,8 +5,8 @@
  * Accounts and sign-in with a session cookie.
  * OpenAPI spec version: 1.0.0
  */
+import type { IReadOnlyListOfWeekHoursDay } from './iReadOnlyListOfWeekHoursDay';
 import type { ReportHours } from './reportHours';
-import type { WeekHoursDay } from './weekHoursDay';
 
 export interface WeekHoursRow {
   /** @pattern ^-?(?:0|[1-9]\d*)$ */
@@ -15,5 +15,5 @@ export interface WeekHoursRow {
   projectCode: string;
   projectName: string;
   hours: ReportHours;
-  days: WeekHoursDay[];
+  days: IReadOnlyListOfWeekHoursDay;
 }

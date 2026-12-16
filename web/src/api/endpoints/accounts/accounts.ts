@@ -31,7 +31,8 @@ import type {
   ListAccountsParams,
   ListSignInsParams,
   ResetPasswordRequest,
-  SliceResponseOfResponse
+  SliceResponseOfListAccountsResponse,
+  SliceResponseOfListSignInsResponse
 } from '../../models';
 
 import { apiFetch } from '../../mutator';
@@ -102,9 +103,9 @@ export const getListAccountsUrl = (params?: ListAccountsParams,) => {
 /**
  * @summary Get a slice of accounts
  */
-export const listAccounts = async (params?: ListAccountsParams, options?: Parameters<typeof apiFetch>[1]): Promise<SliceResponseOfResponse> => {
+export const listAccounts = async (params?: ListAccountsParams, options?: Parameters<typeof apiFetch>[1]): Promise<SliceResponseOfListAccountsResponse> => {
 
-  return apiFetch<SliceResponseOfResponse>(getListAccountsUrl(params),
+  return apiFetch<SliceResponseOfListAccountsResponse>(getListAccountsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -437,9 +438,9 @@ export const useRemoveAccountRole = <TError = unknown,
  * @summary Get a slice of an account's sign-in attempts
  */
 export const listSignIns = async (id: number,
-    params?: ListSignInsParams, options?: Parameters<typeof apiFetch>[1]): Promise<SliceResponseOfResponse> => {
+    params?: ListSignInsParams, options?: Parameters<typeof apiFetch>[1]): Promise<SliceResponseOfListSignInsResponse> => {
 
-  return apiFetch<SliceResponseOfResponse>(getListSignInsUrl(id,params),
+  return apiFetch<SliceResponseOfListSignInsResponse>(getListSignInsUrl(id,params),
   {
     ...options,
     method: 'GET'

@@ -32,9 +32,11 @@ import type {
   GetMonthResponse,
   GetMyMonthResponse,
   ListMonthsParams,
+  ListMyMonthsParams,
   MonthActionsRequest,
   MonthActionsResponse,
-  SliceResponseOfResponse
+  SliceResponseOfListMonthsResponse,
+  SliceResponseOfListMyMonthsResponse
 } from '../../models';
 
 import { apiFetch } from '../../mutator';
@@ -78,6 +80,122 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListMyMonthsUrl = (params?: ListMyMonthsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["Status"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/my/months?${stringifiedParams}` : `/api/my/months`
+}
+
+/**
+ * @summary Get a slice of my months
+ */
+export const listMyMonths = async (params?: ListMyMonthsParams, options?: Parameters<typeof apiFetch>[1]): Promise<SliceResponseOfListMyMonthsResponse> => {
+
+  return apiFetch<SliceResponseOfListMyMonthsResponse>(getListMyMonthsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMyMonthsQueryKey = (params?: ListMyMonthsParams,) => {
+    const queryKey = [
+    `/api/my/months`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listMyMonths>>, unknown>;
+    }
+
+
+export const getListMyMonthsQueryOptions = <TData = Awaited<ReturnType<typeof listMyMonths>>, TError = unknown>(params?: ListMyMonthsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyMonths>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMyMonthsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyMonths>>> = ({ signal }) => listMyMonths(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMyMonths>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyMonths>>, TError> }
+}
+
+export type ListMyMonthsQueryResult = NonNullable<Awaited<ReturnType<typeof listMyMonths>>>
+export type ListMyMonthsQueryError = unknown
+
+
+/** @summary Get a slice of my months */
+export function useListMyMonths<TData = Awaited<ReturnType<typeof listMyMonths>>, TError = unknown>(
+ params: undefined |  ListMyMonthsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyMonths>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyMonths>>,
+          TError,
+          Awaited<ReturnType<typeof listMyMonths>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyMonths>>, TError> }
+/** @summary Get a slice of my months */
+export function useListMyMonths<TData = Awaited<ReturnType<typeof listMyMonths>>, TError = unknown>(
+ params?: ListMyMonthsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyMonths>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyMonths>>,
+          TError,
+          Awaited<ReturnType<typeof listMyMonths>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyMonths>>, TError> }
+/** @summary Get a slice of my months */
+export function useListMyMonths<TData = Awaited<ReturnType<typeof listMyMonths>>, TError = unknown>(
+ params?: ListMyMonthsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyMonths>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyMonths>>, TError> }
+/** @summary Get a slice of my months */
+export function useListMyMonths<TData = Awaited<ReturnType<typeof listMyMonths>>, TError = unknown>(
+ params?: ListMyMonthsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyMonths>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyMonths>>, TError> } {
+
+  const queryOptions = getListMyMonthsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyMonths>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 export const getGetMyMonthUrl = (month: string,) => {
 
@@ -342,9 +460,9 @@ export const useTakeBackMonth = <TError = unknown,
 /**
  * @summary Get a slice of the months waiting for my decision
  */
-export const listMonths = async (params?: ListMonthsParams, options?: Parameters<typeof apiFetch>[1]): Promise<SliceResponseOfResponse> => {
+export const listMonths = async (params?: ListMonthsParams, options?: Parameters<typeof apiFetch>[1]): Promise<SliceResponseOfListMonthsResponse> => {
 
-  return apiFetch<SliceResponseOfResponse>(getListMonthsUrl(params),
+  return apiFetch<SliceResponseOfListMonthsResponse>(getListMonthsUrl(params),
   {
     ...options,
     method: 'GET'

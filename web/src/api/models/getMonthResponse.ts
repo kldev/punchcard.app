@@ -5,10 +5,10 @@
  * Accounts and sign-in with a session cookie.
  * OpenAPI spec version: 1.0.0
  */
-import type { GetMonthEntry } from './getMonthEntry';
-import type { GetMonthLongDay } from './getMonthLongDay';
-import type { GetMonthProject } from './getMonthProject';
-import type { GetMyMonthComment } from './getMyMonthComment';
+import type { IReadOnlyListOfGetMonthEntry } from './iReadOnlyListOfGetMonthEntry';
+import type { IReadOnlyListOfGetMonthLongDay } from './iReadOnlyListOfGetMonthLongDay';
+import type { IReadOnlyListOfGetMonthProject } from './iReadOnlyListOfGetMonthProject';
+import type { IReadOnlyListOfGetMyMonthComment } from './iReadOnlyListOfGetMyMonthComment';
 
 export interface GetMonthResponse {
   /** @pattern ^-?(?:0|[1-9]\d*)$ */
@@ -22,8 +22,8 @@ export interface GetMonthResponse {
   returnedAt: string | null;
   /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
   hours: number | string;
-  projects: GetMonthProject[];
-  entries: GetMonthEntry[];
-  longDays: GetMonthLongDay[];
-  comments: GetMyMonthComment[];
+  projects: IReadOnlyListOfGetMonthProject;
+  entries: IReadOnlyListOfGetMonthEntry;
+  longDays: IReadOnlyListOfGetMonthLongDay;
+  comments: IReadOnlyListOfGetMyMonthComment;
 }

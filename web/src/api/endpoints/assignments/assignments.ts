@@ -28,10 +28,11 @@ import type {
   ChangeAssignmentDatesRequest,
   CreateAssignmentRequest,
   CreateAssignmentResponse,
+  IReadOnlyListOfListAssignmentsResponse,
   ListAssignmentsParams,
   ListAssignmentsResponse,
   MyAssignmentsParams,
-  SliceResponseOfResponse
+  SliceResponseOfListAssignmentsResponse
 } from '../../models';
 
 import { apiFetch } from '../../mutator';
@@ -94,9 +95,9 @@ export const getListAssignmentsUrl = (params?: ListAssignmentsParams,) => {
 /**
  * @summary Get a slice of assignments
  */
-export const listAssignments = async (params?: ListAssignmentsParams, options?: Parameters<typeof apiFetch>[1]): Promise<SliceResponseOfResponse> => {
+export const listAssignments = async (params?: ListAssignmentsParams, options?: Parameters<typeof apiFetch>[1]): Promise<SliceResponseOfListAssignmentsResponse> => {
 
-  return apiFetch<SliceResponseOfResponse>(getListAssignmentsUrl(params),
+  return apiFetch<SliceResponseOfListAssignmentsResponse>(getListAssignmentsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -445,9 +446,9 @@ export const useDeleteAssignment = <TError = unknown,
 /**
  * @summary Get my assignments
  */
-export const myAssignments = async (params?: MyAssignmentsParams, options?: Parameters<typeof apiFetch>[1]): Promise<ListAssignmentsResponse[]> => {
+export const myAssignments = async (params?: MyAssignmentsParams, options?: Parameters<typeof apiFetch>[1]): Promise<IReadOnlyListOfListAssignmentsResponse> => {
 
-  return apiFetch<ListAssignmentsResponse[]>(getMyAssignmentsUrl(params),
+  return apiFetch<IReadOnlyListOfListAssignmentsResponse>(getMyAssignmentsUrl(params),
   {
     ...options,
     method: 'GET'

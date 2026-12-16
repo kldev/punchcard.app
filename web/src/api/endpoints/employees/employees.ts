@@ -32,7 +32,7 @@ import type {
   ListEmployeesParams,
   ListEmployeesResponse,
   RenameEmployeeRequest,
-  SliceResponseOfResponse
+  SliceResponseOfListEmployeesResponse
 } from '../../models';
 
 import { apiFetch } from '../../mutator';
@@ -95,9 +95,9 @@ export const getListEmployeesUrl = (params?: ListEmployeesParams,) => {
 /**
  * @summary Get a slice of employees
  */
-export const listEmployees = async (params?: ListEmployeesParams, options?: Parameters<typeof apiFetch>[1]): Promise<SliceResponseOfResponse> => {
+export const listEmployees = async (params?: ListEmployeesParams, options?: Parameters<typeof apiFetch>[1]): Promise<SliceResponseOfListEmployeesResponse> => {
 
-  return apiFetch<SliceResponseOfResponse>(getListEmployeesUrl(params),
+  return apiFetch<SliceResponseOfListEmployeesResponse>(getListEmployeesUrl(params),
   {
     ...options,
     method: 'GET'
