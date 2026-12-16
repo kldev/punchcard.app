@@ -135,6 +135,10 @@ public static class ApiEndpoints
         public const string Approve = One + "/approve";
 
         public static string ApproveOf(long employeeId, DateOnly month) => $"{OneOf(employeeId, month)}/approve";
+
+        public const string Return = One + "/return";
+
+        public static string ReturnOf(long employeeId, DateOnly month) => $"{OneOf(employeeId, month)}/return";
     }
 
     public static class Auth

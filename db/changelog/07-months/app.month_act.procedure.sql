@@ -4,14 +4,14 @@
 --comment: month_act (procedure)
 
 -- Takes an action on a month (docs/domain-library.md, Month action): the one place of the rules of the months, called
--- by the procedure of every action (app.month_send, app.month_take_back, app.month_approve), which names it in
--- @action. The person's own actions (send, take_back) act on the month of the signed-in person; a decision (approve)
--- on the month of @employee_id. @month is any day of the month. @row_version is the version the person saw (NULL for a
--- month without a row: it is draft); after the call, the new one. @comment comes with the action; trimmed, empty is
--- none.
+-- by the procedure of every action (app.month_send, app.month_take_back, app.month_approve, app.month_return), which
+-- names it in @action. The person's own actions (send, take_back) act on the month of the signed-in person; a decision
+-- (approve, return) on the month of @employee_id. @month is any day of the month. @row_version is the version the
+-- person saw (NULL for a month without a row: it is draft); after the call, the new one. @comment comes with the
+-- action; trimmed, empty is none. A return sets returned_at: the hours entries saved after it are new to the supervisor.
 -- Refused, in this order:
---   1. the request, all problems at once: 51040 (a month is sent on its last day or later), 51044 (a comment has 1 to
---      2 000 characters);
+--   1. the request, all problems at once: 51040 (a month is sent on its last day or later), 51042 (returning requires
+--      a comment), 51044 (a comment has 1 to 2 000 characters);
 --   2. whose month: 51404 (an own action of an account without an employee); for a decision, 51302 (nobody decides
 --      about their own month), 51403 (the month exists and the person may see it: they supervise the person now, or
 --      are a manager or an owner; a former supervisor does not), 51304 (only the current supervisor decides, an owner
@@ -47,7 +47,8 @@ BEGIN
     INSERT @flow (action, from_status, to_status, decision)
     VALUES ('send', 'draft', 'submitted', 0), ('send', 'returned', 'submitted', 0),
            ('take_back', 'submitted', 'draft', 0),
-           ('approve', 'submitted', 'approved', 1);
+           ('approve', 'submitted', 'approved', 1),
+           ('return', 'submitted', 'returned', 1);
 
     DECLARE @decision bit = (SELECT MAX(CAST(decision AS int)) FROM @flow WHERE action = @action);
     IF @decision IS NULL
@@ -64,6 +65,9 @@ BEGIN
             SELECT 51040 AS number, NULL AS pointer,
                    CONCAT(N'A month is sent on its last day or later: from ', CONVERT(char(10), EOMONTH(@month), 23), N'.') AS detail
             WHERE @action = 'send' AND @today < EOMONTH(@month)
+            UNION ALL
+            SELECT 51042, '#/comment', N'Returning and reopening a month require a comment.'
+            WHERE @action IN ('return', 'reopen') AND @comment IS NULL
             UNION ALL
             SELECT 51044, '#/comment', N'A comment has 1 to 2000 characters.'
             WHERE LEN(@comment) > 2000

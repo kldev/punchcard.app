@@ -63,13 +63,14 @@ first; the procedure checks them again.
 ## Months and comments (5104x)
 
 Every action on a month goes through `app.month_act`, called by the procedure of the action (`app.month_send`,
-`app.month_take_back`, `app.month_approve`, ...).
+`app.month_take_back`, `app.month_approve`, `app.month_return`, ...).
 The API checks 51040, 51042 and 51044 first; the procedure checks them again.
 
 | Number | Raised by         | Pointer       | Message                              | HTTP |
 |--------|-------------------|---------------|--------------------------------------|------|
 | 51040  | `app.month_act` (send); the API first (`SendMonth`) | | A month is sent on its last day or later (a day in Poland). | 400 |
 | 51041  | `app.month_act` (send) | | A month is sent only with more than zero hours. | 400 |
+| 51042  | `app.month_act` (return); the API first (`MonthComment`) | `#/comment` | Returning and reopening a month require a comment. | 400 |
 | 51044  | `app.month_act`; the API first (`MonthComment`) | `#/comment` | A comment has 1 to 2000 characters. | 400 |
 
 ## People and accounts (510xx)
@@ -91,14 +92,14 @@ The API checks 51040, 51042 and 51044 first; the procedure checks them again.
 | Number | Raised by              | Message                          | HTTP |
 |--------|------------------------|----------------------------------|------|
 | 51300  | the API (`RequireRole`), before the handler | Your roles do not allow this. | 403 |
-| 51302  | `app.month_act` (approve); the API first (`ApproveMonth`) | Nobody decides about their own month. | 403 |
+| 51302  | `app.month_act` (approve, return); the API first (`ApproveMonth`, `ReturnMonth`) | Nobody decides about their own month. | 403 |
 | 51303  | `app.account_role_add`, `app.account_role_remove`, `app.account_status_change` | Nobody changes their own roles, nor blocks or unblocks their own account. | 403  |
-| 51304  | `app.month_act` (approve) | Only the current supervisor decides; an owner for people without one. | 403 |
+| 51304  | `app.month_act` (approve, return) | Only the current supervisor decides; an owner for people without one. | 403 |
 | 51305  | `app.account_password_reset` | Nobody resets their own password; change it with the current one. | 403  |
 | 51306  | the API (`RequireSignedIn`), before the handler | Change the temporary password first. | 403  |
 | 51401  | `app.project_rename`, `app.project_dates_change`, `app.project_planned_hours_change`, `app.project_status_change`, `app.assignment_create`; the API (`GetProject`, and a route code no project can have) | The project does not exist. | 404  |
 | 51402  | `app.assignment_dates_change`, `app.assignment_delete`; the API (`GetAssignment`) | The assignment does not exist. | 404  |
-| 51403  | `app.month_act` (approve), the API (`GetMonth`): a month without hours, or of a person one does not supervise without the manager or owner role | The month does not exist, or you may not see it. | 404  |
+| 51403  | `app.month_act` (approve, return), the API (`GetMonth`): a month without hours, or of a person one does not supervise without the manager or owner role | The month does not exist, or you may not see it. | 404  |
 | 51404  | `app.accounts_create`, `app.assignment_create`, `app.hours_week_save`, `app.month_act` (an account without an employee), `app.employee_rename`, `app.employee_employment_change`, `app.employee_supervisor_change`; the API (`GetEmployee`) | The employee does not exist.     | 404  |
 | 51405  | `app.account_role_add`, `app.account_role_remove`, `app.account_status_change`, `app.account_password_reset`, `app.account_password_change`; the API (`ListSignIns`, `ResetPassword`, `ChangePassword`) | The account does not exist.      | 404  |
 | 51406  | `app.employee_create`, `app.employee_supervisor_change` | The supervisor does not exist.   | 404  |
