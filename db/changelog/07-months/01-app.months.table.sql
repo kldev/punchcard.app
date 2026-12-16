@@ -1,6 +1,6 @@
 --liquibase formatted sql
 
---changeset developer:02-app.months splitStatements:false
+--changeset developer:01-app.months splitStatements:false
 --comment: months of hours
 
 -- The approval of one person's hours of one month, all projects at once (docs/domain.md, Month and comment). It starts
