@@ -5,6 +5,7 @@ export * from './auth/auth';
 export * from './employees/employees';
 export * from './hours/hours';
 export * from './months/months';
+export * from './notifications/notifications';
 export * from './people/people';
 export * from './projects/projects';
 export * from './reports/reports';
