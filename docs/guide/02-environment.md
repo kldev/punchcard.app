@@ -70,6 +70,8 @@ Other tools work as well: SSMS on Windows, the web client `dbx` that compose sta
 
 ## Queries you will run every day
 
+These queries are not files of the repository; they were run on a database seeded with the scenario.
+
 ### What is in `app`
 
 ```sql

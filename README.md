@@ -121,6 +121,7 @@ sequenceDiagram
 | [docs/recording-hours.md](docs/recording-hours.md) | saving a week, sending a month, deciding about it |
 | [docs/hours-sheet.md](docs/hours-sheet.md) | the week sheet component, edited like a spreadsheet |
 | [docs/dev/](docs/dev/) | recipes: a write, a read, changing the database, tests |
+| [docs/guide/](docs/guide/README.md) | the SQL Server guide: why the logic is in the database, how to add a table, a read or a write, with examples |
 | [db/errors.md](db/errors.md) | every error number, its procedure and HTTP status |
 | [CLAUDE.md](CLAUDE.md) | commands and architecture in short, for coding agents |
 

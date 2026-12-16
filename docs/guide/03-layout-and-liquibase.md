@@ -166,7 +166,7 @@ ERROR: Exception Primary Reason:  Validation Failed:
 ```
 
 The fix is the reset, never editing `DATABASECHANGELOG`. After production, a change of a table will be a new numbered
-file in its module (`02-app.projects...table.sql` with an `ALTER TABLE`), and the old file will stay as it is.
+file in its module (the next number, `02-`, with an `ALTER TABLE`), and the old file will stay as it is.
 
 ---
 Previous: [2. The environment](02-environment.md) · [Contents](README.md) · Next: [4. Tables](04-tables.md)

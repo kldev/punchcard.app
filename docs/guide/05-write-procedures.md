@@ -7,6 +7,8 @@ keeps, and the patterns for the things that are easy to get wrong. The step list
 
 ## The contract
 
+The shape every procedure has (a skeleton, not a file of the repository):
+
 ```sql
 CREATE OR ALTER PROCEDURE app.<name>
     @user_id bigint,                          -- first: who acts
