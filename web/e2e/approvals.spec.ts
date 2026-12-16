@@ -1,5 +1,5 @@
 import { expect, request, test, type APIRequestContext } from '@playwright/test'
-import { password, people, shot, signIn } from './people'
+import { counterOf, password, people, shot, signIn } from './people'
 
 const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:8095'
 
@@ -38,11 +38,14 @@ test('a supervisor returns a month with a comment and approves it when it comes 
   const name = 'Roderyk Marczak'
   const supervisor = await as(people.supervisor)
   const { employeeId, month } = await waiting(supervisor, name)
+  const before = (await (await supervisor.get('/api/months')).json()).content.length as number
   await supervisor.dispose()
 
   await signIn(page, people.supervisor, undefined, '/approvals')
   const row = page.getByRole('row', { name: new RegExp(`^${name} .*: open$`) })
   await expect(row).toBeVisible()
+  const counter = counterOf(page, 'Approvals')
+  await expect(counter).toHaveText(String(before))
   await shot(page, '11-approvals')
 
   await row.click()
@@ -55,6 +58,9 @@ test('a supervisor returns a month with a comment and approves it when it comes 
   await dialog.getByRole('button', { name: 'Return' }).click()
   await expect(page.getByText(/: returned with your comment\.$/)).toBeVisible()
   await expect(row).toHaveCount(0)
+  // the counter follows the decision
+  if (before > 1) await expect(counter).toHaveText(String(before - 1))
+  else await expect(counter).toHaveCount(0)
 
   await send('roderyk.marczak', month)
   await page.reload()

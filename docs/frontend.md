@@ -58,7 +58,7 @@ person and period, `?tab=changes`). Every screen of the design is built; the not
 | 23, 29-31 my account | My account | `GET /api/auth/me` (with `person`), `PUT /api/auth/password`, `GET`/`DELETE /api/my/sessions`, `GET /api/my/sign-ins`, `GET /api/my/assignments` | the Notifications tab (no notifications in the API) |
 | 24 account-menu | Account menu | `GET /api/auth/me` (`person.name`), `POST /api/auth/sign-out` | - |
 | 25 week-narrow | Narrow screen | - | - |
-| 26-28 today | Today | `GET /api/my/weeks/{day}`, `GET /api/my/months`, `GET /api/months`, `GET /api/my/assignments` | the counters in the sidebar, months waiting and returned months, can come from the same lists |
+| 26-28 today | Today | `GET /api/my/weeks/{day}`, `GET /api/my/months`, `GET /api/months`, `GET /api/my/assignments` | - (the menu counts the months waiting for the person and their returned months from the same lists) |
 
 ## Acting as somebody
 

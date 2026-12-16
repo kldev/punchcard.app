@@ -37,3 +37,7 @@ export async function menuOf(page: Page) {
 
 export const shot = (page: Page, name: string) =>
   page.screenshot({ path: path.resolve(import.meta.dirname, `../../docs/screens/${name}.png`), animations: 'disabled' })
+
+/** The counter next to a section of the menu (nothing when zero). */
+export const counterOf = (page: Page, label: string) =>
+  page.locator('[data-sidebar="menu-item"]', { has: page.getByRole('link', { name: label, exact: true }) }).locator('[data-sidebar="menu-badge"]')

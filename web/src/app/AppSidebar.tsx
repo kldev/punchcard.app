@@ -7,6 +7,7 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
@@ -15,12 +16,17 @@ import { useToday } from '@/hooks/use-today'
 import { day, weekOf } from '@/lib/format'
 import { Logo } from './Logo'
 import { sectionGroups, sections, type SectionId } from './sections'
+import { useCounters } from './useCounters'
 import { useSession } from './useSession'
 
-/** The navy menu: the sections the person may open, by group; on a narrow screen a sheet that closes on a move. */
+/**
+ * The navy menu: the sections the person may open, by group, with a counter of what waits for the person; on a narrow
+ * screen a sheet that closes on a move.
+ */
 export function AppSidebar({ current }: { current: SectionId }) {
   const session = useSession()
   const today = useToday()
+  const counters = useCounters(session)
   const { setOpenMobile } = useSidebar()
 
   return (
@@ -52,6 +58,7 @@ export function AppSidebar({ current }: { current: SectionId }) {
                 <SidebarMenu>
                   {items.map((s) => {
                     const active = s.id === current
+                    const count = counters[s.id]
                     return (
                       <SidebarMenuItem key={s.id}>
                         <SidebarMenuButton
@@ -63,6 +70,11 @@ export function AppSidebar({ current }: { current: SectionId }) {
                           <s.icon />
                           <span>{s.label}</span>
                         </SidebarMenuButton>
+                        {count && (
+                          <SidebarMenuBadge aria-label={`${count} waiting`} className="rounded-full bg-signal/20 font-mono text-[0.6875rem] text-signal">
+                            {count}
+                          </SidebarMenuBadge>
+                        )}
                       </SidebarMenuItem>
                     )
                   })}

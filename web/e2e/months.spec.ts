@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { people, shot, signIn } from './people'
+import { counterOf, people, shot, signIn } from './people'
 
 test('my months: the list newest first, a month with its hours and conversation', async ({ page }) => {
   await signIn(page, people.employee, undefined, '/months')
@@ -29,6 +29,9 @@ test('a returned month is sent again with a comment and taken back', async ({ pa
   const month = page.locator('tbody tr[aria-selected]').nth(1) // last month: past its last day
   await month.click()
   const card = page.locator('[data-slot="card"]').last()
+  const counter = counterOf(page, 'My months')
+  // the scenario leaves it returned: the menu counts it (an earlier run may have taken it back to a draft)
+  if ((await month.textContent())?.includes('Returned')) await expect(counter).toHaveText('1')
 
   // a run that stopped half way left it sent: take it back first
   if (await card.getByRole('button', { name: 'Take back' }).isVisible()) {
@@ -45,6 +48,7 @@ test('a returned month is sent again with a comment and taken back', async ({ pa
   await dialog.getByRole('button', { name: 'Send month' }).click()
 
   await expect(month).toContainText('Sent')
+  await expect(counter).toHaveCount(0)
   await expect(card.getByText(note)).toBeVisible()
   await expect(card.getByText('sent', { exact: true }).last()).toBeVisible()
 
