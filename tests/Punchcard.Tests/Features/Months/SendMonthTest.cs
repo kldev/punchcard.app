@@ -232,4 +232,26 @@ public sealed class SendMonthTest(ApiFactory api)
         Assert.Equal("51901#/cells/0", await ProjectTests.ProblemsAsync(saved));
         Assert.Equal(8m, (await person.MonthAsync()).Hours);
     }
+
+    [Fact]
+    public async Task TheWeekGivesTheVersionToSendItsMonthWith()
+    {
+        using var person = await api.PersonAsync();
+        var empty = await person.Client.GetFromJsonAsync<GetWeek.Response>(
+            ApiEndpoints.Hours.WeekOf(MonthTests.Day),
+            Ct
+        );
+        await person.SaveHoursAsync(8);
+        var week = (
+            await person.Client.GetFromJsonAsync<GetWeek.Response>(ApiEndpoints.Hours.WeekOf(MonthTests.Day), Ct)
+        )!;
+
+        var month = Assert.Single(week.Months);
+        Assert.Equal((await person.MonthAsync()).RowVersion, month.RowVersion);
+        var response = await SendAsync(person, month.RowVersion);
+
+        Assert.Null(Assert.Single(empty!.Months).RowVersion);
+        Assert.Equal((MonthTests.LastMonth, MonthStatus.Draft), (month.First, month.Status));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
 }
