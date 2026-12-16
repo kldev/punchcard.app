@@ -12,6 +12,8 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
 
     public IQueryable<SignInHistoryRow> SignInHistory => Set<SignInHistoryRow>();
 
+    public IQueryable<SessionRow> Sessions => Set<SessionRow>();
+
     public IQueryable<EmployeeRow> Employees => Set<EmployeeRow>();
 
     public IQueryable<ProjectRow> Projects => Set<ProjectRow>();
@@ -45,6 +47,12 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
         {
             e.HasNoKey();
             e.ToView("sign_in_history", "app");
+        });
+
+        modelBuilder.Entity<SessionRow>(e =>
+        {
+            e.HasNoKey();
+            e.ToView("session_list", "app");
         });
 
         modelBuilder.Entity<EmployeeRow>(e =>

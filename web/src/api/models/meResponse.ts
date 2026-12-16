@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { MeActedBy } from './meActedBy';
+import type { MeEmployee } from './meEmployee';
 
 export interface MeResponse {
   /** @pattern ^-?(?:0|[1-9]\d*)$ */
@@ -15,5 +16,6 @@ export interface MeResponse {
   mustChangePassword: boolean;
   capabilities: string[];
   hasPeople: boolean;
-  actedBy?: null | MeActedBy;
+  actedBy: null | MeActedBy;
+  person: null | MeEmployee;
 }

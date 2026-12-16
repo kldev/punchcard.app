@@ -197,5 +197,14 @@ public static class ApiEndpoints
 
         /// <summary>An owner acts as another account: POST starts, DELETE returns to oneself.</summary>
         public const string ActAs = Base + "/auth/act-as";
+
+        /// <summary>The signed-in person's own open sessions; DELETE one by id signs that browser out.</summary>
+        public const string MySessions = Base + "/my/sessions";
+        public const string MySession = Base + "/my/sessions/{id:long}";
+
+        public static string MySessionOf(long id) => $"{Base}/my/sessions/{id}";
+
+        /// <summary>The signed-in person's own sign-in attempts.</summary>
+        public const string MySignIns = Base + "/my/sign-ins";
     }
 }

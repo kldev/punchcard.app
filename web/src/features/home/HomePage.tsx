@@ -42,7 +42,7 @@ export function HomePage() {
 
   return (
     <div className="space-y-5">
-      <HomeHero username={me.username} today={today} hour={hour} summary={summary || 'Nothing waits for you today.'} records={records} />
+      <HomeHero name={me.person?.name ?? me.username} today={today} hour={hour} summary={summary || 'Nothing waits for you today.'} records={records} />
       <div className="grid gap-5 xl:grid-cols-3">
         {records && (
           <div className="space-y-5 xl:col-span-2">

@@ -109,12 +109,14 @@ Reports are reads: the API checks their rules.
 | 51306  | the API (`RequireSignedIn`), before the handler | Change the temporary password first. | 403  |
 | 51307  | `app.session_act_as` (`ActAs`) | Nobody acts as themself. | 403 |
 | 51308  | the API only (`ChangePassword`) | Acting as somebody, nobody changes their password. | 403 |
+| 51309  | the API only (`EndMySession`) | Acting as somebody, nobody ends sessions. | 403 |
 | 51401  | `app.project_rename`, `app.project_dates_change`, `app.project_planned_hours_change`, `app.project_status_change`, `app.assignment_create`; the API (`GetProject`, and a route code no project can have) | The project does not exist. | 404  |
 | 51402  | `app.assignment_dates_change`, `app.assignment_delete`; the API (`GetAssignment`) | The assignment does not exist. | 404  |
 | 51403  | `app.month_act` (approve, return, reopen), `app.month_comment_add`, the API (`GetMonth`): a month without hours, or of a person one does not supervise without the manager or owner role | The month does not exist, or you may not see it. | 404  |
 | 51404  | `app.accounts_create`, `app.assignment_create`, `app.hours_week_save`, `app.month_act`, `app.month_comment_add` (an account without an employee), `app.employee_rename`, `app.employee_employment_change`, `app.employee_supervisor_change`; the API (`GetEmployee`) | The employee does not exist.     | 404  |
 | 51405  | `app.session_act_as`, `app.account_role_add`, `app.account_role_remove`, `app.account_status_change`, `app.account_password_reset`, `app.account_password_change`; the API (`ListSignIns`, `ResetPassword`, `ChangePassword`) | The account does not exist.      | 404  |
 | 51406  | `app.employee_create`, `app.employee_supervisor_change` | The supervisor does not exist.   | 404  |
+| 51407  | `app.session_end_own` (`EndMySession`) | The session does not exist.      | 404  |
 
 ## Conflicts (519xx)
 

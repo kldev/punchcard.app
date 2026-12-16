@@ -60,3 +60,12 @@ export function parseHours(text: string): ParsedHours {
   if (minutes > 24 * 60) return { ok: false, reason: 'A day has at most 24 hours.' }
   return { ok: true, minutes }
 }
+
+/** Two initials of a name or a username: "Anna Nowak" and "anna.nowak" both give "AN". */
+export const initialsOf = (name: string) =>
+  name
+    .split(/[\s.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join('')

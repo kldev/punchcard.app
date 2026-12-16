@@ -27,9 +27,12 @@ import type {
 import type {
   ActAsRequest,
   ChangePasswordRequest,
+  IReadOnlyListOfListMySessionsResponse,
+  ListMySignInsParams,
   MeResponse,
   SignInRequest,
-  SignInResponse
+  SignInResponse,
+  SliceResponseOfListSignInsResponse
 } from '../../models';
 
 import { apiFetch } from '../../mutator';
@@ -530,3 +533,283 @@ export const useEndActAs = <TError = unknown,
       > => {
       return useMutation(getEndActAsMutationOptions(options), queryClient);
     }
+    export const getListMySessionsUrl = () => {
+
+
+
+
+  return `/api/my/sessions`
+}
+
+/**
+ * @summary Get my open sessions
+ */
+export const listMySessions = async ( options?: Parameters<typeof apiFetch>[1]): Promise<IReadOnlyListOfListMySessionsResponse> => {
+
+  return apiFetch<IReadOnlyListOfListMySessionsResponse>(getListMySessionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMySessionsQueryKey = () => {
+    const queryKey = [
+    `/api/my/sessions`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listMySessions>>, unknown>;
+    }
+
+
+export const getListMySessionsQueryOptions = <TData = Awaited<ReturnType<typeof listMySessions>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMySessions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMySessionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMySessions>>> = ({ signal }) => listMySessions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMySessions>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMySessions>>, TError> }
+}
+
+export type ListMySessionsQueryResult = NonNullable<Awaited<ReturnType<typeof listMySessions>>>
+export type ListMySessionsQueryError = unknown
+
+
+/** @summary Get my open sessions */
+export function useListMySessions<TData = Awaited<ReturnType<typeof listMySessions>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMySessions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMySessions>>,
+          TError,
+          Awaited<ReturnType<typeof listMySessions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMySessions>>, TError> }
+/** @summary Get my open sessions */
+export function useListMySessions<TData = Awaited<ReturnType<typeof listMySessions>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMySessions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMySessions>>,
+          TError,
+          Awaited<ReturnType<typeof listMySessions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMySessions>>, TError> }
+/** @summary Get my open sessions */
+export function useListMySessions<TData = Awaited<ReturnType<typeof listMySessions>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMySessions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMySessions>>, TError> }
+/** @summary Get my open sessions */
+export function useListMySessions<TData = Awaited<ReturnType<typeof listMySessions>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMySessions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMySessions>>, TError> } {
+
+  const queryOptions = getListMySessionsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMySessions>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getEndMySessionUrl = (id: number,) => {
+
+
+
+
+  return `/api/my/sessions/${id}`
+}
+
+/**
+ * @summary End one of my sessions
+ */
+export const endMySession = async (id: number, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getEndMySessionUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getEndMySessionMutationKey = () => ['endMySession'] as const;
+
+export const getEndMySessionMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endMySession>>, TError,EndMySessionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof endMySession>>, TError,EndMySessionMutationVariables, TContext> => {
+
+const mutationKey = getEndMySessionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof endMySession>>, EndMySessionMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  endMySession(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type EndMySessionMutationResult = NonNullable<Awaited<ReturnType<typeof endMySession>>>
+
+    export type EndMySessionMutationError = unknown
+    export type EndMySessionMutationVariables = {id: number}
+
+    /** @summary End one of my sessions */
+export const useEndMySession = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endMySession>>, TError,EndMySessionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof endMySession>>,
+        TError,
+        EndMySessionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getEndMySessionMutationOptions(options), queryClient);
+    }
+    export const getListMySignInsUrl = (params?: ListMySignInsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/my/sign-ins?${stringifiedParams}` : `/api/my/sign-ins`
+}
+
+/**
+ * @summary Get a slice of my sign-in attempts
+ */
+export const listMySignIns = async (params?: ListMySignInsParams, options?: Parameters<typeof apiFetch>[1]): Promise<SliceResponseOfListSignInsResponse> => {
+
+  return apiFetch<SliceResponseOfListSignInsResponse>(getListMySignInsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMySignInsQueryKey = (params?: ListMySignInsParams,) => {
+    const queryKey = [
+    `/api/my/sign-ins`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listMySignIns>>, unknown>;
+    }
+
+
+export const getListMySignInsQueryOptions = <TData = Awaited<ReturnType<typeof listMySignIns>>, TError = unknown>(params?: ListMySignInsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMySignIns>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMySignInsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMySignIns>>> = ({ signal }) => listMySignIns(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMySignIns>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMySignIns>>, TError> }
+}
+
+export type ListMySignInsQueryResult = NonNullable<Awaited<ReturnType<typeof listMySignIns>>>
+export type ListMySignInsQueryError = unknown
+
+
+/** @summary Get a slice of my sign-in attempts */
+export function useListMySignIns<TData = Awaited<ReturnType<typeof listMySignIns>>, TError = unknown>(
+ params: undefined |  ListMySignInsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMySignIns>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMySignIns>>,
+          TError,
+          Awaited<ReturnType<typeof listMySignIns>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMySignIns>>, TError> }
+/** @summary Get a slice of my sign-in attempts */
+export function useListMySignIns<TData = Awaited<ReturnType<typeof listMySignIns>>, TError = unknown>(
+ params?: ListMySignInsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMySignIns>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMySignIns>>,
+          TError,
+          Awaited<ReturnType<typeof listMySignIns>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMySignIns>>, TError> }
+/** @summary Get a slice of my sign-in attempts */
+export function useListMySignIns<TData = Awaited<ReturnType<typeof listMySignIns>>, TError = unknown>(
+ params?: ListMySignInsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMySignIns>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMySignIns>>, TError> }
+/** @summary Get a slice of my sign-in attempts */
+export function useListMySignIns<TData = Awaited<ReturnType<typeof listMySignIns>>, TError = unknown>(
+ params?: ListMySignInsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMySignIns>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMySignIns>>, TError> } {
+
+  const queryOptions = getListMySignInsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMySignIns>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
