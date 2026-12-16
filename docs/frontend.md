@@ -36,7 +36,9 @@ block, a temporary password for a new account or a reset) and Approvals (the wai
 entries saved since the return, Approve, Return with a comment, a comment only, several approved at once) and Projects (the list with hours and people today, a card to change and
 start, hold or close a project, assignments added, ended or deleted) and Reports (all projects as a chart or a table, one project by person and week,
 projects without people, the week of people, one's own months; each with its CSV file) and Today (this week by day and project, the last two months, what waits for a decision, one's
-projects) and My account (who one is in the company, what one may do and why, the password, sessions and sign-ins). Every other screen is an empty page with its header.
+projects) and My account (who one is in the company, what one may do and why, the password, sessions and sign-ins) and Audit (every sign-in attempt, also of an unknown username, and every change
+with who made it, the owner who acted as them and the fields an update changed; filters by result, account, table,
+person and period, `?tab=changes`). Every screen of the design is built; the notifications are not (no API).
 
 | Design screenshot | Screen | Endpoints | Missing in the API |
 |---|---|---|---|
@@ -50,7 +52,7 @@ projects) and My account (who one is in the company, what one may do and why, th
 | 13-14 projects | Projects | `GET`/`POST /api/projects`, `GET /api/projects/{code}`, `PUT .../name, dates, planned-hours, status`; `GET`/`POST /api/assignments`, `PUT /api/assignments/{id}/dates`, `DELETE /api/assignments/{id}` | - |
 | 15-17 reports | Reports | `GET /api/reports/projects`, `projects/{code}`, `projects-without-people`, `week` (each also as CSV) | the month status of each person in the week report (the design shows it; `GET /api/reports/week` has hours only) |
 | 18-20 people | People and accounts | `GET`/`POST /api/employees`, `PUT /api/employees/{id}/name, employment, supervisor`; `GET`/`POST /api/accounts`, `PUT`/`DELETE /api/accounts/{id}/roles/{role}`, `PUT /api/accounts/{id}/status`, `PUT /api/accounts/{id}/password`, `POST /api/auth/act-as` | unlocking an account locked by wrong passwords without a new password: only the temporary password (`app.account_password_reset`) clears the lock, `status` does not, so the card offers "Unlock with a new password"; the list is one slice of 100 (`hasMore` is shown) |
-| 21 audit | Audit | `GET /api/accounts/{id}/sign-ins` (per account) | sign-ins of all accounts in one list; the changes (`audit.change_log`) have no endpoint |
+| 21 audit | Audit | `GET /api/audit/sign-ins`, `GET /api/audit/changes`, `GET /api/accounts` (the account filter) | signing out (the end of a session is in `app.sessions`, not in the sign-in log, so the design's "Signed out" is left out); the values before and after a change (the list names the changed fields only); `audit.call_log` (the calls of procedures, also the refused ones) has no screen |
 | 22 notifications | The bell in the top bar | - | no notifications in the API: the bell is left out of the skeleton |
 | 23, 29-31 my account | My account | `GET /api/auth/me` (with `person`), `PUT /api/auth/password`, `GET`/`DELETE /api/my/sessions`, `GET /api/my/sign-ins`, `GET /api/my/assignments` | the Notifications tab (no notifications in the API) |
 | 24 account-menu | Account menu | `POST /api/auth/sign-out` | the design shows the full name, the page shows the username |
