@@ -1,0 +1,15 @@
+# Laid over docker-compose.yml by e2e/stack.sh (project punchcard-e2e): the same database, migrations and seed, plus
+# the API built from the working tree with the page in its wwwroot, as the Docker image runs it (Production).
+services:
+  api:
+    build:
+      context: .
+      dockerfile: src/Punchcard.Api/Dockerfile
+    environment:
+      Database__ConnectionString: "Server=mssql;Database=punchcard;User ID=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=True"
+      ASPNETCORE_HTTP_PORTS: "8080"
+    ports:
+      - "${APP_PORT:-8095}:8080"
+    depends_on:
+      seed:
+        condition: service_completed_successfully

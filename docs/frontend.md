@@ -1,0 +1,56 @@
+# The page: screens, endpoints and capabilities
+
+The page (`web/`, how to run it in [web/README.md](../web/README.md)) follows the clickable design
+`frontend-punchcard` (screenshots `docs/punchcard-screens/01..31.png` of the design repository). This file maps every
+screen of the design to the endpoints that feed it and the capability that opens it, and lists what the API does not
+give yet. Screenshots of this page: [docs/screens](screens/), saved by `yarn e2e`.
+
+## Who sees what
+
+The menu and every screen are decided by `capabilities` and `hasPeople` of `GET /api/auth/me`, never by roles
+(`web/src/app/sections.ts`, the table of capabilities in [domain-library.md](domain-library.md)). A screen a person
+may not open falls back to Today; the API refuses the same calls anyway (401/403).
+
+| Screen | Address | Visible when |
+|---|---|---|
+| Today | `/` | always |
+| My week | `/week` | `record_own_hours` |
+| My months | `/months` | `record_own_hours` |
+| Approvals | `/approvals` | `hasPeople` or `decide_without_supervisor` |
+| Projects | `/projects` | `manage_projects` or `manage_assignments` |
+| Reports | `/reports` | always (an employee reads only their own hours) |
+| People and accounts | `/people` | `manage_people` or `manage_accounts` |
+| Audit | `/audit` | `manage_accounts` |
+| My account | `/account` | always (from the account menu, not the sidebar) |
+
+Addresses are plain paths (History API, `web/src/app/router.ts`); the API answers `index.html` for each, so a copied
+link and a refresh keep the screen. Without a session the address stays and opens after sign-in.
+
+## Screens and endpoints
+
+Done in the skeleton: sign-in, the temporary password, the shell (sidebar, top bar, account menu, narrow screen) and
+the bar of an owner acting as somebody. Every other screen is an empty page with its header.
+
+| Design screenshot | Screen | Endpoints | Missing in the API |
+|---|---|---|---|
+| 01 sign-in | Sign in | `POST /api/auth/sign-in`, `GET /api/auth/me` | - |
+| 02 sign-in-locked | Locked account | `POST /api/auth/sign-in` | the API answers one 401 for every failure (by design: no hint which accounts exist), so the page cannot say "locked until 14:05"; it names the lock as a possible reason |
+| 03 first-password | Set your own password | `PUT /api/auth/password` (`currentPassword`, `newPassword`) | the password policy (`Passwords:MinLength`, `RequireLetterAndDigit`) is configuration the page cannot read: the checklist gives hints, the API's refusal is shown as it comes |
+| 04-08 week | My week | `GET`/`PUT /api/my/weeks/{day}`, `POST /api/my/months/{month}/send` | - |
+| 09 my-months | My months | `GET /api/my/months/{month}`, `send`, `take-back`, `POST /api/my/months/{month}/comments` | a list of one's own months with their status (only one month by address) |
+| 10 my-hours | Reports: my hours | `GET /api/reports/my-hours` | - |
+| 11-12 approvals | Approvals | `GET /api/months`, `GET /api/months/{employeeId}/{month}`, `approve`, `return`, `reopen`, `POST /api/months/approve`, comments | which cells changed since the return (the dialog of the design marks them) |
+| 13-14 projects | Projects | `GET`/`POST /api/projects`, `GET /api/projects/{code}`, `PUT .../name, dates, planned-hours, status`; `GET`/`POST /api/assignments`, `PUT /api/assignments/{id}/dates`, `DELETE /api/assignments/{id}` | - |
+| 15-17 reports | Reports | `GET /api/reports/projects`, `projects/{code}`, `projects-without-people`, `week` (each also as CSV) | - |
+| 18-20 people | People and accounts | `GET`/`POST /api/employees`, `PUT /api/employees/{id}/name, employment, supervisor`; `GET`/`POST /api/accounts`, `PUT`/`DELETE /api/accounts/{id}/roles/{role}`, `PUT /api/accounts/{id}/status`, `PUT /api/accounts/{id}/password` | unlocking an account locked by wrong passwords without a new password: only the temporary password (`app.account_password_reset`) clears the lock, `status` does not |
+| 21 audit | Audit | `GET /api/accounts/{id}/sign-ins` (per account) | sign-ins of all accounts in one list; the changes (`audit.change_log`) have no endpoint |
+| 22 notifications | The bell in the top bar | - | no notifications in the API: the bell is left out of the skeleton |
+| 23, 29-31 my account | My account | `GET /api/auth/me`, `PUT /api/auth/password`, `GET /api/my/assignments` | the person's name, supervisor and people (`me` gives the username only; `GET /api/employees/{id}` needs `read_people`); own sessions and ending them; own sign-ins (`/api/accounts/{id}/sign-ins` is for owners) |
+| 24 account-menu | Account menu | `POST /api/auth/sign-out` | the design shows the full name, the page shows the username |
+| 25 week-narrow | Narrow screen | - | - |
+| 26-28 today | Today | `GET /api/my/weeks/{day}`, `GET /api/my/months/{month}`, `GET /api/months`, `GET /api/my/assignments` | own months in one call (see My months); counters in the sidebar (months waiting, returned months) come from the same lists |
+
+## Acting as somebody
+
+`POST /api/auth/act-as` and its screen are a later task. The skeleton reads `actedBy` of `GET /api/auth/me`: when set,
+an amber bar over the page names both accounts and has Stop acting (`DELETE /api/auth/act-as`).

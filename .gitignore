@@ -494,3 +494,13 @@ perf/results/
 
 # Bicep written by aspire publish (src/Punchcard.AppHost); generated again from the AppHost
 infra/
+
+# The front (web/): Vite builds into the API's wwwroot; Yarn's own state; Playwright's output
+src/Punchcard.Api/wwwroot/
+**/.yarn/*
+!**/.yarn/patches
+!**/.yarn/plugins
+!**/.yarn/releases
+!**/.yarn/sdks
+!**/.yarn/versions
+playwright-report/

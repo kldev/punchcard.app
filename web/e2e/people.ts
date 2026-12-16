@@ -1,0 +1,38 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { expect, type Page } from '@playwright/test'
+
+/**
+ * People of the scenario software-house (Bogus with a fixed seed, src/Punchcard.Api/Seed/Scenarios), one per kind of
+ * menu. Their password is Seed__ScenarioPassword of docker-compose.yml, read from there so it is written in one place.
+ */
+export const people = {
+  owner: 'arkadiusz.palka',
+  manager: 'natanael.zukowska',
+  supervisor: 'wawrzyniec.kaczmarski', // an employee with people of their own, no other role
+  employee: 'elzbieta.maslowska', // nobody reports to them
+  temporary: 'teodora.biernat', // the owner gives them a temporary password in a test (the stack starts clean)
+}
+
+const compose = readFileSync(path.resolve(import.meta.dirname, '../../docker-compose.yml'), 'utf8')
+export const password = process.env.E2E_PASSWORD ?? /Seed__ScenarioPassword:\s*"([^"]+)"/.exec(compose)?.[1] ?? ''
+
+/** Every section in the menu, by its label. */
+export const menu = ['Today', 'My week', 'My months', 'Approvals', 'Projects', 'Reports', 'People and accounts', 'Audit']
+
+export async function signIn(page: Page, username: string, pass = password, at = '/') {
+  await page.goto(at)
+  await page.getByLabel('Username').fill(username)
+  await page.getByLabel('Password', { exact: true }).fill(pass)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+}
+
+/** The labels of the sidebar links. */
+export async function menuOf(page: Page) {
+  const nav = page.locator('[data-sidebar="menu-button"]')
+  await expect(nav.first()).toBeVisible()
+  return (await nav.allInnerTexts()).map((t) => t.trim())
+}
+
+export const shot = (page: Page, name: string) =>
+  page.screenshot({ path: path.resolve(import.meta.dirname, `../../docs/screens/${name}.png`), animations: 'disabled' })
