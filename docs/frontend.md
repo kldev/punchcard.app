@@ -56,7 +56,7 @@ person and period, `?tab=changes`). Every screen of the design is built; the not
 | 21 audit | Audit | `GET /api/audit/sign-ins`, `GET /api/audit/changes`, `GET /api/accounts` (the account filter) | signing out (the end of a session is in `app.sessions`, not in the sign-in log, so the design's "Signed out" is left out); the values before and after a change (the list names the changed fields only); `audit.call_log` (the calls of procedures, also the refused ones) has no screen |
 | 22 notifications | The bell in the top bar | - | no notifications in the API: the bell is left out of the skeleton |
 | 23, 29-31 my account | My account | `GET /api/auth/me` (with `person`), `PUT /api/auth/password`, `GET`/`DELETE /api/my/sessions`, `GET /api/my/sign-ins`, `GET /api/my/assignments` | the Notifications tab (no notifications in the API) |
-| 24 account-menu | Account menu | `POST /api/auth/sign-out` | the design shows the full name, the page shows the username |
+| 24 account-menu | Account menu | `GET /api/auth/me` (`person.name`), `POST /api/auth/sign-out` | - |
 | 25 week-narrow | Narrow screen | - | - |
 | 26-28 today | Today | `GET /api/my/weeks/{day}`, `GET /api/my/months`, `GET /api/months`, `GET /api/my/assignments` | who decides a month (the design names the supervisor); the counters in the sidebar, months waiting and returned months, can come from the same lists |
 

@@ -21,6 +21,7 @@ test('signing in keeps the address, signing out shows the sign-in again', async 
   await expect(page.getByRole('heading', { name: 'My months' })).toBeVisible()
   await expect(page).toHaveURL(/\/months$/)
 
+  await expect(page.getByRole('button', { name: 'Account' })).toContainText('Elżbieta Masłowska')
   await page.getByRole('button', { name: 'Account' }).click()
   await expect(page.getByText(`Signed in as ${people.employee}`)).toBeVisible()
   await shot(page, '24-account-menu')

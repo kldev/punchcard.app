@@ -11,16 +11,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { initialsOf } from '@/lib/format'
 import { navigate } from './router'
 import { useSession } from './useSession'
 
 const roleLabel: Record<string, string> = { employee: 'Employee', manager: 'Manager', owner: 'Owner' }
 
-/** The signed-in person in the top bar: their roles as text (nothing is decided by them), My account, Sign out. */
+/**
+ * The signed-in person in the top bar: their name (the username for an account without an employee, such as system),
+ * their roles as text (nothing is decided by them), My account, Sign out.
+ */
 export function AccountMenu() {
   const { me } = useSession()
   const client = useQueryClient()
   const signOut = useSignOut()
+  const name = me.person?.name ?? me.username
   const roles = me.roles.filter((r) => r !== 'employee').map((r) => roleLabel[r] ?? r)
 
   return (
@@ -30,16 +35,18 @@ export function AccountMenu() {
         className="flex items-center gap-2 rounded-md px-1.5 py-1 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Avatar className="size-8">
-          <AvatarFallback className="bg-primary text-xs text-primary-foreground">{me.username.slice(0, 2).toUpperCase()}</AvatarFallback>
+          <AvatarFallback className="bg-primary text-xs text-primary-foreground">{initialsOf(name)}</AvatarFallback>
         </Avatar>
         <span className="hidden leading-tight md:block">
-          <span className="block text-sm font-medium">{me.username}</span>
+          <span className="block text-sm font-medium">{name}</span>
           <span className="block text-xs text-muted-foreground">{roles.length ? roles.join(' · ') : 'Employee'}</span>
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Signed in as {me.username}</DropdownMenuLabel>
+          <DropdownMenuLabel>
+            Signed in as <span className="font-mono font-normal">{me.username}</span>
+          </DropdownMenuLabel>
           <DropdownMenuItem onClick={() => navigate('/account')}>
             <CircleUserIcon /> My account
           </DropdownMenuItem>
