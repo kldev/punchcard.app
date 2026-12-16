@@ -120,4 +120,16 @@ internal static class MonthTests
             )
             : "";
     }
+
+    /// <summary>The person sends their month with the version they read now; the new status and version.</summary>
+    public static async Task<MonthActions.Response> SendMonthAsync(this Person person)
+    {
+        var response = await person.Client.PostAsJsonAsync(
+            ApiEndpoints.Months.SendOf(Day),
+            new MonthActions.Request((await person.MonthAsync()).RowVersion),
+            Ct
+        );
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<MonthActions.Response>(Ct))!;
+    }
 }

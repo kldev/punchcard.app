@@ -4,7 +4,7 @@
 --comment: month_act (procedure)
 
 -- Takes an action on a month (docs/domain-library.md, Month action): the one place of the rules of the months, called
--- by a procedure for every action (app.month_send, ...), which names it in @action. @month is any day of the month.
+-- by a procedure for every action (app.month_send, app.month_take_back, ...), which names it in @action. @month is any day of the month.
 -- @row_version is the version the person saw (NULL for a month without a row: it is draft); after the call, the new one.
 -- @comment comes with the action; trimmed, empty is none.
 -- Refused, in this order:
@@ -33,7 +33,8 @@ BEGIN
     -- From, to: the flow of a month.
     DECLARE @flow TABLE (action varchar(20) NOT NULL, from_status varchar(20) NOT NULL, to_status varchar(20) NOT NULL);
     INSERT @flow (action, from_status, to_status)
-    VALUES ('send', 'draft', 'submitted'), ('send', 'returned', 'submitted');
+    VALUES ('send', 'draft', 'submitted'), ('send', 'returned', 'submitted'),
+           ('take_back', 'submitted', 'draft');
 
     IF NOT EXISTS (SELECT 1 FROM @flow WHERE action = @action)
         THROW 50009, N'There is no such month action.', 1;

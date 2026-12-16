@@ -62,7 +62,8 @@ first; the procedure checks them again.
 
 ## Months and comments (5104x)
 
-Every action on a month goes through `app.month_act`, called by the procedure of the action (`app.month_send`, ...).
+Every action on a month goes through `app.month_act`, called by the procedure of the action (`app.month_send`,
+`app.month_take_back`, ...).
 The API checks 51040, 51042 and 51044 first; the procedure checks them again.
 
 | Number | Raised by         | Pointer       | Message                              | HTTP |

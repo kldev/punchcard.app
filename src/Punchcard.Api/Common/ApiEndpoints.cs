@@ -119,6 +119,10 @@ public static class ApiEndpoints
         public const string Send = Mine + "/send";
 
         public static string SendOf(DateOnly month) => $"{MineOf(month)}/send";
+
+        public const string TakeBack = Mine + "/take-back";
+
+        public static string TakeBackOf(DateOnly month) => $"{MineOf(month)}/take-back";
     }
 
     public static class Auth
