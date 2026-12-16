@@ -3,12 +3,13 @@ using Mediator;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Punchcard.Api.Common;
 using Punchcard.Api.Persistence.Read;
+using Punchcard.Api.Security;
 
 namespace Punchcard.Api.Features.Accounts;
 
 /// <summary>
 /// GET /api/accounts?search=&amp;status=active&amp;status=blocked&amp;sort=username&amp;dir=asc&amp;page=1&amp;pageSize=25:
-/// a slice of the accounts. Needs a session; every signed-in person sees every account (no roles yet).
+/// a slice of the accounts with their sign-in state. An owner only (403, 51300): accounts are an owner's work.
 /// </summary>
 public static class ListAccounts
 {
@@ -73,6 +74,7 @@ public static class ListAccounts
     internal static void Map(RouteGroupBuilder group) =>
         group
             .MapGet(ApiEndpoints.Accounts.List, Endpoint)
+            .RequireRole(AccountRole.Owner)
             .WithName(nameof(ListAccounts))
             .WithSummary("Get a slice of accounts");
 
