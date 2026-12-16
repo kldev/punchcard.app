@@ -249,6 +249,26 @@ an action is `app.month_comment_add`.
 
 A wrong username or password gives 401 with the same message for both, so nobody can find out which usernames exist.
 
+### Notifications
+
+| No. | Rule | Where |
+|---|---|---|
+| 51408 | A person marks read or deletes only their own notifications. | procedure |
+| 51310 | Acting as another account, the owner reads its notifications but changes none. | API |
+
+The procedures of the events write the notifications in their own transaction, to an account, never to the person who
+acted (`app.notify_month`, `app.notify_assignment`):
+
+| Event | Who is told |
+|---|---|
+| a month sent, or sent again after a return | who decides: the supervisor's account; without a supervisor, every active owner but the person (`app.month_deciders`) |
+| a month approved, returned or reopened | the person, with the comment |
+| a comment without an action | the other side: written by the person, who decides; by anyone else, the person |
+| an assignment created, its dates changed, deleted | the person it is for |
+
+Taking a month back tells nobody. Nobody is told of a locked account or a project without people, and there are no
+settings of what one is told. The text is written whole when it happens; the person deletes a notification for good.
+
 ### Reports
 
 | No. | Rule | Where |

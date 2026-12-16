@@ -151,6 +151,16 @@ BEGIN
         INSERT app.month_comments (month_id, author_account_id, action, content, created_at)
         VALUES (@month_id, @user_id, @action, @comment, @now);
 
+    -- who is told (app.notify_month): a sent month to who decides, a decision to the person; take_back nobody
+    DECLARE @again bit = IIF(@status = 'returned', 1, 0);
+    EXEC app.notify_month
+        @user_id = @user_id,
+        @event = @action,
+        @employee_id = @employee_id,
+        @month = @month,
+        @comment = @comment,
+        @again = @again;
+
     SET @row_version = (SELECT row_version FROM app.months WHERE id = @month_id);
     SET @problems = NULL;
 END;

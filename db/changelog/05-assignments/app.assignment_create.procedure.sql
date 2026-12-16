@@ -49,5 +49,12 @@ BEGIN
     INSERT app.assignments (employee_id, project_id, starts_on, ends_on, changed_by)
     VALUES (@employee_id, @project_id, @starts_on, @ends_on, @user_id);
     SET @new_assignment_id = SCOPE_IDENTITY();
+    EXEC app.notify_assignment
+        @user_id = @user_id,
+        @event = 'create',
+        @employee_id = @employee_id,
+        @project_id = @project_id,
+        @starts_on = @starts_on,
+        @ends_on = @ends_on;
     SET @problems = NULL;
 END;

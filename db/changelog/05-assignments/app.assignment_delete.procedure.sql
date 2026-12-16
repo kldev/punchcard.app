@@ -39,5 +39,12 @@ BEGIN
     -- The audit of a deleted row takes changed_by from that row: first write who deletes it.
     UPDATE app.assignments SET changed_by = @user_id, changed_at = SYSUTCDATETIME() WHERE id = @assignment_id;
     DELETE app.assignments WHERE id = @assignment_id;
+    EXEC app.notify_assignment
+        @user_id = @user_id,
+        @event = 'delete',
+        @employee_id = @employee_id,
+        @project_id = @project_id,
+        @starts_on = @starts_on,
+        @ends_on = @ends_on;
     SET @problems = NULL;
 END;

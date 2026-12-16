@@ -59,4 +59,7 @@ BEGIN
     INSERT app.month_comments (month_id, author_account_id, action, content, created_at)
     VALUES (@month_id, @user_id, NULL, @comment, SYSUTCDATETIME());
     SET @comment_id = SCOPE_IDENTITY();
+
+    -- the other side is told (app.notify_month)
+    EXEC app.notify_month @user_id = @user_id, @event = 'comment', @employee_id = @employee_id, @month = @month, @comment = @comment;
 END;

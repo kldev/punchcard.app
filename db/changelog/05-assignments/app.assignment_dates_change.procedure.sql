@@ -75,5 +75,13 @@ BEGIN
       AND EXISTS (SELECT starts_on, ends_on EXCEPT SELECT @starts_on, @ends_on);
 
     SET @changed = CAST(@@ROWCOUNT AS bit);
+    IF @changed = 1
+        EXEC app.notify_assignment
+            @user_id = @user_id,
+            @event = 'dates',
+            @employee_id = @employee_id,
+            @project_id = @project_id,
+            @starts_on = @starts_on,
+            @ends_on = @ends_on;
     SET @problems = NULL;
 END;
