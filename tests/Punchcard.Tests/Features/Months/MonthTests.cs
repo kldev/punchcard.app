@@ -142,4 +142,16 @@ internal static class MonthTests
                 comment,
             }
         );
+
+    /// <summary>The person saves the hours of a day of another project they are assigned to.</summary>
+    public static async Task SaveCellAsync(this Person person, string code, decimal hours, DateOnly? day = null)
+    {
+        var on = day ?? Day;
+        var response = await person.Client.PutAsJsonAsync(
+            ApiEndpoints.Hours.WeekOf(on),
+            new SaveWeek.Request([new SaveWeek.CellInput(code, on, hours)]),
+            Ct
+        );
+        response.EnsureSuccessStatusCode();
+    }
 }

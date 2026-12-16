@@ -504,6 +504,16 @@ The report shows what was worked. It does not say what is missing, because the s
 
 Each report takes a period: week, month or any dates. Each can be downloaded as a CSV file.
 
+What the reports count:
+
+- **Hours** are those whose day is in the period, of every status; approved are those of an approved month.
+- **All projects** lists every project that runs on a day of the period, or has hours in it.
+- **Used part of the plan** is the hours of the period ÷ the planned hours, whole percent.
+- **Projects without people** are active and planned projects of the period that nobody is assigned to on any day of
+  it. *Since when* is the day after the last assignment ended, or the start of the project; *the last person* is the
+  one on that assignment.
+- **Week** shows a supervisor only the people who report to them now. Their own hours are in **My hours**.
+
 > **A trap:** an employee sees only their own hours. If the project report were limited to what a person may see, an
 > employee would get a sum of only their own hours looking like the sum of the whole project. Project reports are therefore only for people who see
 > everyone's hours, and the others get **My hours**.
