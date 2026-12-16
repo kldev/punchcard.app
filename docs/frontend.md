@@ -36,7 +36,7 @@ block, a temporary password for a new account or a reset) and Approvals (the wai
 entries saved since the return, Approve, Return with a comment, a comment only, several approved at once) and Projects (the list with hours and people today, a card to change and
 start, hold or close a project, assignments added, ended or deleted) and Reports (all projects as a chart or a table, one project by person and week,
 projects without people, the week of people, one's own months; each with its CSV file) and Today (this week by day and project, the last two months, what waits for a decision, one's
-projects). Every other screen is an empty page with its header.
+projects) and My account (who one is in the company, what one may do and why, the password, sessions and sign-ins). Every other screen is an empty page with its header.
 
 | Design screenshot | Screen | Endpoints | Missing in the API |
 |---|---|---|---|
@@ -52,10 +52,10 @@ projects). Every other screen is an empty page with its header.
 | 18-20 people | People and accounts | `GET`/`POST /api/employees`, `PUT /api/employees/{id}/name, employment, supervisor`; `GET`/`POST /api/accounts`, `PUT`/`DELETE /api/accounts/{id}/roles/{role}`, `PUT /api/accounts/{id}/status`, `PUT /api/accounts/{id}/password` | unlocking an account locked by wrong passwords without a new password: only the temporary password (`app.account_password_reset`) clears the lock, `status` does not, so the card offers "Unlock with a new password"; the list is one slice of 100 (`hasMore` is shown) |
 | 21 audit | Audit | `GET /api/accounts/{id}/sign-ins` (per account) | sign-ins of all accounts in one list; the changes (`audit.change_log`) have no endpoint |
 | 22 notifications | The bell in the top bar | - | no notifications in the API: the bell is left out of the skeleton |
-| 23, 29-31 my account | My account | `GET /api/auth/me`, `PUT /api/auth/password`, `GET /api/my/assignments` | the person's name, supervisor and people (`me` gives the username only; `GET /api/employees/{id}` needs `read_people`); own sessions and ending them; own sign-ins (`/api/accounts/{id}/sign-ins` is for owners) |
+| 23, 29-31 my account | My account | `GET /api/auth/me` (with `person`), `PUT /api/auth/password`, `GET`/`DELETE /api/my/sessions`, `GET /api/my/sign-ins`, `GET /api/my/assignments` | the Notifications tab (no notifications in the API) |
 | 24 account-menu | Account menu | `POST /api/auth/sign-out` | the design shows the full name, the page shows the username |
 | 25 week-narrow | Narrow screen | - | - |
-| 26-28 today | Today | `GET /api/my/weeks/{day}`, `GET /api/my/months`, `GET /api/months`, `GET /api/my/assignments` | the person's name for the greeting (`me` has the username only) and who decides a month (the design names the supervisor); the counters in the sidebar, months waiting and returned months, can come from the same lists |
+| 26-28 today | Today | `GET /api/my/weeks/{day}`, `GET /api/my/months`, `GET /api/months`, `GET /api/my/assignments` | who decides a month (the design names the supervisor); the counters in the sidebar, months waiting and returned months, can come from the same lists |
 
 ## Acting as somebody
 
