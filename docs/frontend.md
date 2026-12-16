@@ -34,7 +34,8 @@ back) and My week (the hours sheet: typing like a spreadsheet, Undo, Save all at
 closed cells, Send) and People and accounts (people with their accounts, a card to change the employee, roles,
 block, a temporary password for a new account or a reset) and Approvals (the waiting months, a month read-only with the
 entries saved since the return, Approve, Return with a comment, a comment only, several approved at once) and Projects (the list with hours and people today, a card to change and
-start, hold or close a project, assignments added, ended or deleted). Every other screen is an empty page with its header.
+start, hold or close a project, assignments added, ended or deleted) and Reports (all projects as a chart or a table, one project by person and week,
+projects without people, the week of people, one's own months; each with its CSV file). Every other screen is an empty page with its header.
 
 | Design screenshot | Screen | Endpoints | Missing in the API |
 |---|---|---|---|
@@ -46,7 +47,7 @@ start, hold or close a project, assignments added, ended or deleted). Every othe
 | 10 my-hours | Reports: my hours | `GET /api/reports/my-hours` | - |
 | 11-12 approvals | Approvals | `GET /api/months`, `GET /api/months/{employeeId}/{month}`, `approve`, `return`, `reopen`, `POST /api/months/approve`, comments | the number a cell had before the return (`GetMonth` marks the entries saved since, not what they replaced); decided months: `GET /api/months` lists only the waiting ones, so the owner's Reopen has no screen yet |
 | 13-14 projects | Projects | `GET`/`POST /api/projects`, `GET /api/projects/{code}`, `PUT .../name, dates, planned-hours, status`; `GET`/`POST /api/assignments`, `PUT /api/assignments/{id}/dates`, `DELETE /api/assignments/{id}` | - |
-| 15-17 reports | Reports | `GET /api/reports/projects`, `projects/{code}`, `projects-without-people`, `week` (each also as CSV) | - |
+| 15-17 reports | Reports | `GET /api/reports/projects`, `projects/{code}`, `projects-without-people`, `week` (each also as CSV) | the month status of each person in the week report (the design shows it; `GET /api/reports/week` has hours only) |
 | 18-20 people | People and accounts | `GET`/`POST /api/employees`, `PUT /api/employees/{id}/name, employment, supervisor`; `GET`/`POST /api/accounts`, `PUT`/`DELETE /api/accounts/{id}/roles/{role}`, `PUT /api/accounts/{id}/status`, `PUT /api/accounts/{id}/password` | unlocking an account locked by wrong passwords without a new password: only the temporary password (`app.account_password_reset`) clears the lock, `status` does not, so the card offers "Unlock with a new password"; the list is one slice of 100 (`hasMore` is shown) |
 | 21 audit | Audit | `GET /api/accounts/{id}/sign-ins` (per account) | sign-ins of all accounts in one list; the changes (`audit.change_log`) have no endpoint |
 | 22 notifications | The bell in the top bar | - | no notifications in the API: the bell is left out of the skeleton |
