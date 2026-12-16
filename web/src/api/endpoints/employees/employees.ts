@@ -32,7 +32,9 @@ import type {
   ListEmployeesParams,
   ListEmployeesResponse,
   RenameEmployeeRequest,
-  SliceResponseOfListEmployeesResponse
+  SliceResponseOfListEmployeesResponse,
+  SuggestEmployeesParams,
+  Suggestion
 } from '../../models';
 
 import { apiFetch } from '../../mutator';
@@ -256,7 +258,115 @@ export const useCreateEmployee = <TError = unknown,
       > => {
       return useMutation(getCreateEmployeeMutationOptions(options), queryClient);
     }
-    export const getGetEmployeeUrl = (id: number,) => {
+    export const getSuggestEmployeesUrl = (params?: SuggestEmployeesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/employees/suggestions?${stringifiedParams}` : `/api/employees/suggestions`
+}
+
+/**
+ * @summary Suggest employees for a search field
+ */
+export const suggestEmployees = async (params?: SuggestEmployeesParams, options?: Parameters<typeof apiFetch>[1]): Promise<Suggestion[]> => {
+
+  return apiFetch<Suggestion[]>(getSuggestEmployeesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSuggestEmployeesQueryKey = (params?: SuggestEmployeesParams,) => {
+    const queryKey = [
+    `/api/employees/suggestions`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof suggestEmployees>>, unknown>;
+    }
+
+
+export const getSuggestEmployeesQueryOptions = <TData = Awaited<ReturnType<typeof suggestEmployees>>, TError = unknown>(params?: SuggestEmployeesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestEmployees>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSuggestEmployeesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof suggestEmployees>>> = ({ signal }) => suggestEmployees(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof suggestEmployees>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof suggestEmployees>>, TError> }
+}
+
+export type SuggestEmployeesQueryResult = NonNullable<Awaited<ReturnType<typeof suggestEmployees>>>
+export type SuggestEmployeesQueryError = unknown
+
+
+/** @summary Suggest employees for a search field */
+export function useSuggestEmployees<TData = Awaited<ReturnType<typeof suggestEmployees>>, TError = unknown>(
+ params: undefined |  SuggestEmployeesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestEmployees>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof suggestEmployees>>,
+          TError,
+          Awaited<ReturnType<typeof suggestEmployees>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof suggestEmployees>>, TError> }
+/** @summary Suggest employees for a search field */
+export function useSuggestEmployees<TData = Awaited<ReturnType<typeof suggestEmployees>>, TError = unknown>(
+ params?: SuggestEmployeesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestEmployees>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof suggestEmployees>>,
+          TError,
+          Awaited<ReturnType<typeof suggestEmployees>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof suggestEmployees>>, TError> }
+/** @summary Suggest employees for a search field */
+export function useSuggestEmployees<TData = Awaited<ReturnType<typeof suggestEmployees>>, TError = unknown>(
+ params?: SuggestEmployeesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestEmployees>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof suggestEmployees>>, TError> }
+/** @summary Suggest employees for a search field */
+export function useSuggestEmployees<TData = Awaited<ReturnType<typeof suggestEmployees>>, TError = unknown>(
+ params?: SuggestEmployeesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof suggestEmployees>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof suggestEmployees>>, TError> } {
+
+  const queryOptions = getSuggestEmployeesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof suggestEmployees>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getGetEmployeeUrl = (id: number,) => {
 
 
 
