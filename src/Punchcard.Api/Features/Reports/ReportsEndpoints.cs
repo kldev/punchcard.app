@@ -15,5 +15,6 @@ public sealed class ReportsEndpoints : IEndpointGroup
 
         MyHours.Map(group);
         AllProjects.Map(group);
+        ProjectHours.Map(group);
     }
 }
