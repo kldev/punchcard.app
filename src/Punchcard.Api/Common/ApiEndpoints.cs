@@ -146,6 +146,16 @@ public static class ApiEndpoints
         public const string Reopen = One + "/reopen";
 
         public static string ReopenOf(long employeeId, DateOnly month) => $"{OneOf(employeeId, month)}/reopen";
+
+        /// <summary>A comment without an action on a month of a person.</summary>
+        public const string Comments = One + "/comments";
+
+        public static string CommentsOf(long employeeId, DateOnly month) => $"{OneOf(employeeId, month)}/comments";
+
+        /// <summary>A comment without an action on one's own month.</summary>
+        public const string MyComments = Mine + "/comments";
+
+        public static string MyCommentsOf(DateOnly month) => $"{MineOf(month)}/comments";
     }
 
     /// <summary>Reports: each takes ?from=&amp;to= (a period) and &amp;format=csv for a file.</summary>

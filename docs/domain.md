@@ -274,7 +274,10 @@ Says **who may record hours on what, and when**.
 - **Month** is the approval of one person's hours: `Draft` → `Submitted` → `Approved` or `Returned`. It covers **all
   projects** of the person at once. It starts with the first line of that month.
 - **Comment** belongs to a month and comes with an action, written with the status in one transaction. Returning and
-  reopening require one, the other actions do not. Its author is an account. A comment without an action comes later.
+  reopening require one, the other actions do not. Its author is an account. A comment may also come alone, without
+  an action, in any status: a question of the supervisor, an answer of the person. The person writes one on their own
+  month, and whoever may read a month on it (`POST /api/my/months/{month}/comments`,
+  `POST /api/months/{employeeId}/{month}/comments`).
 - After a return the supervisor sees exactly the lines written since then, so they do not check the whole month again.
 - **Who decides** is the current supervisor of the person, or an owner for people without one; a new supervisor takes
   over the months sent before. Who **reads** a month of another person: the current supervisor, a manager and an owner;
