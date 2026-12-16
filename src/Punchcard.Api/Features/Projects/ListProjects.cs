@@ -10,7 +10,8 @@ namespace Punchcard.Api.Features.Projects;
 /// <summary>
 /// GET /api/projects?search=&amp;status=active&amp;status=planned&amp;page=1&amp;pageSize=25: a slice of projects by code.
 /// A manager and an owner run projects (docs/domain.md, Who may do what); anyone else gets 403 (51300). Projects
-/// without people are listed as any other.
+/// without people are listed as any other. Each with its hours so far, of everybody, and how many people are assigned
+/// today.
 /// </summary>
 public static class ListProjects
 {
@@ -47,7 +48,9 @@ public static class ListProjects
         string Status,
         DateOnly StartsOn,
         DateOnly? EndsOn,
-        decimal? PlannedHours
+        decimal? PlannedHours,
+        decimal Hours,
+        int PeopleNow
     );
 
     public sealed record Query(string? Search, IReadOnlyList<string> Statuses, int? Page, int? PageSize)
@@ -95,7 +98,9 @@ public static class ListProjects
                     p.Status,
                     p.StartsOn,
                     p.EndsOn,
-                    p.PlannedMinutes == null ? null : p.PlannedMinutes / 60m
+                    p.PlannedMinutes == null ? null : p.PlannedMinutes / 60m,
+                    p.Minutes / 60m,
+                    p.PeopleNow
                 ))
                 .ToSliceAsync(query.Page, query.PageSize, ct);
         }

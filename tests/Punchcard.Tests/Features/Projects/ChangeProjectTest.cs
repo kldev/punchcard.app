@@ -44,7 +44,7 @@ public sealed class ChangeProjectTest(ApiFactory api)
 
         Assert.All(responses, r => Assert.Equal(HttpStatusCode.NoContent, r.StatusCode));
         Assert.Equal(
-            new ListProjects.Response(code, "Mobile app", ProjectStatus.Planned, StartsOn, endsOn, 900m),
+            new ListProjects.Response(code, "Mobile app", ProjectStatus.Planned, StartsOn, endsOn, 900m, 0, 0),
             await GetAsync(client, code)
         );
         Assert.Equal(3, await api.UpdatesAsync(code));

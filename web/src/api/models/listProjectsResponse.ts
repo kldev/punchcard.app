@@ -18,4 +18,8 @@ export interface ListProjectsResponse {
      * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
      */
   plannedHours: number | string | null;
+  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
+  hours: number | string;
+  /** @pattern ^-?(?:0|[1-9]\d*)$ */
+  peopleNow: number | string;
 }

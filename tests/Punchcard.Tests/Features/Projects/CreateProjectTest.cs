@@ -40,7 +40,9 @@ public sealed class CreateProjectTest(ApiFactory api)
                 ProjectStatus.Planned,
                 StartsOn,
                 new(2026, 12, 18),
-                7.5m
+                7.5m,
+                0,
+                0
             ),
             created
         );

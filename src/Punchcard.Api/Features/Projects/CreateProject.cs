@@ -66,7 +66,9 @@ public static class CreateProject
                 ProjectStatus.Planned,
                 command.StartsOn,
                 command.EndsOn,
-                PlannedHours.FromMinutes(minutes)
+                PlannedHours.FromMinutes(minutes),
+                0,
+                0
             );
         }
     }
