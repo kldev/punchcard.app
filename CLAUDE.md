@@ -10,6 +10,7 @@ them before adding a rule, and use their error numbers.
 
 Recipes, read the one that fits before starting such a task: [a write operation](docs/dev/write-operation.md),
 [a read](docs/dev/read-operation.md), [changing the database](docs/dev/database-changes.md), [tests](docs/dev/testing.md).
+The [SQL Server guide](docs/guide/README.md) explains them with examples, for a developer new to the repository.
 
 ## Commands
 
