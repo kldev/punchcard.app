@@ -7,7 +7,8 @@ import { useSession } from './useSession'
 
 /**
  * An owner acting as somebody (GET /api/auth/me gives actedBy): an amber band over the whole page, so nobody forgets
- * whose hours they type. Starting to act is a later task; ending it is here, or the owner could not get back.
+ * whose hours they type. Acting starts on the card of an account in People (features/people/ActAsButton.tsx); it
+ * ends here.
  */
 export function ActingBar() {
   const { me } = useSession()

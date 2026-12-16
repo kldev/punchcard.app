@@ -28,8 +28,8 @@ link and a refresh keep the screen. Without a session the address stays and open
 
 ## Screens and endpoints
 
-Done: sign-in, the temporary password, the shell (sidebar, top bar, account menu, narrow screen), the bar of an owner
-acting as somebody, My months (list, the month with its hours by week and conversation, Send with a comment, Take
+Done: sign-in, the temporary password, the shell (sidebar, top bar, account menu, narrow screen), an owner
+acting as somebody (started from People, ended in the bar), My months (list, the month with its hours by week and conversation, Send with a comment, Take
 back) and My week (the hours sheet: typing like a spreadsheet, Undo, Save all at once, conflicts with another tab,
 closed cells, Send) and People and accounts (people with their accounts, a card to change the employee, roles,
 block, a temporary password for a new account or a reset) and Approvals (the waiting months, a month read-only with the
@@ -49,7 +49,7 @@ projects) and My account (who one is in the company, what one may do and why, th
 | 11-12 approvals | Approvals | `GET /api/months`, `GET /api/months/{employeeId}/{month}`, `approve`, `return`, `reopen`, `POST /api/months/approve`, comments | the number a cell had before the return (`GetMonth` marks the entries saved since, not what they replaced); decided months: `GET /api/months` lists only the waiting ones, so the owner's Reopen has no screen yet |
 | 13-14 projects | Projects | `GET`/`POST /api/projects`, `GET /api/projects/{code}`, `PUT .../name, dates, planned-hours, status`; `GET`/`POST /api/assignments`, `PUT /api/assignments/{id}/dates`, `DELETE /api/assignments/{id}` | - |
 | 15-17 reports | Reports | `GET /api/reports/projects`, `projects/{code}`, `projects-without-people`, `week` (each also as CSV) | the month status of each person in the week report (the design shows it; `GET /api/reports/week` has hours only) |
-| 18-20 people | People and accounts | `GET`/`POST /api/employees`, `PUT /api/employees/{id}/name, employment, supervisor`; `GET`/`POST /api/accounts`, `PUT`/`DELETE /api/accounts/{id}/roles/{role}`, `PUT /api/accounts/{id}/status`, `PUT /api/accounts/{id}/password` | unlocking an account locked by wrong passwords without a new password: only the temporary password (`app.account_password_reset`) clears the lock, `status` does not, so the card offers "Unlock with a new password"; the list is one slice of 100 (`hasMore` is shown) |
+| 18-20 people | People and accounts | `GET`/`POST /api/employees`, `PUT /api/employees/{id}/name, employment, supervisor`; `GET`/`POST /api/accounts`, `PUT`/`DELETE /api/accounts/{id}/roles/{role}`, `PUT /api/accounts/{id}/status`, `PUT /api/accounts/{id}/password`, `POST /api/auth/act-as` | unlocking an account locked by wrong passwords without a new password: only the temporary password (`app.account_password_reset`) clears the lock, `status` does not, so the card offers "Unlock with a new password"; the list is one slice of 100 (`hasMore` is shown) |
 | 21 audit | Audit | `GET /api/accounts/{id}/sign-ins` (per account) | sign-ins of all accounts in one list; the changes (`audit.change_log`) have no endpoint |
 | 22 notifications | The bell in the top bar | - | no notifications in the API: the bell is left out of the skeleton |
 | 23, 29-31 my account | My account | `GET /api/auth/me` (with `person`), `PUT /api/auth/password`, `GET`/`DELETE /api/my/sessions`, `GET /api/my/sign-ins`, `GET /api/my/assignments` | the Notifications tab (no notifications in the API) |
@@ -59,5 +59,8 @@ projects) and My account (who one is in the company, what one may do and why, th
 
 ## Acting as somebody
 
-`POST /api/auth/act-as` and its screen are a later task. The skeleton reads `actedBy` of `GET /api/auth/me`: when set,
-an amber bar over the page names both accounts and has Stop acting (`DELETE /api/auth/act-as`).
+An owner (`act_as_employee`) starts on the card of an account in People and accounts: Act as, a question that names
+the person and says every change is recorded under both names, then `POST /api/auth/act-as`. The page reads every query
+again and opens Today as that account, with its capabilities and menu. The button is not on one's own account, nor
+while the session already acts as somebody. `actedBy` of `GET /api/auth/me` set: an amber bar over the page names both
+accounts and has Stop acting (`DELETE /api/auth/act-as`), which brings the owner back.

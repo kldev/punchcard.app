@@ -64,6 +64,7 @@ function PersonCard({ person, people, meId, owners, now, onClose, onPassword }: 
             {account ? (
               <AccountPanel
                 account={account}
+                name={person.employee.name}
                 own={String(account.id) === meId}
                 lastOwner={account.roles.includes('owner') && account.status === 'active' && owners <= 1}
                 roles={form.roles ?? account.roles}
