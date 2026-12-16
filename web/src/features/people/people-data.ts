@@ -1,50 +1,50 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useListAccounts } from '@/api/endpoints/accounts/accounts'
-import { useListEmployees } from '@/api/endpoints/employees/employees'
+import { getListPeopleQueryKey, listPeople, usePeopleSummary } from '@/api/endpoints/people/people'
 import type { ListAccountsResponse, ListEmployeesResponse } from '@/api/models'
+import { useSlices } from '@/hooks/use-slices'
 
 export const roles = ['employee', 'manager', 'owner'] as const
 export type Role = (typeof roles)[number]
 
 export const roleLabel: Record<Role, string> = { employee: 'Employee', manager: 'Manager', owner: 'Owner' }
 
-/** A person of the company with their account, if they have one. */
+/** A person of the company with their account, if they have one (GET /api/people). */
 export interface Person {
   employee: ListEmployeesResponse
-  account: ListAccountsResponse | undefined
+  account: ListAccountsResponse | null
 }
 
-/** The whole list is one slice of 100: the company is small; HasMore says when it is not. */
-const all = { PageSize: 100 }
+const pageSize = 50
 
 /**
- * Employees (GET /api/employees) and accounts (GET /api/accounts) joined by the account's employee. The system account
- * has no employee and is not shown.
+ * People with their accounts (GET /api/people), by name, 50 at a time with "Load more"; [search] (part of the name or
+ * the username) is asked of the API, so anybody can be found whatever was loaded. The counts of everybody come from
+ * GET /api/people/summary: how many, how many need attention, how many active owners.
  */
-export function usePeople() {
-  const employees = useListEmployees(all)
-  const accounts = useListAccounts(all)
-  const byEmployee = new Map((accounts.data?.content ?? []).filter((a) => a.employeeId !== null).map((a) => [String(a.employeeId), a]))
-  const people: Person[] = (employees.data?.content ?? []).map((e) => ({ employee: e, account: byEmployee.get(String(e.id)) }))
-  const owners = (accounts.data?.content ?? []).filter((a) => a.status === 'active' && a.roles.includes('owner')).length
+export function usePeople(search: string) {
+  const params = { Search: search || undefined, PageSize: pageSize }
+  const list = useSlices(getListPeopleQueryKey(params), (page, signal) => listPeople({ ...params, Page: page }, { signal }))
+  const summary = usePeopleSummary()
   return {
-    people,
-    owners,
-    isPending: employees.isPending || accounts.isPending,
-    error: employees.error ?? accounts.error,
-    hasMore: Boolean(employees.data?.hasMore || accounts.data?.hasMore),
-    retry: () => void Promise.all([employees.refetch(), accounts.refetch()]),
+    people: list.rows as Person[],
+    summary: summary.data,
+    isPending: list.isPending,
+    error: list.error ?? summary.error,
+    hasMore: Boolean(list.hasNextPage),
+    loadMore: () => void list.fetchNextPage(),
+    loadingMore: list.isFetchingNextPage,
+    retry: () => void Promise.all([list.refetch(), summary.refetch()]),
   }
 }
 
-/** After a change: employees, accounts and sign-ins read again. */
+/** After a change: people, employees, accounts and sign-ins read again. */
 export function usePeopleChanged() {
   const client = useQueryClient()
-  return () => client.invalidateQueries({ predicate: (q) => /^\/api\/(employees|accounts)/.test(String(q.queryKey[0])) })
+  return () => client.invalidateQueries({ predicate: (q) => /^\/api\/(employees|accounts|people)/.test(String(q.queryKey[0])) })
 }
 
 /** The account is locked after wrong passwords now (lockedUntil is UTC without a zone). */
-export const lockedNow = (account: ListAccountsResponse | undefined, now: number) =>
+export const lockedNow = (account: ListAccountsResponse | null | undefined, now: number) =>
   Boolean(account?.lockedUntil && Date.parse(`${account.lockedUntil}Z`) > now)
 
 /**

@@ -37,3 +37,15 @@ export async function menuOf(page: Page) {
 
 export const shot = (page: Page, name: string) =>
   page.screenshot({ path: path.resolve(import.meta.dirname, `../../docs/screens/${name}.png`), animations: 'disabled' })
+
+/** The counter next to a section of the menu (nothing when zero). */
+export const counterOf = (page: Page, label: string) =>
+  page.locator('[data-sidebar="menu-item"]', { has: page.getByRole('link', { name: label, exact: true }) }).locator('[data-sidebar="menu-badge"]')
+
+/** On People: searches the username (the API answers after a moment) and opens the one row found. */
+export async function openPerson(page: Page, username: string) {
+  await page.getByLabel('Search people').fill(username)
+  const rows = page.getByRole('row', { name: /: open$/ })
+  await expect(rows).toHaveCount(1)
+  await rows.click()
+}

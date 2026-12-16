@@ -11,6 +11,7 @@ public sealed class EmployeesEndpoints : IEndpointGroup
         var group = app.MapGroup("").WithTags("Employees").RequireSignedIn();
 
         ListEmployees.Map(group);
+        SuggestEmployees.Map(group);
         GetEmployee.Map(group);
         CreateEmployee.Map(group);
         RenameEmployee.Map(group);

@@ -36,6 +36,9 @@ public static class ApiEndpoints
         public const string Create = Base + "/employees";
         public const string List = Base + "/employees";
 
+        /// <summary>Suggestions of a search field: the first <see cref="Suggestions.Top"/> by name.</summary>
+        public const string Suggestions = Base + "/employees/suggestions";
+
         public const string One = Base + "/employees/{id:long}";
 
         public static string OneOf(long id) => $"{Base}/employees/{id}";
@@ -184,6 +187,13 @@ public static class ApiEndpoints
         /// <summary>The query string of a period, and of a CSV file when asked.</summary>
         public static string Period(DateOnly from, DateOnly to, bool csv = false) =>
             $"?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}{(csv ? "&format=csv" : "")}";
+    }
+
+    /// <summary>People and accounts together, for the People screen (an owner).</summary>
+    public static class People
+    {
+        public const string List = Base + "/people";
+        public const string Summary = Base + "/people/summary";
     }
 
     /// <summary>The audit, read only: every sign-in attempt and every change of an audited table (an owner).</summary>

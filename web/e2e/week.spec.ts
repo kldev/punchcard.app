@@ -77,3 +77,41 @@ test('leaving a week with changes asks first; a week of an approved month is clo
   await expect(page.getByRole('grid')).toBeVisible()
   await expect(page.locator('input[data-cell]')).toHaveCount(0)
 })
+
+test('a note of a cell: Shift+Enter, Undo, saved with the hours and kept after a reload', async ({ page }) => {
+  await signIn(page, who, undefined, '/week')
+  const cell = firstCell(page)
+  await cell.fill(other(await cell.inputValue())) // hours in the cell: a cell without hours keeps no note
+  const note = `Reviewed the release, ${Date.now()}`
+
+  await cell.press('Shift+Enter')
+  const popover = page.getByRole('dialog').filter({ hasText: 'Note' })
+  const field = popover.getByLabel('Note')
+  await expect(field).toHaveAttribute('maxlength', '500')
+  await field.fill('x'.repeat(501))
+  expect((await field.inputValue()).length).toBeLessThanOrEqual(500) // longer is refused (51003)
+  await field.fill(note)
+  await shot(page, '08-week-note')
+  await popover.getByRole('button', { name: 'Done' }).click()
+  await expect(cell).toBeFocused() // the focus is back in the cell
+  await expect(cell.locator('xpath=..')).toHaveAttribute('title', note)
+
+  // Undo takes the note back first, like a typed number
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(cell.locator('xpath=..')).not.toHaveAttribute('title', note)
+  await cell.press('Shift+Enter')
+  await field.fill(note)
+  await popover.getByRole('button', { name: 'Done' }).click()
+
+  await page.keyboard.press('Control+s')
+  await expect(page.getByText(/^Saved 1 cell\.$/)).toBeVisible()
+  await page.reload()
+  await expect(firstCell(page).locator('xpath=..')).toHaveAttribute('title', note)
+
+  // the note taken away again: the cell as other tests expect it
+  await firstCell(page).press('Shift+Enter')
+  await field.fill('')
+  await popover.getByRole('button', { name: 'Done' }).click()
+  await page.keyboard.press('Control+s')
+  await expect(page.getByText(/^Saved 1 cell\.$/)).toBeVisible()
+})

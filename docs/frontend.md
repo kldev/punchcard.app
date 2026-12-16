@@ -39,26 +39,25 @@ start, hold or close a project, assignments added, ended or deleted) and Reports
 projects without people, the week of people, one's own months; each with its CSV file) and Today (this week by day and project, the last two months, what waits for a decision, one's
 projects) and My account (who one is in the company, what one may do and why, the password, sessions and sign-ins) and Audit (every sign-in attempt, also of an unknown username, and every change
 with who made it, the owner who acted as them and the fields an update changed; filters by result, account, table,
-person and period, `?tab=changes`). Every screen of the design is built; the notifications are not (no API).
+person and period, `?tab=changes`). Every screen of the design is built.
 
 | Design screenshot | Screen | Endpoints | Missing in the API |
 |---|---|---|---|
 | 01 sign-in | Sign in | `POST /api/auth/sign-in`, `GET /api/auth/me` | - |
 | 02 sign-in-locked | Locked account | `POST /api/auth/sign-in` | the API answers one 401 for every failure (by design: no hint which accounts exist), so the page cannot say "locked until 14:05"; it names the lock as a possible reason |
 | 03 first-password | Set your own password | `PUT /api/auth/password` (`currentPassword`, `newPassword`) | the password policy (`Passwords:MinLength`, `RequireLetterAndDigit`) is configuration the page cannot read: the checklist gives hints, the API's refusal is shown as it comes |
-| 04-08 week | My week | `GET`/`PUT /api/my/weeks/{day}`, `POST /api/my/months/{month}/send` | the project's dates and the employment period (the sheet closes cells by assignment, today's project status and the month; the API refuses the rest with 51006 or 51009 on save); editing a cell's note |
+| 04-08 week | My week | `GET`/`PUT /api/my/weeks/{day}` (hours and the note of a cell), `POST /api/my/months/{month}/send` | the project's dates and the employment period (the sheet closes cells by assignment, today's project status and the month; the API refuses the rest with 51006 or 51009 on save) |
 | 09 my-months | My months | `GET /api/my/months` (list, filter by `status`), `GET /api/my/months/{month}`, `send`, `take-back`, `POST /api/my/months/{month}/comments` | - (hours by project and week of the month: `GET /api/reports/my-hours`) |
 | 10 my-hours | Reports: my hours | `GET /api/reports/my-hours` | - |
 | 11-12 approvals | Approvals | `GET /api/months` (waiting; `?status=approved&status=returned&month=` decided), `GET /api/months/{employeeId}/{month}`, `approve`, `return`, `reopen`, `POST /api/months/approve`, comments | the number a cell had before the return (`GetMonth` marks the entries saved since, not what they replaced); Decided shows an owner the returned months only of the people they decide about, so a month they reopen for somebody with a supervisor leaves their list |
 | 13-14 projects | Projects | `GET`/`POST /api/projects`, `GET /api/projects/{code}`, `PUT .../name, dates, planned-hours, status`; `GET`/`POST /api/assignments`, `PUT /api/assignments/{id}/dates`, `DELETE /api/assignments/{id}` | - |
-| 15-17 reports | Reports | `GET /api/reports/projects`, `projects/{code}`, `projects-without-people`, `week` (each also as CSV) | the month status of each person in the week report (the design shows it; `GET /api/reports/week` has hours only) |
-| 18-20 people | People and accounts | `GET`/`POST /api/employees`, `PUT /api/employees/{id}/name, employment, supervisor`; `GET`/`POST /api/accounts`, `PUT`/`DELETE /api/accounts/{id}/roles/{role}`, `PUT /api/accounts/{id}/status`, `PUT /api/accounts/{id}/password`, `POST /api/auth/act-as` | unlocking an account locked by wrong passwords without a new password: only the temporary password (`app.account_password_reset`) clears the lock, `status` does not, so the card offers "Unlock with a new password"; the list is one slice of 100 (`hasMore` is shown) |
+| 15-17 reports | Reports | `GET /api/reports/projects`, `projects/{code}`, `projects-without-people`, `week` (each also as CSV) | - (the week report shows each person's month of the Sunday: `monthStatus` of `GET /api/reports/week`) |
+| 18-20 people | People and accounts | `GET /api/people` (50 at a time, the search in the API), `GET /api/people/summary`, `GET /api/employees/suggestions` (the supervisor field: the first 25, the rest by typing), `POST /api/employees`, `PUT /api/employees/{id}/name, employment, supervisor`; `GET`/`POST /api/accounts`, `PUT`/`DELETE /api/accounts/{id}/roles/{role}`, `PUT /api/accounts/{id}/status`, `PUT /api/accounts/{id}/password`, `POST /api/auth/act-as` | unlocking an account locked by wrong passwords without a new password: only the temporary password (`app.account_password_reset`) clears the lock, `status` does not, so the card offers "Unlock with a new password" |
 | 21 audit | Audit | `GET /api/audit/sign-ins`, `GET /api/audit/changes`, `GET /api/accounts` (the account filter) | signing out (the end of a session is in `app.sessions`, not in the sign-in log, so the design's "Signed out" is left out); the values before and after a change (the list names the changed fields only); `audit.call_log` (the calls of procedures, also the refused ones) has no screen |
-| 22 notifications | The bell in the top bar | - | no notifications in the API: the bell is left out of the skeleton |
-| 23, 29-31 my account | My account | `GET /api/auth/me` (with `person`), `PUT /api/auth/password`, `GET`/`DELETE /api/my/sessions`, `GET /api/my/sign-ins`, `GET /api/my/assignments` | the Notifications tab (no notifications in the API) |
-| 24 account-menu | Account menu | `POST /api/auth/sign-out` | the design shows the full name, the page shows the username |
+| 23, 29-31 my account | My account | `GET /api/auth/me` (with `person`), `PUT /api/auth/password`, `GET`/`DELETE /api/my/sessions`, `GET /api/my/sign-ins`, `GET /api/my/assignments` | - |
+| 24 account-menu | Account menu | `GET /api/auth/me` (`person.name`), `POST /api/auth/sign-out` | - |
 | 25 week-narrow | Narrow screen | - | - |
-| 26-28 today | Today | `GET /api/my/weeks/{day}`, `GET /api/my/months`, `GET /api/months`, `GET /api/my/assignments` | who decides a month (the design names the supervisor); the counters in the sidebar, months waiting and returned months, can come from the same lists |
+| 26-28 today | Today | `GET /api/my/weeks/{day}`, `GET /api/my/months`, `GET /api/months`, `GET /api/my/assignments` | - (the menu counts the months waiting for the person and their returned months from the same lists) |
 
 ## Acting as somebody
 

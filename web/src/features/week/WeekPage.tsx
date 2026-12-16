@@ -92,7 +92,7 @@ function Week({ monday, today }: { monday: string; today: string }) {
           You are not assigned to any project this week, so there is nothing to record.
         </div>
       ) : (
-        <HoursSheet label={`My hours, week ${weekOf(monday)}`} rows={rows} days={days} cell={sheet.cell} onType={sheet.type} onRevert={sheet.revert} today={today} />
+        <HoursSheet label={`My hours, week ${weekOf(monday)}`} rows={rows} days={days} cell={sheet.cell} onType={sheet.type} onRevert={sheet.revert} onNote={sheet.annotate} today={today} />
       )}
 
       <IssuesPanel problems={sheet.problems} conflicts={sheet.conflicts} names={new Map(rows.map((r) => [r.code, r.name]))} onResolve={sheet.resolve} />

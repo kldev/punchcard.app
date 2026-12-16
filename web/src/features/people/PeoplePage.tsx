@@ -5,8 +5,9 @@ import { useSession } from '@/app/useSession'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useDebounced } from '@/hooks/use-debounced'
 import { useToday } from '@/hooks/use-today'
-import { lockedNow, usePeople, type Person } from './people-data'
+import { usePeople, type Person } from './people-data'
 import { PeopleTable } from './PeopleTable'
 import { PersonDialog } from './PersonDialog'
 import { TemporaryPasswordDialog } from './TemporaryPasswordDialog'
@@ -16,14 +17,13 @@ export function PeoplePage() {
   const { me } = useSession()
   const today = useToday()
   const [now] = useState(() => Date.now())
-  const data = usePeople()
   const [open, setOpen] = useState<Person | 'new' | null>(null)
   const [shown, setShown] = useState<{ username: string; password: string } | null>(null)
   const [search, setSearch] = useState('')
-
-  const q = search.trim().toLowerCase()
-  const people = data.people.filter((p) => !q || p.employee.name.toLowerCase().includes(q) || p.account?.username.includes(q))
-  const needs = data.people.filter((p) => p.employee.employed && (!p.account || p.account.mustChangePassword || lockedNow(p.account, now))).length
+  const data = usePeople(useDebounced(search.trim()))
+  const summary = data.summary
+  // active owners; not read yet: as if this were the last one, the safe side for the "last owner" guard
+  const owners = Number(summary?.activeOwners ?? 0)
   // the person open in the card, from the list read again after each change
   const current = open === 'new' || open === null ? open : (data.people.find((p) => p.employee.id === open.employee.id) ?? open)
 
@@ -32,7 +32,7 @@ export function PeoplePage() {
       <PageHeader
         eyebrow="Company · owner"
         title="People and accounts"
-        description={`${data.people.length} people, ${needs} need attention. An employee is the person in the company; an account is how they sign in.`}
+        description={`${summary ? `${summary.people} people, ${summary.needAttention} need attention. ` : ''}An employee is the person in the company; an account is how they sign in.`}
         actions={
           <Button onClick={() => setOpen('new')}>
             <UserPlusIcon /> New employee
@@ -53,14 +53,17 @@ export function PeoplePage() {
           </Button>
         </div>
       ) : (
-        <PeopleTable people={people} meId={String(me.id)} today={today} now={now} onOpen={setOpen} />
+        <PeopleTable people={data.people} meId={String(me.id)} today={today} now={now} onOpen={setOpen} />
       )}
-      {data.hasMore && <p className="text-xs text-muted-foreground">Only the first 100 are shown.</p>}
+      {data.hasMore && (
+        <Button variant="outline" onClick={data.loadMore} disabled={data.loadingMore}>
+          Load more
+        </Button>
+      )}
       <PersonDialog
         person={current}
-        people={data.people}
         meId={String(me.id)}
-        owners={data.owners}
+        owners={owners}
         now={now}
         onClose={() => setOpen(null)}
         onPassword={setShown}

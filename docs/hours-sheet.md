@@ -47,7 +47,13 @@ Every state has a sign as well as a colour.
 - `8`, `7:30`, `7,5` and `7.5` mean the same; steps of 15 minutes. `7:20` is refused at once with the reason.
 - Deleting the number or typing `0` clears the cell.
 - Sums of the day and the week change while typing, from the typed numbers. A day above 24 hours is marked before saving.
-- The note of a cell is optional and opens with Shift+Enter.
+- The note of a cell is optional and opens with Shift+Enter, or with the small button in the cell's corner: a popover
+  with at most 500 characters. **Done** keeps it as a change of the sheet, like a typed number: it counts in the
+  changes, **Undo** takes it back, **Save** sends it with the hours, leaving the week asks first, and a conflict covers
+  it. Escape or **Cancel** change nothing; the focus goes back to the cell. Escape in the cell takes back the number, not
+  a new note.
+- A note belongs to hours: a cell of 0 hours is deleted with its note, so without hours the note waits for them. In a
+  closed cell (a sent or approved month, outside the assignment) the note is only read.
 
 ## Saving
 
@@ -68,6 +74,7 @@ Every state has a sign as well as a colour.
 | digits | start typing in the cell |
 | Enter | confirm and go down |
 | Escape | cancel typing in the cell |
+| Shift+Enter | the note of the cell |
 | Delete | clear the cell |
 | Ctrl+S | save |
 | Ctrl+Z | undo the last typed change |

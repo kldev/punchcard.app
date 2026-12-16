@@ -8,6 +8,7 @@ test('an employee starts on Today: their week, their months and their projects',
   await expect(page.getByText('My months', { exact: true }).last()).toBeVisible()
   await expect(page.getByText('My projects', { exact: true })).toBeVisible()
   await expect(page.getByText('Nothing - other people decide on your months.')).toBeVisible()
+  await expect(page.getByText('A month covers all your projects; your supervisor, Szymon Frączek, approves it as a whole.')).toBeVisible()
   await shot(page, '26-today')
 
   await page.getByRole('link', { name: 'Open my week' }).click()

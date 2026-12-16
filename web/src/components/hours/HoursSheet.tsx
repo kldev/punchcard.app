@@ -1,7 +1,8 @@
-import type { KeyboardEvent } from 'react'
+import { useRef, useState, type KeyboardEvent } from 'react'
 import { parseISO } from 'date-fns'
 import { cn } from 'cn'
 import { hm } from '@/lib/format'
+import { CellNote } from './CellNote'
 import { closedLabel, type CellView } from './cell'
 import { SheetCell } from './SheetCell'
 
@@ -17,7 +18,8 @@ const isWeekend = (iso: string) => [0, 6].includes(parseISO(iso).getDay())
 /**
  * A week (or a month) of projects and days, edited like a spreadsheet. It knows nothing about approval or roles:
  * it gets rows, days and a view of every cell, and reports what is typed. Read-only when [onType] is missing.
- * Keyboard: arrows and Tab move, Enter confirms and goes down, Escape cancels typing, Delete clears.
+ * Keyboard: arrows and Tab move, Enter confirms and goes down, Escape cancels typing, Delete clears, Shift+Enter opens
+ * the note of the cell ([onNote]; also the button in the cell's corner).
  */
 export function HoursSheet({
   label,
@@ -26,6 +28,7 @@ export function HoursSheet({
   cell,
   onType,
   onRevert,
+  onNote,
   today,
   compact = false,
 }: {
@@ -35,12 +38,18 @@ export function HoursSheet({
   cell: (code: string, day: string) => CellView
   onType?: (code: string, day: string, text: string) => void
   onRevert?: (code: string, day: string) => void
+  /** A new note for a cell (the text, '' for none). */
+  onNote?: (code: string, day: string, note: string) => void
   today: string
   compact?: boolean
 }) {
   const dayTotal = (d: string) => rows.reduce((s, r) => s + cell(r.code, d).minutes, 0)
   const rowTotal = (code: string) => days.reduce((s, d) => s + cell(code, d).minutes, 0)
   const total = days.reduce((s, d) => s + dayTotal(d), 0)
+  // the cell ("row-column") whose note is open
+  const [noteAt, setNoteAt] = useState<string | null>(null)
+  const table = useRef<HTMLTableElement>(null)
+  const inputAt = (at: string) => table.current?.querySelector<HTMLElement>(`input[data-cell="${at}"]`) ?? null
 
   function move(event: KeyboardEvent<HTMLInputElement>, r: number, c: number) {
     const go = (dr: number, dc: number) => {
@@ -53,7 +62,10 @@ export function HoursSheet({
         if (r + dr * i < 0 || r + dr * i >= rows.length || c + dc * i < 0 || c + dc * i >= days.length) return
       }
     }
-    if (event.key === 'ArrowDown' || event.key === 'Enter') go(1, 0)
+    if (event.key === 'Enter' && event.shiftKey) {
+      event.preventDefault()
+      if (onNote) setNoteAt(`${r}-${c}`)
+    } else if (event.key === 'ArrowDown' || event.key === 'Enter') go(1, 0)
     else if (event.key === 'ArrowUp') go(-1, 0)
     else if (event.key === 'ArrowRight' && event.currentTarget.selectionStart === event.currentTarget.value.length) go(0, 1)
     else if (event.key === 'ArrowLeft' && event.currentTarget.selectionStart === 0) go(0, -1)
@@ -65,7 +77,7 @@ export function HoursSheet({
 
   return (
     <div className="overflow-x-auto rounded-lg border bg-card">
-      <table role="grid" aria-label={label} className={cn('w-full table-fixed border-collapse text-sm', compact ? 'min-w-[76rem]' : 'min-w-[44rem] sm:min-w-[56rem]')}>
+      <table ref={table} role="grid" aria-label={label} className={cn('w-full table-fixed border-collapse text-sm', compact ? 'min-w-[76rem]' : 'min-w-[44rem] sm:min-w-[56rem]')}>
         <colgroup>
           <col className={compact ? 'w-56' : 'w-36 sm:w-64'} />
           {days.map((d) => (
@@ -113,7 +125,7 @@ export function HoursSheet({
                     key={d}
                     title={v.closed ? closedLabel[v.closed] : (v.problem ?? v.note)}
                     className={cn(
-                      'relative border-l p-0 text-center',
+                      'group relative border-l p-0 text-center',
                       v.closed && 'bg-[repeating-linear-gradient(135deg,transparent_0_5px,color-mix(in_oklch,var(--muted-foreground)_14%,transparent)_5px_6px)] text-muted-foreground',
                       d === today && !v.closed && 'bg-signal/5',
                     )}
@@ -126,6 +138,17 @@ export function HoursSheet({
                       onType={onType && ((text) => onType(row.code, d, text))}
                       onKeyDown={(e) => move(e, r, c)}
                     />
+                    {onNote && (!v.closed || v.note) && (
+                      <CellNote
+                        open={noteAt === `${r}-${c}`}
+                        onOpenChange={(open) => setNoteAt(open ? `${r}-${c}` : null)}
+                        note={v.note}
+                        minutes={v.minutes}
+                        describe={describe}
+                        back={() => inputAt(`${r}-${c}`)}
+                        onSave={v.closed ? undefined : (note) => onNote(row.code, d, note)}
+                      />
+                    )}
                   </td>
                 )
               })}

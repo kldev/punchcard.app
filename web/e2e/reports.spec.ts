@@ -30,6 +30,9 @@ test('a manager reads all projects, one project by person and week, a CSV file, 
   await page.getByRole('tab', { name: 'Week' }).click()
   await expect(page.getByRole('columnheader', { name: /^Person · week \d+$/ })).toBeVisible()
   await expect(page.getByRole('row').nth(1)).toBeVisible()
+  // the status of each person's month of the Sunday
+  await expect(page.getByRole('columnheader', { name: /^Month of [A-Z][a-z]{2}$/ })).toBeVisible()
+  await expect(page.getByRole('row').nth(1)).toContainText(/(Draft|Sent|Approved|Returned)$/)
   await shot(page, '17-report-week')
   const url = page.url()
   await page.getByRole('button', { name: 'Previous week' }).click()

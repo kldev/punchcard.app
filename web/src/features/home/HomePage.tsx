@@ -47,7 +47,7 @@ export function HomePage() {
         {records && (
           <div className="space-y-5 xl:col-span-2">
             <ThisWeekCard week={week.data} today={today} />
-            <MonthsCard months={[thisMonth, lastMonth]} list={mine.data?.content} />
+            <MonthsCard months={[thisMonth, lastMonth]} list={mine.data?.content} supervisor={me.person?.supervisorName ?? null} />
           </div>
         )}
         <div className="space-y-5">
