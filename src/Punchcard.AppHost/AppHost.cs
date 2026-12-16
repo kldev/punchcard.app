@@ -45,14 +45,15 @@ if (builder.ExecutionContext.IsRunMode)
         persist: true
     );
 
-    // The API once with --seed: creates the missing seeded accounts and roles and the test users, then exits.
+    // The API once with --seed: creates the missing seeded accounts and roles and the demo data
+    // of the scenario software-house, then exits.
     var seed = builder
         .AddDotnetProject("seed", "../Punchcard.Api/Punchcard.Api.csproj")
         .WithArgs("--seed")
         .WithDatabase(database)
         .WithEnvironment("Seed__Passwords__administrator", adminPassword)
-        .WithEnvironment("Seed__TestPassword", "user512!")
-        .WithEnvironment("Seed__TestUsers", "10000")
+        .WithEnvironment("Seed__Scenario", "software-house")
+        .WithEnvironment("Seed__ScenarioPassword", "demo512!")
         .WaitForCompletion(migrate);
 
     // The API after the seed, so the accounts exist when it answers. https: the session cookie is Secure.

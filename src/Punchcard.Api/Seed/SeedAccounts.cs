@@ -5,6 +5,7 @@ using Punchcard.Api.Features.Employees;
 using Punchcard.Api.Persistence;
 using Punchcard.Api.Persistence.Read;
 using Punchcard.Api.Security;
+using Punchcard.Api.Seed.Scenarios;
 
 namespace Punchcard.Api.Seed;
 
@@ -14,51 +15,64 @@ public sealed class SeedOptions
     public Dictionary<string, string> Passwords { get; init; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// One password of every test account (Seed__TestPassword): the test employees and the test users. Without it no
-    /// test account is created.
+    /// The demo data to create after the seeded accounts (Seed__Scenario), by its name, such as software-house
+    /// (<see cref="SeedScenarios"/>); none = no demo data (production).
     /// </summary>
-    public string? TestPassword { get; init; }
+    public string? Scenario { get; init; }
 
-    /// <summary>How many test users user00001..userNNNNN to create (Seed__TestUsers); 0 = none.</summary>
-    public int TestUsers { get; init; } = 10000;
-}
-
-/// <summary>Kinds of seeded accounts, as app.seed_accounts() returns them.</summary>
-public static class SeedKinds
-{
-    public const string Required = "required";
-    public const string Test = "test";
+    /// <summary>One password of every account of the scenario (Seed__ScenarioPassword); needed with a scenario.</summary>
+    public string? ScenarioPassword { get; init; }
 }
 
 /// <summary>
-/// Creates the accounts listed by app.seed_accounts() that do not exist yet, gives the roles of app.seed_account_roles()
-/// they miss, and creates the test users, as the system account
-/// (<see cref="SystemAccount.RunAsync{T}"/>). Runs with
-/// <c>dotnet Punchcard.Api.dll --seed</c>; running it again changes nothing.
+/// Creates the accounts listed by app.seed_accounts() that do not exist yet and gives the roles of
+/// app.seed_account_roles() they miss, as the system account (<see cref="SystemAccount.RunAsync{T}"/>); then, when
+/// Seed__Scenario names one, the demo data of that scenario. Runs with <c>dotnet Punchcard.Api.dll --seed</c>; running
+/// it again changes nothing.
 /// </summary>
 public sealed class SeedAccounts(
     IServiceScopeFactory scopes,
     IOptions<SeedOptions> options,
-    ILogger<SeedAccounts> logger
+    TimeProvider time,
+    ILoggerFactory loggers
 )
 {
-    /// <returns>The process exit code: 0 when every seeded account exists.</returns>
-    public Task<int> RunAsync(CancellationToken ct) => scopes.RunAsync((db, read) => SeedAsync(db, read, ct), ct);
+    private readonly ILogger logger = loggers.CreateLogger<SeedAccounts>();
+
+    /// <returns>The process exit code: 0 when every seeded account exists and the scenario, if any, is there.</returns>
+    public async Task<int> RunAsync(CancellationToken ct)
+    {
+        var seed = options.Value;
+        ISeedScenario? scenario = null;
+        if (!string.IsNullOrEmpty(seed.Scenario))
+        {
+            scenario = SeedScenarios.Find(seed.Scenario, time, loggers);
+            if (scenario is null)
+            {
+                logger.LogError(
+                    "Seed: no scenario {Scenario}; there are {Scenarios}",
+                    seed.Scenario,
+                    string.Join(", ", SeedScenarios.Names)
+                );
+                return 1;
+            }
+            if (string.IsNullOrEmpty(seed.ScenarioPassword))
+            {
+                logger.LogError("Seed: set Seed__ScenarioPassword, the password of the accounts of the scenario");
+                return 1;
+            }
+        }
+
+        var exit = await scopes.RunAsync((db, read) => SeedAsync(db, read, ct), ct);
+        return exit != 0 || scenario is null ? exit : await scenario.RunAsync(scopes, seed.ScenarioPassword!, ct);
+    }
 
     private async Task<int> SeedAsync(DbSession db, ReadDbContext read, CancellationToken ct)
     {
-        var seed = options.Value;
-        var withTestAccounts = !string.IsNullOrEmpty(seed.TestPassword);
-
         var accounts = await read.SeedAccounts().OrderBy(a => a.Username).ToListAsync(ct);
         // Read before any write: the accounts created below are in an uncommitted transaction.
         var roles = await read.SeedAccountRoles().Where(r => !r.HasRole).ToListAsync(ct);
         var missing = accounts.Where(a => a.Existing < a.Expected).ToList();
-        if (!withTestAccounts && missing.RemoveAll(a => a.Kind == SeedKinds.Test) is > 0 and var skipped)
-            logger.LogInformation(
-                "Seed: {Count} test accounts skipped; set Seed__TestPassword to create them",
-                skipped
-            );
 
         var noPassword = missing.Where(a => Password(a) is null).Select(a => a.Username).ToList();
         if (noPassword.Count > 0)
@@ -87,7 +101,6 @@ public sealed class SeedAccounts(
         if (missing.Count == 0)
             logger.LogInformation("Seed: all {Count} seeded accounts exist", accounts.Count);
 
-        // A role of an account that was skipped (a test account without the test password) waits for it.
         foreach (var role in roles)
         {
             if ((role.AccountId ?? created.GetValueOrDefault(role.Username)) is not (> 0 and var accountId))
@@ -96,26 +109,9 @@ public sealed class SeedAccounts(
             logger.LogInformation("Seed: {Username} is {Role}", role.Username, role.Role);
         }
 
-        if (withTestAccounts && seed.TestUsers > 0)
-        {
-            var testUsers = await db.CallAsync(
-                AccountsCreateTestUsers.WithPassword(seed.TestUsers, seed.TestPassword!),
-                ct
-            );
-            logger.LogInformation(
-                "Seed: {Created} of {Count} test users created, the rest existed",
-                testUsers,
-                seed.TestUsers
-            );
-        }
-
         return 0;
     }
 
-    /// <summary>The account's own password; a test account without one takes the shared test password.</summary>
     private string? Password(SeedAccountRow account) =>
-        options.Value.Passwords.GetValueOrDefault(account.Username) is { Length: > 0 } own ? own
-        : account.Kind == SeedKinds.Test && !string.IsNullOrEmpty(options.Value.TestPassword)
-            ? options.Value.TestPassword
-        : null;
+        options.Value.Passwords.GetValueOrDefault(account.Username) is { Length: > 0 } own ? own : null;
 }

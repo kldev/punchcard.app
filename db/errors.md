@@ -19,10 +19,10 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 
 | Number | Raised by            | Message                                             |
 |--------|----------------------|-----------------------------------------------------|
-| 50001  | `app.accounts_create`, `app.accounts_create_test_users`, `app.employee_create`, `app.employee_rename`, `app.employee_employment_change`, `app.employee_supervisor_change`, `app.account_role_add`, `app.account_role_remove`, `app.account_status_change`, `app.account_password_reset`, `app.account_password_change`, `app.project_create`, `app.project_rename`, `app.project_dates_change`, `app.project_planned_hours_change`, `app.project_status_change`, `app.assignment_create`, `app.assignment_dates_change`, `app.assignment_delete`, `app.hours_week_save`, `app.session_act_as`, `app.session_act_end`, `app.month_act` and the procedures of the month actions (`app.month_send`, ...) | The user is not set. (`@user_id` is NULL) |
+| 50001  | `app.accounts_create`, `app.employee_create`, `app.employee_rename`, `app.employee_employment_change`, `app.employee_supervisor_change`, `app.account_role_add`, `app.account_role_remove`, `app.account_status_change`, `app.account_password_reset`, `app.account_password_change`, `app.project_create`, `app.project_rename`, `app.project_dates_change`, `app.project_planned_hours_change`, `app.project_status_change`, `app.assignment_create`, `app.assignment_dates_change`, `app.assignment_delete`, `app.hours_week_save`, `app.session_act_as`, `app.session_act_end`, `app.month_act` and the procedures of the month actions (`app.month_send`, ...) | The user is not set. (`@user_id` is NULL) |
 | 50002  | `audit.audit_trigger_create` | There is no such table.                           |
 | 50003  | `audit.change_record`      | change_record is called only from audit triggers.   |
-| 50004  | `app.accounts_create_test_users` | The count of test users is 1 to 99999.      |
+| 50004  | not used any more (the test users of `app.accounts_create_test_users` are gone) | |
 | 50005  | `app.session_start` | A session needs an account and a key hash.            |
 | 50006  | `app.sign_in_failed` | A failed sign-in needs an account, a number of attempts and a lock time. |
 | 50007  | `audit.sign_in_log_add` | An attempt has an account unless the user is unknown, and a session only when signed in. |

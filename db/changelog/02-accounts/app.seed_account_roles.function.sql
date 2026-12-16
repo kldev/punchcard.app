@@ -15,8 +15,7 @@ RETURN
         a.id AS account_id,
         CAST(CASE WHEN r.id IS NULL THEN 0 ELSE 1 END AS bit) AS has_role
     FROM (VALUES
-        (N'administrator', 'owner'),
-        (N'anna.nowak',    'manager')
+        (N'administrator', 'owner')
     ) AS s (username, role)
     LEFT JOIN app.accounts AS a ON a.username = s.username
     LEFT JOIN app.account_roles AS r ON r.account_id = a.id AND r.role = s.role;

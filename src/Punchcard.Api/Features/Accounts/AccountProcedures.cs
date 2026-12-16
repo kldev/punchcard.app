@@ -53,26 +53,6 @@ public sealed record AccountRoleRemove(long AccountId, string Role) : IProcedure
     public bool Result(DynamicParameters output) => output.Get<bool>("removed");
 }
 
-/// <summary>
-/// app.accounts_create_test_users: the missing test users user00001..userNNNNN, all with one password hash (hashed once:
-/// bcrypt is slow on purpose); the result is how many it created.
-/// </summary>
-public sealed record AccountsCreateTestUsers(int Count, string PasswordHash) : IProcedure<int>
-{
-    public string Name => "app.accounts_create_test_users";
-
-    public DynamicParameters Parameters() =>
-        new DynamicParameters()
-            .Code("password_hash", PasswordHash, AccountColumns.PasswordHash)
-            .Int("count", Count)
-            .Output("created", DbType.Int32);
-
-    public int Result(DynamicParameters output) => output.Get<int>("created");
-
-    public static AccountsCreateTestUsers WithPassword(int count, string password) =>
-        new(count, Passwords.Hash(password));
-}
-
 /// <summary>app.account_status_change: blocks or unblocks an account; false when it had that status already.</summary>
 public sealed record AccountStatusChange(long AccountId, string Status) : IProcedure<bool>
 {

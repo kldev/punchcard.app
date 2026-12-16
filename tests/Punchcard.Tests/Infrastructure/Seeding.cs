@@ -9,8 +9,11 @@ namespace Punchcard.Tests.Infrastructure;
 
 public static class Seeding
 {
-    /// <summary>The seed with the administrator's test password and, when given, the test password and test users.</summary>
-    public static SeedAccounts Seeder(this ApiFactory api, string? testPassword, int testUsers) =>
+    /// <summary>The password of the accounts of a seed scenario in the tests.</summary>
+    public const string ScenarioPassword = "demo512!";
+
+    /// <summary>The seed with the administrator's test password and, when named, a scenario.</summary>
+    public static SeedAccounts Seeder(this ApiFactory api, string? scenario = null) =>
         new(
             api.Services.GetRequiredService<IServiceScopeFactory>(),
             Options.Create(
@@ -20,11 +23,12 @@ public static class Seeding
                     {
                         ["administrator"] = ApiFactory.AdministratorPassword,
                     },
-                    TestPassword = testPassword,
-                    TestUsers = testUsers,
+                    Scenario = scenario,
+                    ScenarioPassword = scenario is null ? null : ScenarioPassword,
                 }
             ),
-            NullLogger<SeedAccounts>.Instance
+            TimeProvider.System,
+            NullLoggerFactory.Instance
         );
 
     /// <summary>What app.seed_accounts() says now.</summary>
