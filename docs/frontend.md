@@ -32,7 +32,8 @@ Done: sign-in, the temporary password, the shell (sidebar, top bar, account menu
 acting as somebody, My months (list, the month with its hours by week and conversation, Send with a comment, Take
 back) and My week (the hours sheet: typing like a spreadsheet, Undo, Save all at once, conflicts with another tab,
 closed cells, Send) and People and accounts (people with their accounts, a card to change the employee, roles,
-block, a temporary password for a new account or a reset). Every other screen is an empty page with its header.
+block, a temporary password for a new account or a reset) and Approvals (the waiting months, a month read-only with the
+entries saved since the return, Approve, Return with a comment, a comment only, several approved at once). Every other screen is an empty page with its header.
 
 | Design screenshot | Screen | Endpoints | Missing in the API |
 |---|---|---|---|
@@ -42,7 +43,7 @@ block, a temporary password for a new account or a reset). Every other screen is
 | 04-08 week | My week | `GET`/`PUT /api/my/weeks/{day}`, `POST /api/my/months/{month}/send` | the project's dates and the employment period (the sheet closes cells by assignment, today's project status and the month; the API refuses the rest with 51006 or 51009 on save); editing a cell's note |
 | 09 my-months | My months | `GET /api/my/months` (list, filter by `status`), `GET /api/my/months/{month}`, `send`, `take-back`, `POST /api/my/months/{month}/comments` | - (hours by project and week of the month: `GET /api/reports/my-hours`) |
 | 10 my-hours | Reports: my hours | `GET /api/reports/my-hours` | - |
-| 11-12 approvals | Approvals | `GET /api/months`, `GET /api/months/{employeeId}/{month}`, `approve`, `return`, `reopen`, `POST /api/months/approve`, comments | which cells changed since the return (the dialog of the design marks them) |
+| 11-12 approvals | Approvals | `GET /api/months`, `GET /api/months/{employeeId}/{month}`, `approve`, `return`, `reopen`, `POST /api/months/approve`, comments | the number a cell had before the return (`GetMonth` marks the entries saved since, not what they replaced); decided months: `GET /api/months` lists only the waiting ones, so the owner's Reopen has no screen yet |
 | 13-14 projects | Projects | `GET`/`POST /api/projects`, `GET /api/projects/{code}`, `PUT .../name, dates, planned-hours, status`; `GET`/`POST /api/assignments`, `PUT /api/assignments/{id}/dates`, `DELETE /api/assignments/{id}` | - |
 | 15-17 reports | Reports | `GET /api/reports/projects`, `projects/{code}`, `projects-without-people`, `week` (each also as CSV) | - |
 | 18-20 people | People and accounts | `GET`/`POST /api/employees`, `PUT /api/employees/{id}/name, employment, supervisor`; `GET`/`POST /api/accounts`, `PUT`/`DELETE /api/accounts/{id}/roles/{role}`, `PUT /api/accounts/{id}/status`, `PUT /api/accounts/{id}/password` | unlocking an account locked by wrong passwords without a new password: only the temporary password (`app.account_password_reset`) clears the lock, `status` does not, so the card offers "Unlock with a new password"; the list is one slice of 100 (`hasMore` is shown) |
