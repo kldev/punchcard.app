@@ -217,7 +217,8 @@ session as `@user_id`, and the procedure writes hours only for that user.
 Every action goes through one procedure, `app.month_act`, with the flow above; the procedure of each action
 (`app.month_send`, `app.month_take_back`, `app.month_approve`, `app.month_return`, `app.month_reopen`) only names it. It
 locks the month row as saving hours does. A repeated action with the same version is refused (409, 51902): there is no
-silent success. Approving several months at once and a comment without an action come later.
+silent success. Several months are approved at once each on its own (`POST /api/months/approve`); a comment without
+an action comes later.
 
 ### People and accounts
 
