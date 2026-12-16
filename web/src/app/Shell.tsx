@@ -4,6 +4,7 @@ import { ActingBar } from './ActingBar'
 import { AppSidebar } from './AppSidebar'
 import { AppToolbar } from './AppToolbar'
 import { EmptySection } from './EmptySection'
+import { HomePage } from '@/features/home/HomePage'
 import { MonthsPage } from '@/features/months/MonthsPage'
 import { ReportsPage } from '@/features/reports/ReportsPage'
 import { ProjectsPage } from '@/features/projects/ProjectsPage'
@@ -16,6 +17,7 @@ import { useSession } from './useSession'
 
 /** The screens built so far; every other section is an empty page with its header. */
 const pages: Partial<Record<SectionId, () => ReactNode>> = {
+  home: () => <HomePage />,
   week: () => <WeekPage />,
   months: () => <MonthsPage />,
   accounts: () => <PeoplePage />,

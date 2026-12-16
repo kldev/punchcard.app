@@ -30,7 +30,7 @@ test('signing in keeps the address, signing out shows the sign-in again', async 
 
 test('a session that ended shows the sign-in, not an error', async ({ page, context }) => {
   await signIn(page, people.employee)
-  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), / })).toBeVisible()
   await context.clearCookies()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
@@ -42,7 +42,7 @@ test('a temporary password opens nothing until the person sets their own', async
 
   // the owner gives the account a temporary password (PUT /api/accounts/{id}/password), from the signed-in page
   await signIn(page, people.owner)
-  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), / })).toBeVisible()
   const status = await page.evaluate(
     async ({ username, temporary }) => {
       const list = await (await fetch(`/api/accounts?Search=${encodeURIComponent(username)}`)).json()

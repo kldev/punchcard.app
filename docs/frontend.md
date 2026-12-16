@@ -35,7 +35,8 @@ closed cells, Send) and People and accounts (people with their accounts, a card 
 block, a temporary password for a new account or a reset) and Approvals (the waiting months, a month read-only with the
 entries saved since the return, Approve, Return with a comment, a comment only, several approved at once) and Projects (the list with hours and people today, a card to change and
 start, hold or close a project, assignments added, ended or deleted) and Reports (all projects as a chart or a table, one project by person and week,
-projects without people, the week of people, one's own months; each with its CSV file). Every other screen is an empty page with its header.
+projects without people, the week of people, one's own months; each with its CSV file) and Today (this week by day and project, the last two months, what waits for a decision, one's
+projects). Every other screen is an empty page with its header.
 
 | Design screenshot | Screen | Endpoints | Missing in the API |
 |---|---|---|---|
@@ -54,7 +55,7 @@ projects without people, the week of people, one's own months; each with its CSV
 | 23, 29-31 my account | My account | `GET /api/auth/me`, `PUT /api/auth/password`, `GET /api/my/assignments` | the person's name, supervisor and people (`me` gives the username only; `GET /api/employees/{id}` needs `read_people`); own sessions and ending them; own sign-ins (`/api/accounts/{id}/sign-ins` is for owners) |
 | 24 account-menu | Account menu | `POST /api/auth/sign-out` | the design shows the full name, the page shows the username |
 | 25 week-narrow | Narrow screen | - | - |
-| 26-28 today | Today | `GET /api/my/weeks/{day}`, `GET /api/my/months`, `GET /api/months`, `GET /api/my/assignments` | - (the counters in the sidebar, months waiting and returned months, come from the same lists) |
+| 26-28 today | Today | `GET /api/my/weeks/{day}`, `GET /api/my/months`, `GET /api/months`, `GET /api/my/assignments` | the person's name for the greeting (`me` has the username only) and who decides a month (the design names the supervisor); the counters in the sidebar, months waiting and returned months, can come from the same lists |
 
 ## Acting as somebody
 
