@@ -6,8 +6,10 @@ import { EmptyRow } from '@/components/common/table-parts'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { AuditFilters, FilterSelect, useAccountChoices } from './AuditFilters'
-import { auditPageSize, auditTables, tableLabel, useSlices, when, type Period } from './audit-data'
+import { FilterSelect } from '@/components/common/FilterSelect'
+import { AuditFilters, useAccountChoices } from './AuditFilters'
+import { useSlices } from '@/hooks/use-slices'
+import { auditPageSize, auditTables, tableLabel, when, type Period } from './audit-data'
 
 const actionTone: Record<string, string> = {
   insert: 'bg-leave text-leave-foreground',
