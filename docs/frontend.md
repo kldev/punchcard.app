@@ -33,7 +33,8 @@ acting as somebody, My months (list, the month with its hours by week and conver
 back) and My week (the hours sheet: typing like a spreadsheet, Undo, Save all at once, conflicts with another tab,
 closed cells, Send) and People and accounts (people with their accounts, a card to change the employee, roles,
 block, a temporary password for a new account or a reset) and Approvals (the waiting months, a month read-only with the
-entries saved since the return, Approve, Return with a comment, a comment only, several approved at once). Every other screen is an empty page with its header.
+entries saved since the return, Approve, Return with a comment, a comment only, several approved at once) and Projects (the list with hours and people today, a card to change and
+start, hold or close a project, assignments added, ended or deleted). Every other screen is an empty page with its header.
 
 | Design screenshot | Screen | Endpoints | Missing in the API |
 |---|---|---|---|

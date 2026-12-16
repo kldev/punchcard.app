@@ -40,7 +40,9 @@ public static class GetProject
                     p.Status,
                     p.StartsOn,
                     p.EndsOn,
-                    p.PlannedMinutes == null ? null : p.PlannedMinutes / 60m
+                    p.PlannedMinutes == null ? null : p.PlannedMinutes / 60m,
+                    p.Minutes / 60m,
+                    p.PeopleNow
                 ))
                 .SingleOrDefaultAsync(ct)
                 ?? throw new RefusedException([new Problem(51401, null, "The project does not exist.")]);

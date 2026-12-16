@@ -5,6 +5,7 @@ import { AppSidebar } from './AppSidebar'
 import { AppToolbar } from './AppToolbar'
 import { EmptySection } from './EmptySection'
 import { MonthsPage } from '@/features/months/MonthsPage'
+import { ProjectsPage } from '@/features/projects/ProjectsPage'
 import { ApprovalsPage } from '@/features/approvals/ApprovalsPage'
 import { PeoplePage } from '@/features/people/PeoplePage'
 import { WeekPage } from '@/features/week/WeekPage'
@@ -18,6 +19,7 @@ const pages: Partial<Record<SectionId, () => ReactNode>> = {
   months: () => <MonthsPage />,
   accounts: () => <PeoplePage />,
   approvals: () => <ApprovalsPage />,
+  projects: () => <ProjectsPage />,
 }
 
 /** The app for a signed-in person: sidebar, top bar and the screen of the address. */

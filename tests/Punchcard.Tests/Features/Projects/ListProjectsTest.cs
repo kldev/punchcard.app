@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using Punchcard.Api.Common;
 using Punchcard.Api.Features.Projects;
+using Punchcard.Tests.Features.Months;
 using Punchcard.Tests.Infrastructure;
 using static Punchcard.Tests.Features.Projects.ProjectTests;
 
@@ -46,6 +47,22 @@ public sealed class ListProjectsTest(ApiFactory api)
         Assert.Equal(["C"], Codes(second));
         Assert.False(second.HasMore);
         Assert.Equal(3, (await GetAsync(client, $"search=Searched {prefix}")).Content.Count); // the name
+    }
+
+    [Fact]
+    public async Task GivesHoursOfEverybodyAndPeopleAssignedToday()
+    {
+        using var person = await api.PersonAsync();
+        await person.SaveHoursAsync(7.5m);
+        using var manager = await api.SignedInClientAsync(Ct, AccountRole.Manager);
+
+        var project = Assert.Single((await GetAsync(manager, $"search={person.Code}")).Content);
+        var one = (
+            await manager.GetFromJsonAsync<ListProjects.Response>(ApiEndpoints.Projects.OneOf(person.Code), Ct)
+        )!;
+
+        Assert.Equal((7.5m, 1), (project.Hours, project.PeopleNow));
+        Assert.Equal((7.5m, 1), (one.Hours, one.PeopleNow));
     }
 
     [Theory]

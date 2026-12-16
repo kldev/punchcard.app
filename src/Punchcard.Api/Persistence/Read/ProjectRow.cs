@@ -29,4 +29,12 @@ public sealed class ProjectRow
 
     [Column("changed_at")]
     public DateTime ChangedAt { get; init; }
+
+    /// <summary>All hours of the project, of everybody, in minutes.</summary>
+    [Column("minutes")]
+    public int Minutes { get; init; }
+
+    /// <summary>How many assignments cover today.</summary>
+    [Column("people_now")]
+    public int PeopleNow { get; init; }
 }
