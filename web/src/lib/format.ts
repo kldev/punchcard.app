@@ -9,6 +9,10 @@ export const day = (iso: string) => format(parseISO(iso), 'EEE d MMM yyyy', { lo
 /** "2026-10-09" → "9 Oct" */
 export const shortDay = (iso: string) => format(parseISO(iso), 'd MMM', { locale: enGB })
 
+/** "2025-02-01" with today in 2026 → "1 Feb 2025"; a day of today's year → "1 Feb". */
+export const dayOfYear = (iso: string, today: string) =>
+  iso.slice(0, 4) === today.slice(0, 4) ? shortDay(iso) : format(parseISO(iso), 'd MMM yyyy', { locale: enGB })
+
 /** Date → "2026-10-09" */
 export const toIsoDate = (date: Date) => format(date, 'yyyy-MM-dd')
 

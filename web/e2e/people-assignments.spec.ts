@@ -18,6 +18,8 @@ test("a person's card lists their assignments: one ends today, one not started y
   await expect(row('PRJ-06').getByRole('button')).toHaveCount(0)
   await expect(row('PRJ-07').getByRole('button')).toHaveCount(0)
   await expect(row('PRJ-08')).toContainText('starts later')
+  // a date of another year carries the year (INT-01 from February 2025)
+  await expect(row('INT-01')).toContainText(/\d{1,2} [A-Z][a-z]{2} 20\d\d – open/)
   await assignments.scrollIntoViewIfNeeded()
   await shot(page, '19-person-assignments')
 
