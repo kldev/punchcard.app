@@ -145,7 +145,7 @@ How an employee signs in. **One employee has at most one account**, and every ac
 | `username` | text | yes | chosen by the owner, 3 to 32 characters, kept in lower case; unique without regard to letter case: `Ada` and `ada` are the same |
 | `passwordHash` | hash | yes | the password is never stored, only its hash made with a slow algorithm meant for passwords |
 | `status` | enum | yes | `active` or `blocked`; a blocked account cannot sign in and its sessions end |
-| `mustChangePassword` | logical | yes | set when the owner gives a temporary password; the first sign-in asks for a new one |
+| `mustChangePassword` | logical | yes | set when the owner gives a temporary password, with a new account or a reset; the first sign-in asks for a new one |
 | `failedAttempts` | number | yes | wrong passwords in a row since the last good one; 0 after a good one |
 | `lockedUntil` | datetime | no | after 5 wrong passwords in a row, signing in waits until this moment (15 minutes) |
 | `lastSignInAt` | datetime | no | the last successful sign-in; shown to the owner, so unused accounts are visible |

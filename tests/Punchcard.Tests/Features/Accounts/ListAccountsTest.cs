@@ -69,6 +69,21 @@ public sealed class ListAccountsTest(ApiFactory api)
     }
 
     [Fact]
+    public async Task GivesTheEmployeeAndRolesInOrder()
+    {
+        var username = TestAccounts.NewUsername("lroles");
+        var employeeId = await api.CreateEmployeeAsync(username, Ct);
+        var accountId = await api.CreateAccountForAsync(employeeId, username, Ct);
+        await api.AddRoleAsync(accountId, AccountRole.Owner, Ct);
+        await api.AddRoleAsync(accountId, AccountRole.Manager, Ct);
+
+        var account = Assert.Single((await GetAsync($"search={username}")).Content);
+
+        Assert.Equal(employeeId, account.EmployeeId);
+        Assert.Equal([AccountRole.Employee, AccountRole.Manager, AccountRole.Owner], account.Roles);
+    }
+
+    [Fact]
     public async Task DefaultSliceHasNoPasswordHash()
     {
         await CreateAccountsAsync();

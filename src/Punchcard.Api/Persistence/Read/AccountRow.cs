@@ -28,4 +28,11 @@ public sealed class AccountRow
 
     [Column("changed_at")]
     public DateTime? ChangedAt { get; init; }
+
+    [Column("employee_id")]
+    public long? EmployeeId { get; init; }
+
+    /// <summary>The role codes joined by a comma, employee first; null when the account has none.</summary>
+    [Column("roles")]
+    public string? Roles { get; init; }
 }

@@ -93,7 +93,7 @@ public sealed class CreateAccountTest(ApiFactory api)
         api.QuerySingleAsync<int>("SELECT COUNT(*) FROM app.accounts WHERE username = @username", new { username });
 
     [Fact]
-    public async Task OwnerCreatesAnAccountThatSignsIn()
+    public async Task OwnerCreatesAnAccountThatSignsInWithATemporaryPassword()
     {
         using var client = await api.SignedInClientAsync(Ct, AccountRole.Owner);
         var me = (await client.GetFromJsonAsync<Me.Response>(ApiEndpoints.Auth.Me, Ct))!;
@@ -105,9 +105,9 @@ public sealed class CreateAccountTest(ApiFactory api)
         var created = (await response.Content.ReadFromJsonAsync<CreateAccount.Response>(Ct))!;
         Assert.Equal(username, created.Username);
         Assert.Equal(
-            (AccountStatus.Active, me.Id),
-            await api.QuerySingleAsync<(string, long)>(
-                "SELECT status, changed_by FROM app.accounts WHERE id = @id",
+            (AccountStatus.Active, me.Id, true),
+            await api.QuerySingleAsync<(string, long, bool)>(
+                "SELECT status, changed_by, must_change_password FROM app.accounts WHERE id = @id",
                 new { id = created.Id }
             )
         );
@@ -121,6 +121,7 @@ public sealed class CreateAccountTest(ApiFactory api)
             Ct
         );
         Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
+        Assert.True((await newcomer.GetFromJsonAsync<Me.Response>(ApiEndpoints.Auth.Me, Ct))!.MustChangePassword);
     }
 
     [Theory]

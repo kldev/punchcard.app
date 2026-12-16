@@ -15,6 +15,13 @@ public static class ProcedureParameters
         return p;
     }
 
+    /// <summary>bit: a yes or no.</summary>
+    public static DynamicParameters Bit(this DynamicParameters p, string name, bool? value)
+    {
+        p.Add(name, value, DbType.Boolean);
+        return p;
+    }
+
     /// <summary>binary(size): hashes and keys, never row versions (see RowVersion)</summary>
     public static DynamicParameters Bytes(this DynamicParameters p, string name, byte[]? value, int size)
     {
