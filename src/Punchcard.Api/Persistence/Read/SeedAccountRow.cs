@@ -8,9 +8,6 @@ public sealed class SeedAccountRow
     [Column("username")]
     public required string Username { get; init; }
 
-    [Column("kind")]
-    public required string Kind { get; init; }
-
     [Column("expected")]
     public int Expected { get; init; }
 

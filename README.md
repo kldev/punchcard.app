@@ -140,8 +140,10 @@ Or everything in one dashboard with Aspire (no `sql.env` needed, passwords are g
 ./start.sh aspire
 ```
 
-The seed creates `administrator` (owner, password from `sql.env` or the Aspire parameter `admin-password`), a few
-named employees and test users `user00001` … `user10000` with the password `user512!`.
+The seed creates `administrator` (owner, password from `sql.env` or the Aspire parameter `admin-password`) and the demo
+data of the scenario `software-house` (`Seed__Scenario`): a software house of 23 people made up with Bogus, with
+projects, assignments and four months of hours and month decisions, every account with the password `demo512!`. The
+dates follow today; a second run changes nothing.
 
 Tests and the load test:
 

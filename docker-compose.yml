@@ -46,7 +46,8 @@ services:
       db-init:
         condition: service_completed_successfully
 
-  # One-shot: creates the accounts listed by seed_accounts() that do not exist yet, then exits.
+  # One-shot: creates the accounts listed by seed_accounts() that do not exist yet and the demo data of the scenario
+  # (src/Punchcard.Api/Seed/Scenarios), then exits; running it again changes nothing.
   seed:
     build:
       context: .
@@ -55,9 +56,10 @@ services:
     environment:
       Database__ConnectionString: "Server=mssql;Database=punchcard;User ID=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=True"
       Seed__Passwords__administrator: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is not set, run ./init.sh}
-      # Test accounts (not a production project): the test employees and user00001..user10000, one password.
-      Seed__TestPassword: "user512!"
-      Seed__TestUsers: "10000"
+      # Demo data (not a production project): a software house with its people, projects, hours and months; every
+      # account of it signs in with one password.
+      Seed__Scenario: "software-house"
+      Seed__ScenarioPassword: "demo512!"
     depends_on:
       migrate:
         condition: service_completed_successfully

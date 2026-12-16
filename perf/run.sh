@@ -5,7 +5,7 @@
 #   perf/run.sh                         # perf/k6/accounts.js, 100 virtual users
 #   perf/run.sh perf/k6/accounts.js -e VUS=50 -e HOLD=30s
 #
-# Needs: the docker compose database with the test users (./start.sh), sql.env (ADMIN_PASSWORD reaches k6 as an
+# Needs: the docker compose database with the demo scenario (./start.sh), sql.env (ADMIN_PASSWORD reaches k6 as an
 # environment variable, never on the command line), k6.
 set -euo pipefail
 cd "$(dirname "$0")/.."

@@ -91,8 +91,10 @@ is edited in place too, then `./start.sh reset` — say so when you do it.
   `.RequireSignedIn()` (401) and `.RequireRole(AccountRole.Owner)` (403, 51300). Sign-in: same 401 for every failure,
   lock after `SignIn__MaxFailedAttempts` wrong passwords for `SignIn__LockDuration`, every attempt in
   `audit.sign_in_log`.
-- `--seed` runs `Seed/SeedAccounts` (accounts from `app.seed_accounts()`, roles from `app.seed_account_roles()`,
-  `user00001..` test users with `user512!`) as the `system` account and exits.
+- `--seed` runs `Seed/SeedAccounts` (accounts from `app.seed_accounts()`, roles from `app.seed_account_roles()`) as the
+  `system` account, then the demo scenario named by `Seed__Scenario` (`Seed/Scenarios`, e.g. `software-house`: Bogus
+  with a fixed seed, every write through the procedures as the person who would do it, password
+  `Seed__ScenarioPassword`, skipped when it ran) and exits.
 
 **Other projects:** `src/Punchcard.ServiceDefaults` (OpenTelemetry, exports only when `OTEL_EXPORTER_OTLP_ENDPOINT` is
 set), `src/Punchcard.AppHost` (Aspire 17; `PunchcardResources.AddLiquibase`/`WithDatabase`). Package versions only in

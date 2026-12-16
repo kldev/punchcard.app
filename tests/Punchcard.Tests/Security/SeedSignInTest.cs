@@ -5,46 +5,39 @@ using Punchcard.Tests.Infrastructure;
 
 namespace Punchcard.Tests.Security;
 
-/// <summary>The accounts the seed creates sign in through the API with the passwords the seed was given.</summary>
+/// <summary>The administrator the seed creates signs in through the API with the password the seed was given.</summary>
 [Collection(ApiCollection.Name)]
 public sealed class SeedSignInTest(ApiFactory api) : IAsyncLifetime
 {
-    private const string TestPassword = "user512!";
-
     public async ValueTask InitializeAsync()
     {
-        Assert.Equal(0, await api.Seeder(TestPassword, testUsers: 3).RunAsync(Ct));
+        Assert.Equal(0, await api.Seeder().RunAsync(Ct));
     }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
-    [Theory]
-    [InlineData("administrator", ApiFactory.AdministratorPassword, "employee,owner")]
-    [InlineData("anna.nowak", TestPassword, "employee,manager")]
-    [InlineData("jan.kowalski", TestPassword, "employee")]
-    [InlineData("piotr.wisniewski", TestPassword, "employee")]
-    [InlineData("user00001", TestPassword, "employee")]
-    [InlineData("user00003", TestPassword, "employee")]
-    public async Task SeededAccountSignsInAndIsThePersonOfTheNextRequest(string username, string password, string roles)
+    [Fact]
+    public async Task TheAdministratorSignsInAndIsThePersonOfTheNextRequest()
     {
         using var client = api.Client();
 
-        var signIn = await client.PostAsJsonAsync(ApiEndpoints.Auth.SignIn, new SignIn.Request(username, password), Ct);
+        var signIn = await client.PostAsJsonAsync(
+            ApiEndpoints.Auth.SignIn,
+            new SignIn.Request("administrator", ApiFactory.AdministratorPassword),
+            Ct
+        );
         Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
         var signedIn = await signIn.Content.ReadFromJsonAsync<SignIn.Response>(Ct);
-        Assert.Equal(username, signedIn!.Username);
 
         var me = (await client.GetFromJsonAsync<Me.Response>(ApiEndpoints.Auth.Me, Ct))!;
-        Assert.Equal((signedIn.Id, username), (me.Id, me.Username));
-        Assert.Equal(roles.Split(','), me.Roles);
+        Assert.Equal((signedIn!.Id, "administrator"), (me.Id, me.Username));
+        Assert.Equal(["employee", "owner"], me.Roles);
     }
 
     [Theory]
-    [InlineData("administrator", TestPassword)] // the administrator has a password of its own
-    [InlineData("anna.nowak", ApiFactory.AdministratorPassword)]
-    [InlineData("user00001", "user512")]
+    [InlineData("administrator", Seeding.ScenarioPassword)] // the administrator has a password of its own
     [InlineData("system", "")] // the system account has no password and never signs in
-    [InlineData("user99999", TestPassword)] // not created: the seed made 3
+    [InlineData("user00001", "user512!")] // test users are gone: demo data comes from a seed scenario
     public async Task SeededAccountDoesNotSignInWithAnotherPassword(string username, string password)
     {
         using var client = api.Client();
