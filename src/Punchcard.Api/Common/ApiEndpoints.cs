@@ -189,6 +189,20 @@ public static class ApiEndpoints
             $"?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}{(csv ? "&format=csv" : "")}";
     }
 
+    /// <summary>The signed-in person's notifications: read, marked read, deleted (one or all).</summary>
+    public static class Notifications
+    {
+        public const string Mine = Base + "/my/notifications";
+        public const string Unread = Base + "/my/notifications/unread";
+        public const string ReadAll = Base + "/my/notifications/read";
+        public const string One = Base + "/my/notifications/{id:long}";
+        public const string Read = Base + "/my/notifications/{id:long}/read";
+
+        public static string OneOf(long id) => $"{Base}/my/notifications/{id}";
+
+        public static string ReadOf(long id) => $"{Base}/my/notifications/{id}/read";
+    }
+
     /// <summary>People and accounts together, for the People screen (an owner).</summary>
     public static class People
     {

@@ -18,6 +18,8 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
 
     public IQueryable<PersonRow> People => Set<PersonRow>();
 
+    public IQueryable<NotificationRow> Notifications => Set<NotificationRow>();
+
     public IQueryable<ProjectRow> Projects => Set<ProjectRow>();
 
     public IQueryable<AssignmentRow> Assignments => Set<AssignmentRow>();
@@ -53,6 +55,12 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
         {
             e.HasNoKey();
             e.ToView("sign_in_history", "app");
+        });
+
+        modelBuilder.Entity<NotificationRow>(e =>
+        {
+            e.HasNoKey();
+            e.ToView("notification_list", "app");
         });
 
         modelBuilder.Entity<PersonRow>(e =>

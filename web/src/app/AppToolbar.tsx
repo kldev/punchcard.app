@@ -2,10 +2,11 @@ import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { useToday } from '@/hooks/use-today'
 import { shortDay, weekOf } from '@/lib/format'
+import { NotificationsBell } from '@/features/notifications/NotificationsBell'
 import { AccountMenu } from './AccountMenu'
 import type { Section } from './sections'
 
-/** Top bar: menu toggle, where you are, today and the signed-in person. */
+/** Top bar: menu toggle, where you are, today, the notifications and the signed-in person. */
 export function AppToolbar({ section }: { section: Section }) {
   const today = useToday()
   return (
@@ -22,6 +23,7 @@ export function AppToolbar({ section }: { section: Section }) {
           Today <span className="font-medium">{shortDay(today)}</span> · week {weekOf(today)}
         </span>
         <Separator orientation="vertical" className="h-5" />
+        <NotificationsBell />
         <AccountMenu />
       </div>
     </header>
