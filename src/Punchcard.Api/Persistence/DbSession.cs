@@ -48,6 +48,29 @@ public sealed class DbSession(
         _transaction = null;
     }
 
+    /// <summary>
+    /// Ends a unit of work that threw: rolls back what it wrote, so the next unit of the same request (each month of a
+    /// bulk approval) starts clean on the same connection. A THROW under XACT_ABORT has rolled back on the server already.
+    /// </summary>
+    public async Task RollbackAsync(CancellationToken ct)
+    {
+        _begun = false;
+        if (_transaction is null)
+            return;
+
+        try
+        {
+            if (_transaction.Connection is not null)
+                await _transaction.RollbackAsync(ct);
+        }
+        catch (Exception e) when (e is InvalidOperationException or SqlException)
+        {
+            // The server ended the transaction already.
+        }
+        await _transaction.DisposeAsync();
+        _transaction = null;
+    }
+
     private async Task<(SqlConnection, SqlTransaction)> TransactionAsync(CancellationToken ct)
     {
         if (!_begun)

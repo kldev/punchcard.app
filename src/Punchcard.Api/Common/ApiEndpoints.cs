@@ -132,6 +132,9 @@ public static class ApiEndpoints
 
         public static string OneOf(long employeeId, DateOnly month) => $"{Base}/months/{employeeId}/{month:yyyy-MM-dd}";
 
+        /// <summary>Several sent months at once.</summary>
+        public const string ApproveMany = List + "/approve";
+
         public const string Approve = One + "/approve";
 
         public static string ApproveOf(long employeeId, DateOnly month) => $"{OneOf(employeeId, month)}/approve";

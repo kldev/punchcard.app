@@ -5,8 +5,8 @@ namespace Punchcard.Api.Common.Behaviors;
 
 /// <summary>
 /// Every command runs in one transaction of DbSession: it begins before the handler and commits after the handler
-/// returns. A handler that throws (a refusal, an error) commits nothing, and DbSession rolls back at the end of the
-/// request. Queries pass straight through: they read with EF Core.
+/// returns. A handler that throws (a refusal, an error) commits nothing: the behavior rolls back at once, so
+/// the request may run another command (a bulk approval runs one per month). Queries pass straight through: they read with EF Core.
 /// </summary>
 public sealed class TransactionBehavior<TMessage, TResponse>(DbSession db) : IPipelineBehavior<TMessage, TResponse>
     where TMessage : notnull, IMessage
@@ -21,7 +21,16 @@ public sealed class TransactionBehavior<TMessage, TResponse>(DbSession db) : IPi
             return await next(message, cancellationToken);
 
         await db.BeginAsync(cancellationToken);
-        var response = await next(message, cancellationToken);
+        TResponse response;
+        try
+        {
+            response = await next(message, cancellationToken);
+        }
+        catch
+        {
+            await db.RollbackAsync(CancellationToken.None);
+            throw;
+        }
         await db.CommitAsync(cancellationToken);
         return response;
     }
