@@ -14,6 +14,8 @@ export interface ListMonthsResponse {
   status: string;
   rowVersion: string;
   statusChangedAt: string;
+  /** @nullable */
+  statusChangedByName: string | null;
   /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
   hours: number | string;
   /** @pattern ^-?(?:0|[1-9]\d*)$ */

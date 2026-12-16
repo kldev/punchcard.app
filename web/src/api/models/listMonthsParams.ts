@@ -7,6 +7,8 @@
  */
 
 export type ListMonthsParams = {
+  Status?: string[];
+  Month?: string;
   /**
    * @minimum 1
    * @maximum 2147483647

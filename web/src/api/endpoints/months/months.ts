@@ -446,6 +446,14 @@ export const useTakeBackMonth = <TError = unknown,
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["Status"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
 
     if (value !== undefined) {
       normalizedParams.append(key, value === null ? 'null' : String(value))
@@ -458,7 +466,7 @@ export const useTakeBackMonth = <TError = unknown,
 }
 
 /**
- * @summary Get a slice of the months waiting for my decision
+ * @summary Get a slice of the months waiting for my decision, or of those decided
  */
 export const listMonths = async (params?: ListMonthsParams, options?: Parameters<typeof apiFetch>[1]): Promise<SliceResponseOfListMonthsResponse> => {
 
@@ -505,7 +513,7 @@ export type ListMonthsQueryResult = NonNullable<Awaited<ReturnType<typeof listMo
 export type ListMonthsQueryError = unknown
 
 
-/** @summary Get a slice of the months waiting for my decision */
+/** @summary Get a slice of the months waiting for my decision, or of those decided */
 export function useListMonths<TData = Awaited<ReturnType<typeof listMonths>>, TError = unknown>(
  params: undefined |  ListMonthsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMonths>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -516,7 +524,7 @@ export function useListMonths<TData = Awaited<ReturnType<typeof listMonths>>, TE
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMonths>>, TError> }
-/** @summary Get a slice of the months waiting for my decision */
+/** @summary Get a slice of the months waiting for my decision, or of those decided */
 export function useListMonths<TData = Awaited<ReturnType<typeof listMonths>>, TError = unknown>(
  params?: ListMonthsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMonths>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -527,12 +535,12 @@ export function useListMonths<TData = Awaited<ReturnType<typeof listMonths>>, TE
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMonths>>, TError> }
-/** @summary Get a slice of the months waiting for my decision */
+/** @summary Get a slice of the months waiting for my decision, or of those decided */
 export function useListMonths<TData = Awaited<ReturnType<typeof listMonths>>, TError = unknown>(
  params?: ListMonthsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMonths>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMonths>>, TError> }
-/** @summary Get a slice of the months waiting for my decision */
+/** @summary Get a slice of the months waiting for my decision, or of those decided */
 export function useListMonths<TData = Awaited<ReturnType<typeof listMonths>>, TError = unknown>(
  params?: ListMonthsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMonths>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
