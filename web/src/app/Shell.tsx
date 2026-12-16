@@ -45,17 +45,16 @@ export function Shell() {
   }, [section.label])
 
   return (
-    <>
-      <ActingBar />
-      <SidebarProvider>
-        <AppSidebar current={section.id} />
-        <SidebarInset className="min-w-0">
-          <AppToolbar section={section} />
-          <main className="mx-auto w-full max-w-[110rem] flex-1 p-4 sm:p-6 lg:p-8">
-            {pages[section.id]?.() ?? <EmptySection key={section.id} section={section} />}
-          </main>
-        </SidebarInset>
-      </SidebarProvider>
-    </>
+    <SidebarProvider>
+      <AppSidebar current={section.id} />
+      <SidebarInset className="min-w-0">
+        {/* in the column, not above the layout: the sidebar is fixed and would cover the start of the bar */}
+        <ActingBar />
+        <AppToolbar section={section} />
+        <main className="mx-auto w-full max-w-[110rem] flex-1 p-4 sm:p-6 lg:p-8">
+          {pages[section.id]?.() ?? <EmptySection key={section.id} section={section} />}
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
   )
 }
