@@ -153,5 +153,8 @@ public static class ApiEndpoints
 
         /// <summary>The signed-in person changes their own password.</summary>
         public const string Password = Base + "/auth/password";
+
+        /// <summary>An owner acts as another account: POST starts, DELETE returns to oneself.</summary>
+        public const string ActAs = Base + "/auth/act-as";
     }
 }

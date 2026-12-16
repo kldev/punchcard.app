@@ -12,7 +12,8 @@ public sealed record CallLogEntry(
     string Result,
     int? ErrorNumber,
     string? Problems,
-    int DurationMs
+    int DurationMs,
+    long? ActedBy = null
 );
 
 public sealed class CallLog(IOptions<DatabaseOptions> options, ILogger<CallLog> logger)
@@ -53,6 +54,7 @@ public sealed class CallLog(IOptions<DatabaseOptions> options, ILogger<CallLog> 
                 "audit.call_log_add",
                 new DynamicParameters()
                     .Id("user_id", entry.UserId)
+                    .Id("acted_by", entry.ActedBy)
                     .Text("procedure_name", entry.Procedure, 260)
                     .Text("parameters", entry.Parameters, -1)
                     .Code("result", entry.Result, 10)

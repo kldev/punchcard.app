@@ -22,7 +22,10 @@ BEGIN
     IF @table IS NULL
         THROW 50003, N'change_record is called only from audit triggers.', 1;
 
-    INSERT audit.change_log (table_name, row_id, action, old_row, new_row, changed_by, changed_at)
+    -- The owner acting as the account of the session, set by the API on the connection (DbSession); NULL otherwise.
+    DECLARE @acted_by bigint = TRY_CONVERT(bigint, SESSION_CONTEXT(N'acted_by'));
+
+    INSERT audit.change_log (table_name, row_id, action, old_row, new_row, changed_by, acted_by, changed_at)
     SELECT
         @table,
         COALESCE(n.id, o.id),
@@ -34,6 +37,7 @@ BEGIN
         o.row_json,
         n.row_json,
         COALESCE(n.changed_by, o.changed_by),
+        @acted_by,
         SYSUTCDATETIME()
     FROM (
         SELECT

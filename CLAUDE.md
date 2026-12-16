@@ -52,13 +52,18 @@ cannot: password hashing (BCrypt) and password rules, because the database never
 `@problems nvarchar(max) OUTPUT` (JSON list of `{number, pointer, detail}`) for invalid data, or `THROW`s for the other
 refusals. Number ranges decide the HTTP status (`RefusedException`): 50xxx programming error 500, 51000–51299 400,
 513xx 403, 514xx 404, 519xx 409. Every number is listed in `db/errors.md` — add new ones there.
-Sign-in/session routines (`sign_in_account`, `session_*`, `sign_in_failed`, `audit.sign_in_log_add`) run before there is
-a person and have no `@user_id`.
+Sign-in/session routines (`sign_in_account`, `session_start|check|end`, `sign_in_failed`, `audit.sign_in_log_add`) run
+before there is a person and have no `@user_id`; `session_act_as|act_end` do, they are an owner's writes.
 
 **Audit.** `audit.audit_trigger_create @schema, @table` generates an AFTER trigger that writes whole rows to
 `audit.change_log`; it needs `id` and `changed_by` columns. On DELETE the audit takes `changed_by` from the deleted row,
 so a procedure that deletes first updates `changed_by` to the person deleting. `app.accounts` has its own hand-written
 trigger (`02-accounts/app.tr_accounts_audit.trigger.sql`) that ignores sign-in columns — do not regenerate it.
+**Acting as somebody:** an owner may act as another account (`POST /api/auth/act-as`, `app.sessions.acting_as_account_id`).
+`app.session_check` then gives that account and its roles, so `@user_id` and `changed_by` are that account; the owner is
+`ICurrentPerson.ActedBy`. `DbSession` writes it to `audit.call_log.acted_by` and sets `SESSION_CONTEXT(N'acted_by')`
+(read-only) on its connection, from which `audit.change_record` fills `audit.change_log.acted_by`. NULL: nobody acted
+for the account.
 
 **Liquibase layout** (`db/changelog.yaml`, recipe in `docs/dev/database-changes.md`): a folder per module,
 `db/changelog/<nn>-<module>/` (`00-core`, `01-employees`, `02-accounts`, `03-auth`, `04-projects`, `05-assignments`,

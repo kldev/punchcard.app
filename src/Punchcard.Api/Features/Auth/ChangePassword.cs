@@ -16,7 +16,8 @@ namespace Punchcard.Api.Features.Auth;
 /// <summary>
 /// PUT /api/auth/password: the signed-in person changes their own password with the current one (docs/domain.md,
 /// Account). Also a temporary password from an owner, which this clears. The other sessions of the account end; this one
-/// stays. Refused, all at once: a wrong current password (400, 51053), a new one breaking <see cref="PasswordRules"/>
+/// stays. Refused while an owner acts as the account (403, 51308): the password stays the person's. Refused, all at
+/// once: a wrong current password (400, 51053), a new one breaking <see cref="PasswordRules"/>
 /// (400, 51051, 51057, 51052); 401 without a session.
 /// </summary>
 public static class ChangePassword
@@ -57,6 +58,11 @@ public static class ChangePassword
     {
         public async ValueTask<bool> Handle(Command command, CancellationToken ct)
         {
+            if (person.ActedBy is not null)
+                throw new RefusedException([
+                    new Problem(51308, null, "Acting as somebody, nobody changes their password."),
+                ]);
+
             var username = await read.Accounts.WithId(person.UserId).Select(a => a.Username).SingleOrDefaultAsync(ct)
                 ?? throw new RefusedException([new Problem(51405, null, "The account does not exist.")]);
             var hash = (await sessions.FindAccountAsync(username, ct))?.PasswordHash;

@@ -16,7 +16,13 @@ internal sealed class SessionMiddleware(RequestDelegate next)
             && await sessions.CheckAsync(key, context.RequestAborted) is { } session
         )
         {
-            person.SignedIn(session.AccountId, session.Roles, session.SessionId, session.MustChangePassword);
+            person.SignedIn(
+                session.AccountId,
+                session.Roles,
+                session.SessionId,
+                session.MustChangePassword,
+                session.ActedBy
+            );
         }
 
         await next(context);

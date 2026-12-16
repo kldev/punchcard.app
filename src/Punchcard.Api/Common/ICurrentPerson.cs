@@ -18,4 +18,11 @@ public interface ICurrentPerson
     /// <c>AllowedBeforePasswordChange</c> answer; the others refuse with 51306.
     /// </summary>
     bool MustChangePassword { get; }
+
+    /// <summary>
+    /// The owner who acts as <see cref="UserId"/> in this session (app.session_act_as); null when the account acts for
+    /// itself. <see cref="UserId"/> and <see cref="Roles"/> are then the other account's, so the owner has exactly its
+    /// rights; the audit records the owner as acted_by.
+    /// </summary>
+    long? ActedBy { get; }
 }
