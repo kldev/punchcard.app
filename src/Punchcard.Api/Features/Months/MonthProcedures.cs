@@ -76,3 +76,21 @@ public sealed record MonthReopen(long EmployeeId, DateOnly Month, byte[]? RowVer
 
     public byte[] Result(DynamicParameters output) => output.Get<byte[]>("row_version");
 }
+
+/// <summary>
+/// app.month_comment_add: a comment on a month without an action; a person's month, or one's own (EmployeeId null). The
+/// result is the new comment's id.
+/// </summary>
+public sealed record MonthCommentAdd(long? EmployeeId, DateOnly Month, string? Comment) : IProcedure<long>
+{
+    public string Name => "app.month_comment_add";
+
+    public DynamicParameters Parameters() =>
+        new DynamicParameters()
+            .Id("employee_id", EmployeeId)
+            .Date("month", Month)
+            .Text("comment", Comment, -1)
+            .Output("comment_id", System.Data.DbType.Int64);
+
+    public long Result(DynamicParameters output) => output.Get<long>("comment_id");
+}

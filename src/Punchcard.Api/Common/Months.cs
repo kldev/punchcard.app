@@ -38,6 +38,12 @@ public static class MonthComment
     /// <summary>The comment as it is kept: trimmed, null when empty.</summary>
     public static string? Normalize(string? comment) => string.IsNullOrWhiteSpace(comment) ? null : comment.Trim();
 
+    /// <summary>The problem of a normalized comment that comes alone, without an action: it has 1 to 2000 characters.</summary>
+    public static Problem? CheckAlone(string? comment) =>
+        comment is null || comment.Length > MaxLength
+            ? new Problem(51044, "#/comment", "A comment has 1 to 2000 characters.")
+            : null;
+
     /// <summary>The problems of a normalized comment: too long, or missing where the action needs one.</summary>
     public static IEnumerable<Problem> Check(string? comment, bool required)
     {
