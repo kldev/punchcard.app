@@ -24,8 +24,10 @@ if (seed)
 {
     app.UseHttpsRedirection(); // first: an http request is redirected before its session is checked
     app.UseExceptionHandler();
+    app.UseSpaFiles();
     app.UseCurrentPerson();
     app.MapPunchcardEndpoints();
+    app.MapSpaFallback();
 }
 
 await app.RunAsync();

@@ -6,3 +6,7 @@
 sql.env
 notes.md
 tests/
+**/node_modules/
+src/Punchcard.Api/wwwroot/
+web/playwright-report/
+web/test-results/
