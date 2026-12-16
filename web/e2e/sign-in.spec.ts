@@ -68,6 +68,6 @@ test('a temporary password opens nothing until the person sets their own', async
   await shot(page, '03-first-password')
   await page.getByRole('button', { name: 'Save and continue' }).click()
 
-  await expect(page.getByRole('heading', { name: 'My week' })).toBeVisible()
+  await expect(page.getByText(/^My week · week \d+$/)).toBeVisible()
   await expect(page).toHaveURL(/\/week$/)
 })

@@ -29,15 +29,16 @@ link and a refresh keep the screen. Without a session the address stays and open
 ## Screens and endpoints
 
 Done: sign-in, the temporary password, the shell (sidebar, top bar, account menu, narrow screen), the bar of an owner
-acting as somebody, and My months (list, the month with its hours by week and conversation, Send with a comment, Take
-back). Every other screen is an empty page with its header.
+acting as somebody, My months (list, the month with its hours by week and conversation, Send with a comment, Take
+back) and My week (the hours sheet: typing like a spreadsheet, Undo, Save all at once, conflicts with another tab,
+closed cells, Send). Every other screen is an empty page with its header.
 
 | Design screenshot | Screen | Endpoints | Missing in the API |
 |---|---|---|---|
 | 01 sign-in | Sign in | `POST /api/auth/sign-in`, `GET /api/auth/me` | - |
 | 02 sign-in-locked | Locked account | `POST /api/auth/sign-in` | the API answers one 401 for every failure (by design: no hint which accounts exist), so the page cannot say "locked until 14:05"; it names the lock as a possible reason |
 | 03 first-password | Set your own password | `PUT /api/auth/password` (`currentPassword`, `newPassword`) | the password policy (`Passwords:MinLength`, `RequireLetterAndDigit`) is configuration the page cannot read: the checklist gives hints, the API's refusal is shown as it comes |
-| 04-08 week | My week | `GET`/`PUT /api/my/weeks/{day}`, `POST /api/my/months/{month}/send` | - |
+| 04-08 week | My week | `GET`/`PUT /api/my/weeks/{day}`, `POST /api/my/months/{month}/send` | the project's dates and the employment period (the sheet closes cells by assignment, today's project status and the month; the API refuses the rest with 51006 or 51009 on save); editing a cell's note |
 | 09 my-months | My months | `GET /api/my/months` (list, filter by `status`), `GET /api/my/months/{month}`, `send`, `take-back`, `POST /api/my/months/{month}/comments` | - (hours by project and week of the month: `GET /api/reports/my-hours`) |
 | 10 my-hours | Reports: my hours | `GET /api/reports/my-hours` | - |
 | 11-12 approvals | Approvals | `GET /api/months`, `GET /api/months/{employeeId}/{month}`, `approve`, `return`, `reopen`, `POST /api/months/approve`, comments | which cells changed since the return (the dialog of the design marks them) |

@@ -5,12 +5,14 @@ import { AppSidebar } from './AppSidebar'
 import { AppToolbar } from './AppToolbar'
 import { EmptySection } from './EmptySection'
 import { MonthsPage } from '@/features/months/MonthsPage'
+import { WeekPage } from '@/features/week/WeekPage'
 import { navigate, useLocation } from './router'
 import { sectionAt, sections, type SectionId } from './sections'
 import { useSession } from './useSession'
 
 /** The screens built so far; every other section is an empty page with its header. */
 const pages: Partial<Record<SectionId, () => ReactNode>> = {
+  week: () => <WeekPage />,
   months: () => <MonthsPage />,
 }
 
