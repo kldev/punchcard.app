@@ -1,0 +1,91 @@
+# Punchcard to look at: the database, the migrations, the seed (the administrator and the demo scenario software-house)
+# and the API with the page, from this repository, in one command and without .env:
+#   docker compose -f showcase/docker-compose.yml up -d --build     (or showcase/run.sh, showcase/run.ps1)
+# Then http://localhost:8090. Demo only: the passwords below are known, and the database is not published on a port.
+# Every value can be overridden by an environment variable or a showcase/.env file (SHOWCASE_PORT, SA_PASSWORD, ...).
+name: punchcard-showcase
+
+x-database: &database "Server=mssql;Database=punchcard;User ID=sa;Password=${SA_PASSWORD:-Showcase-Sa-512!};TrustServerCertificate=True;Encrypt=True"
+
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/azure-sql-db-server:latest
+    hostname: mssql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:-Showcase-Sa-512!}
+      MSSQL_MEMORY_LIMIT_MB: ${MSSQL_MEMORY_LIMIT_MB:-2048}
+      TZ: ${TZ:-Europe/Warsaw}
+    volumes:
+      - mssql-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    restart: unless-stopped
+
+  # Creates the database punchcard when it is missing.
+  db-init:
+    image: mcr.microsoft.com/mssql/azure-sql-db-server:latest
+    depends_on:
+      mssql:
+        condition: service_healthy
+    environment:
+      SQLCMDPASSWORD: ${SA_PASSWORD:-Showcase-Sa-512!}
+      DB_NAME: punchcard
+    volumes:
+      - ../docker/sql/init.sql:/init/init.sql:ro
+    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd", "-S", "mssql", "-U", "sa", "-C", "-b", "-I", "-i", "/init/init.sql"]
+    restart: "no"
+
+  # Liquibase: every table, view and procedure of db/changelog.
+  migrate:
+    build: ../db
+    command:
+      - --url=jdbc:sqlserver://mssql;encrypt=true;databaseName=punchcard;trustServerCertificate=true;
+      - --username=sa
+      - --password=${SA_PASSWORD:-Showcase-Sa-512!}
+      - --changelog-file=changelog.yaml
+      - update
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    restart: "no"
+
+  # One-shot: the administrator (an owner) and the demo data of the scenario: people, projects, hours, months. Every
+  # write goes through the procedures as the person who would do it. Running it again changes nothing.
+  seed:
+    image: punchcard-showcase-app
+    build:
+      context: ..
+      dockerfile: src/Punchcard.Api/Dockerfile
+    command: ["--seed"]
+    environment:
+      Database__ConnectionString: *database
+      Seed__Passwords__administrator: ${ADMIN_PASSWORD:-admin512!}
+      Seed__Scenario: software-house
+      Seed__ScenarioPassword: ${DEMO_PASSWORD:-demo512!}
+      TZ: ${TZ:-Europe/Warsaw}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
+  # The API with the React page in its wwwroot (one host), as Production.
+  app:
+    image: punchcard-showcase-app
+    environment:
+      Database__ConnectionString: *database
+      ASPNETCORE_HTTP_PORTS: "8080"
+      TZ: ${TZ:-Europe/Warsaw}
+    ports:
+      - "${SHOWCASE_PORT:-8090}:8080"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  mssql-data:

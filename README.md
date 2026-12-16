@@ -127,7 +127,11 @@ sequenceDiagram
 
 ## Run it
 
-Needs the .NET 11 SDK and Docker.
+Just to look at it, with Docker only: `showcase/run.sh` (or `showcase/run.ps1`) builds and starts the database, the seed
+with the demo scenario and the page on http://localhost:8090; `administrator` / `admin512!`, every demo person
+`demo512!`. More in [showcase/README.md](showcase/README.md).
+
+To work on it, needs the .NET 11 SDK and Docker.
 
 ```bash
 ./init.sh                 # creates .env with generated passwords (git-ignored)
