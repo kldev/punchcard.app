@@ -75,6 +75,39 @@ public sealed class WeekHoursTest(ApiFactory api)
     }
 
     [Fact]
+    public async Task EveryRowOfAPersonCarriesTheStatusOfTheirMonth()
+    {
+        using var manager = await api.PersonAsync(AccountRole.Manager);
+        using var sent = await api.SentAsync();
+        using var open = await api.PersonAsync();
+        await open.SaveHoursAsync(8, Monday);
+
+        var report = await ReportAsync(manager.Client);
+
+        Assert.Equal(MonthStatus.Submitted, report.Rows.Single(r => r.EmployeeId == sent.EmployeeId).MonthStatus);
+        Assert.Equal(MonthStatus.Draft, report.Rows.Single(r => r.EmployeeId == open.EmployeeId).MonthStatus);
+    }
+
+    [Fact]
+    public async Task APeriodOverTwoMonthsTakesTheMonthOfItsLastDay()
+    {
+        using var manager = await api.PersonAsync(AccountRole.Manager);
+        using var ada = await api.PersonAsync();
+        var lastDay = MonthTests.LastMonth.AddMonths(1).AddDays(-1);
+        await ada.SaveHoursAsync(8);
+        await ada.SaveHoursAsync(4, lastDay);
+        await ada.SendMonthAsync(); // last month sent, this month without hours
+
+        var url =
+            ApiEndpoints.Reports.Week
+            + ApiEndpoints.Reports.Period(lastDay, lastDay.AddDays(1))
+            + $"&employeeId={ada.EmployeeId}";
+        var report = (await manager.Client.GetFromJsonAsync<WeekHours.Response>(url, Ct))!;
+
+        Assert.Equal(MonthStatus.Draft, Assert.Single(report.Rows).MonthStatus);
+    }
+
+    [Fact]
     public async Task AsACsvFileWithAColumnPerDay()
     {
         using var ada = await api.PersonAsync();
@@ -86,10 +119,10 @@ public sealed class WeekHoursTest(ApiFactory api)
         var lines = Encoding.UTF8.GetString((await response.Content.ReadAsByteArrayAsync(Ct))[3..]).Split("\r\n");
         var days = string.Join(',', Enumerable.Range(0, 7).Select(i => Monday.AddDays(i).ToString("yyyy-MM-dd")));
         Assert.Equal(
-            $"employee_id,employee_name,project_code,project_name,{days},hours,approved,not_approved",
+            $"employee_id,employee_name,project_code,project_name,{days},hours,approved,not_approved,month_status",
             lines[0]
         );
-        Assert.EndsWith($",{ada.Code},Months,,7.5,,,,,,7.5,0,7.5", lines[1]);
+        Assert.EndsWith($",{ada.Code},Months,,7.5,,,,,,7.5,0,7.5,draft", lines[1]);
         Assert.Equal("", lines[2]);
     }
 }

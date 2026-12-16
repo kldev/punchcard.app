@@ -12,6 +12,8 @@ namespace Punchcard.Api.Features.Reports;
 /// A row per person and project with their hours of each day of the period (usually a week) and the total, approved
 /// and not yet. A manager and an owner read everybody; a supervisor their people (the current ones); anyone else, or a
 /// person one may not read, 403 (51301). 400 (51060) for a wrong period. The CSV file has a column per day.
+/// Every row of a person carries the status of their month of the period's last day (a week: its Sunday); a month not
+/// in app.months is a draft.
 /// </summary>
 public static class WeekHours
 {
@@ -23,7 +25,8 @@ public static class WeekHours
         string ProjectCode,
         string ProjectName,
         ReportHours Hours,
-        IReadOnlyList<Day> Days
+        IReadOnlyList<Day> Days,
+        string MonthStatus
     );
 
     public sealed record Response(DateOnly From, DateOnly To, ReportHours Total, IReadOnlyList<Row> Rows);
@@ -68,13 +71,14 @@ public static class WeekHours
                 "hours",
                 "approved",
                 "not_approved",
+                "month_status",
             ],
             response.Rows.Select(r =>
             {
                 var hours = r.Days.ToDictionary(d => d.On, d => d.Hours);
                 return new object?[] { r.EmployeeId, r.EmployeeName, r.ProjectCode, r.ProjectName }
                     .Concat(days.Select(d => hours.TryGetValue(d, out var h) ? (object?)h : null)) // a day without hours is empty
-                    .Concat([r.Hours.Hours, r.Hours.Approved, r.Hours.NotApproved]);
+                    .Concat([r.Hours.Hours, r.Hours.Approved, r.Hours.NotApproved, r.MonthStatus]);
             })
         );
     }
@@ -122,6 +126,13 @@ public static class WeekHours
                 })
                 .ToListAsync(ct);
 
+            // the month of the period's last day, per person: one status for all their rows
+            var month = CompanyCalendar.MonthOf(period.To);
+            var ids = days.Select(d => d.EmployeeId).Distinct().ToList();
+            var statuses = await db
+                .Months.Where(m => m.Month == month && ids.Contains(m.EmployeeId))
+                .ToDictionaryAsync(m => m.EmployeeId, m => m.Status, ct);
+
             var rows = days.GroupBy(d => (d.EmployeeId, d.EmployeeName, d.ProjectCode, d.ProjectName))
                 .OrderBy(g => g.Key.EmployeeName, StringComparer.CurrentCulture)
                 .ThenBy(g => g.Key.EmployeeId)
@@ -132,7 +143,8 @@ public static class WeekHours
                     g.Key.ProjectCode,
                     g.Key.ProjectName,
                     ReportHours.Of(g.Sum(d => d.Minutes), g.Sum(d => d.Approved)),
-                    [.. g.OrderBy(d => d.Day).Select(d => new Day(d.Day, CellHours.FromMinutes(d.Minutes)))]
+                    [.. g.OrderBy(d => d.Day).Select(d => new Day(d.Day, CellHours.FromMinutes(d.Minutes)))],
+                    statuses.GetValueOrDefault(g.Key.EmployeeId, MonthStatus.Draft)
                 ))
                 .ToList();
             return new Response(
