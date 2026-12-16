@@ -30,7 +30,7 @@ export function SheetLegend() {
         </span>
         has a note
       </li>
-      <li className="font-mono">Keys: arrows · Enter · Esc · Delete · Ctrl+S · Ctrl+Z · PgUp/PgDn</li>
+      <li className="font-mono">Keys: arrows · Enter · Esc · Delete · Shift+Enter note · Ctrl+S · Ctrl+Z · PgUp/PgDn</li>
     </ul>
   )
 }

@@ -6,10 +6,13 @@ import { parseHours } from '@/lib/format'
 import { closedReason } from './week-rules'
 
 interface Draft {
-  text: string
+  /** What was typed; none when only the note changed. */
+  text?: string
   /** null while the text is not a valid number of hours. */
   minutes: number | null
   problem?: string
+  /** A new note ('' none); undefined: the saved note stays. */
+  note?: string
 }
 
 interface Saved {
@@ -48,8 +51,9 @@ export function useWeekSheet(week: GetWeekResponse | undefined, today: string) {
     const row = rows.find((r) => r.projectCode === code)
     const closed = row ? closedReason(row, day, today, week?.months ?? []) : null
     const s = saved.get(key)
-    const base = { closed, note: s?.note ?? undefined, minutes: s?.minutes ?? 0 }
     const draft = drafts.get(key)
+    const note = draft?.note !== undefined ? draft.note || undefined : (s?.note ?? undefined)
+    const base = { closed, note, minutes: s?.minutes ?? 0 }
     if (!draft) return { ...base, state: 'saved' }
     if (draft.minutes === null) return { ...base, text: draft.text, state: 'problem', problem: draft.problem }
     const typed = { ...base, minutes: draft.minutes, text: draft.text }
@@ -68,13 +72,33 @@ export function useWeekSheet(week: GetWeekResponse | undefined, today: string) {
     })
   }
 
+  /** The draft, or nothing when it says what is saved (the number and the note), so it is no change. */
+  const unlessSaved = (key: string, draft: Draft): Draft | undefined => {
+    const s = saved.get(key)
+    const sameNote = draft.note === undefined || draft.note === (s?.note ?? '')
+    return draft.minutes === (s?.minutes ?? 0) && sameNote && !draft.problem && !conflicts.has(key) ? undefined : draft
+  }
+
   function type(code: string, day: string, text: string) {
     const key = cellKey(code, day)
+    const note = drafts.get(key)?.note // a new note stays while the number is typed
     const parsed = parseHours(text)
-    if (!parsed.ok) return setDraft(key, { text, minutes: null, problem: parsed.reason })
-    // typing the saved number back is no change
-    if (parsed.minutes === (saved.get(key)?.minutes ?? 0) && !conflicts.has(key)) return setDraft(key, undefined)
-    setDraft(key, { text, minutes: parsed.minutes })
+    if (!parsed.ok) return setDraft(key, { text, minutes: null, problem: parsed.reason, note })
+    setDraft(key, unlessSaved(key, { text, minutes: parsed.minutes, note }))
+  }
+
+  /** A new note of a cell ('' none): a change like the hours, saved with them and taken back by Undo. */
+  function annotate(code: string, day: string, note: string) {
+    const key = cellKey(code, day)
+    const draft = drafts.get(key) ?? { minutes: saved.get(key)?.minutes ?? 0 }
+    setDraft(key, unlessSaved(key, { ...draft, note }))
+  }
+
+  /** Escape: the typed number goes back to the saved one; a new note stays. */
+  function revert(code: string, day: string) {
+    const key = cellKey(code, day)
+    const note = drafts.get(key)?.note
+    setDraft(key, note === undefined ? undefined : unlessSaved(key, { minutes: saved.get(key)?.minutes ?? 0, note }))
   }
 
   function undo() {
@@ -90,13 +114,15 @@ export function useWeekSheet(week: GetWeekResponse | undefined, today: string) {
     setHistory([])
   }
 
-  /** The changed cells as PUT /api/my/weeks/{day} takes them, with the note and version the page read. */
+  /** The changed cells as PUT /api/my/weeks/{day} takes them: the new note or the one the page read, and its version. */
   const keys = [...drafts.keys()]
   const toCells = (): SaveWeekCellInput[] =>
     keys.map((key) => {
       const [projectCode, day] = key.split('|')
       const s = saved.get(key)
-      return { projectCode, day, hours: (drafts.get(key)?.minutes ?? 0) / 60, note: s?.note ?? null, rowVersion: s?.rowVersion ?? null }
+      const draft = drafts.get(key)
+      const note = draft?.note !== undefined ? draft.note || null : (s?.note ?? null)
+      return { projectCode, day, hours: (draft?.minutes ?? 0) / 60, note, rowVersion: s?.rowVersion ?? null }
     })
 
   /** A refused save: each problem on its cell; 51906 marks a conflict. The problems that name no cell come back. */
@@ -109,7 +135,7 @@ export function useWeekSheet(week: GetWeekResponse | undefined, today: string) {
       const key = index === null ? undefined : keys[index]
       if (!key) general.push(p)
       else if (p.number === 51906) found.add(key)
-      else next.set(key, { ...(next.get(key) ?? { text: '', minutes: 0 }), problem: p.detail })
+      else next.set(key, { ...(next.get(key) ?? { minutes: 0 }), problem: p.detail })
     }
     setDrafts(next)
     setConflicts(found)
@@ -124,7 +150,8 @@ export function useWeekSheet(week: GetWeekResponse | undefined, today: string) {
   return {
     cell,
     type,
-    revert: (code: string, day: string) => setDraft(cellKey(code, day), undefined),
+    annotate,
+    revert,
     undo,
     clear,
     toCells,
