@@ -126,6 +126,7 @@ What a person may do, from their roles. The page builds its menu from this list.
 | `open_project_reports` | | ✓ | ✓ |
 | `manage_people` | | | ✓ |
 | `manage_accounts` | | | ✓ |
+| `act_as_employee` | | | ✓ |
 | `decide_without_supervisor` | | | ✓ |
 | `reopen_month` | | | ✓ |
 
@@ -235,6 +236,9 @@ silent success. Approving several months at once and a comment without an action
 | 51303 | Nobody blocks their own account or changes their own roles. | procedure |
 | 51305 | Nobody resets their own password; they change it with the current one. | procedure |
 | 51306 | After a reset, the account only changes its password, reads who it is and signs out until the change. | API |
+| 51307 | Nobody acts as themself; only an owner acts as another account (`act_as_employee`, else 51300). | API and procedure |
+| 51308 | Acting as another account, the owner does not change its password. | API |
+| 51913 | A session acts as one account at a time: the owner returns to themself first. | procedure |
 | 51404 | The employee exists. | procedure |
 | 51405 | The account exists. | procedure, and the API for reads |
 | 51406 | The supervisor exists. | procedure |

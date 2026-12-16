@@ -520,7 +520,10 @@ Each report takes a period: week, month or any dates. Each can be downloaded as 
 
 "Supervisor" is a column because it matters, not because it is a role: it comes from the line of reporting.
 
-Nobody records hours for another person, nobody approves their own month, and nobody changes their own roles.
+Nobody records hours for another person, nobody approves their own month, and nobody changes their own roles. The
+one exception to the first: an owner may act as another account (`act_as_employee`), for example to fill in and send
+the month of somebody who left before its end. The owner then has exactly that account's roles, never their own, and
+the audit records every change with the owner as `acted_by`. The person sees nothing new.
 
 ## Screen for recording
 
