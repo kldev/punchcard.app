@@ -17,5 +17,6 @@ public sealed class MonthsEndpoints : IEndpointGroup
         SendMonth.Map(group);
         TakeBackMonth.Map(group);
         ListMonths.Map(group);
+        GetMonth.Map(group);
     }
 }

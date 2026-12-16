@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Punchcard.Api.Errors;
 
 namespace Punchcard.Api.Persistence.Read;
 
@@ -18,4 +19,14 @@ public static class MonthQueries
         employeeId is { } me
             ? months.Where(m => m.EmployeeId != me && (m.SupervisorId == me || (owner && m.SupervisorId == null)))
             : months.Where(m => owner && m.SupervisorId == null);
+
+    /// <summary>Months the person may read: their own, of their people, and every month for a manager and an owner.</summary>
+    public static IQueryable<MonthRow> VisibleTo(this IQueryable<MonthRow> months, long? employeeId, bool readsAll) =>
+        readsAll ? months
+        : employeeId is { } me ? months.Where(m => m.EmployeeId == me || m.SupervisorId == me)
+        : months.Where(m => false);
+
+    /// <summary>51403: the month does not exist, or the person may not see it.</summary>
+    public static RefusedException NotFound() =>
+        new([new Problem(51403, null, "The month does not exist, or you may not see it.")]);
 }

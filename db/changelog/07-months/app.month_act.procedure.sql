@@ -88,16 +88,18 @@ BEGIN
        )
         THROW 51041, N'A month is sent only with more than zero hours.', 1;
 
+    DECLARE @now datetime2(3) = SYSUTCDATETIME();
     UPDATE app.months
     SET status = @to_status,
-        status_changed_at = SYSUTCDATETIME(),
+        status_changed_at = @now,
+        returned_at = CASE WHEN @to_status = 'returned' THEN @now ELSE returned_at END,
         changed_by = @user_id,
-        changed_at = SYSUTCDATETIME()
+        changed_at = @now
     WHERE id = @month_id;
 
     IF @comment IS NOT NULL
-        INSERT app.month_comments (month_id, author_account_id, action, content)
-        VALUES (@month_id, @user_id, @action, @comment);
+        INSERT app.month_comments (month_id, author_account_id, action, content, created_at)
+        VALUES (@month_id, @user_id, @action, @comment, @now);
 
     SET @row_version = (SELECT row_version FROM app.months WHERE id = @month_id);
     SET @problems = NULL;

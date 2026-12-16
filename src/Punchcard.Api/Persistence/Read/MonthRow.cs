@@ -34,6 +34,10 @@ public sealed class MonthRow
     [Column("status_changed_at")]
     public DateTime StatusChangedAt { get; init; }
 
+    /// <summary>The last return or reopening; hours entries changed after it are new to the supervisor.</summary>
+    [Column("returned_at")]
+    public DateTime? ReturnedAt { get; init; }
+
     /// <summary>All hours of the month, every project, as minutes.</summary>
     [Column("minutes")]
     public int Minutes { get; init; }

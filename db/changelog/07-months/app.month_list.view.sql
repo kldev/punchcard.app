@@ -5,7 +5,8 @@
 
 -- A month that is not here has no entries yet and counts as draft. account_id: the account of the person, so a person
 -- reads their own months; supervisor_id: who decides about them now (docs/domain.md, Month and comment). minutes: all
--- hours of the month, every project; never stored.
+-- hours of the month, every project; never stored. returned_at: hours entries changed after it are new to the
+-- supervisor.
 CREATE OR ALTER VIEW app.month_list
 AS
 SELECT
@@ -18,6 +19,7 @@ SELECT
     m.status,
     m.row_version,
     m.status_changed_at,
+    m.returned_at,
     ISNULL((
         SELECT SUM(h.minutes)
         FROM app.hours_entries AS h

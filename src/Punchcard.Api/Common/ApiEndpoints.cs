@@ -126,6 +126,11 @@ public static class ApiEndpoints
 
         /// <summary>The sent months waiting for the signed-in person's decision.</summary>
         public const string List = Base + "/months";
+
+        /// <summary>A month of a person, as the one who decides about it reads it.</summary>
+        public const string One = Base + "/months/{employeeId:long}/{month}";
+
+        public static string OneOf(long employeeId, DateOnly month) => $"{Base}/months/{employeeId}/{month:yyyy-MM-dd}";
     }
 
     public static class Auth
