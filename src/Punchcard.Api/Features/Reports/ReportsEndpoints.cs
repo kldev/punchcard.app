@@ -14,5 +14,6 @@ public sealed class ReportsEndpoints : IEndpointGroup
         var group = app.MapGroup("").WithTags("Reports").RequireSignedIn();
 
         MyHours.Map(group);
+        AllProjects.Map(group);
     }
 }

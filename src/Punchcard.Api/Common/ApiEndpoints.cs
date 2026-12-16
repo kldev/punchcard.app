@@ -151,6 +151,9 @@ public static class ApiEndpoints
         /// <summary>The signed-in person's own hours by project and week.</summary>
         public const string MyHours = Base + "/reports/my-hours";
 
+        /// <summary>Every project with its hours, also zeros.</summary>
+        public const string Projects = Base + "/reports/projects";
+
         /// <summary>The query string of a period, and of a CSV file when asked.</summary>
         public static string Period(DateOnly from, DateOnly to, bool csv = false) =>
             $"?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}{(csv ? "&format=csv" : "")}";
