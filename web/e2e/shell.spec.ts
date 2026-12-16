@@ -49,6 +49,6 @@ test('on a narrow screen the menu opens as a sheet and closes on a move', async 
   await expect(page.getByRole('link', { name: 'My week' })).toBeVisible()
   await shot(page, '25-narrow-menu')
   await page.getByRole('link', { name: 'My week' }).click()
-  await expect(page.getByRole('heading', { name: 'My week' })).toBeVisible()
+  await expect(page.getByText(/^My week · week \d+$/)).toBeVisible()
   await expect(page.getByRole('link', { name: 'My week' })).toBeHidden()
 })

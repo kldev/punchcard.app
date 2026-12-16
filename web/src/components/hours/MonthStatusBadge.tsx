@@ -12,7 +12,7 @@ const look: Record<MonthStatus, { label: string; className: string; icon: typeof
 }
 
 /** Month status with an icon, never colour alone. An unknown status shows as it came. */
-export function MonthStatusBadge({ status, className }: { status: string; className?: string }) {
+export function MonthStatusBadge({ status, prefix, className }: { status: string; prefix?: string; className?: string }) {
   const known = look[status as MonthStatus]
   const Icon = known?.icon ?? PencilLineIcon
   return (
@@ -24,6 +24,7 @@ export function MonthStatusBadge({ status, className }: { status: string; classN
       )}
     >
       <Icon className="size-3" />
+      {prefix && <span className="font-normal">{prefix}</span>}
       {known?.label ?? status}
     </span>
   )
