@@ -285,7 +285,7 @@ locks and checks the same row.
 | The employee took the month back a moment before | 409, the supervisor sees the current state |
 | The employee got a new supervisor after sending | the new one decides, the old one no longer sees the month |
 | The month comes back after a return | the supervisor sees the cells changed since the return, marked by their `changed at` |
-| Several months are approved from the list | each on its own: correct ones are approved, the others are listed with the reason |
+| Several months are approved from the list (later) | each on its own: correct ones are approved, the others are listed with the reason |
 
 ## Metrics
 

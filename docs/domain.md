@@ -21,6 +21,7 @@ erDiagram
     PROJECT ||--o{ HOURS_ENTRY : "takes hours of"
     EMPLOYEE ||--o{ MONTH : "sends for approval"
     MONTH ||--o{ COMMENT : "is discussed in"
+    ACCOUNT ||--o{ COMMENT : writes
     EMPLOYEE |o--o{ EMPLOYEE : supervises
     EMPLOYEE ||--o| ACCOUNT : "signs in with"
     ACCOUNT ||--|{ ACCOUNT_ROLE : has
@@ -85,12 +86,13 @@ erDiagram
         enum status
         version rowVersion
         datetime statusChangedAt
+        datetime returnedAt
     }
     COMMENT {
         ident id PK
         ident employeeId FK
         date month FK
-        ident authorId FK
+        ident authorAccountId FK
         enum action
         text content
         datetime createdAt
@@ -271,8 +273,14 @@ Says **who may record hours on what, and when**.
 
 - **Month** is the approval of one person's hours: `Draft` → `Submitted` → `Approved` or `Returned`. It covers **all
   projects** of the person at once. It starts with the first line of that month.
-- **Comment** belongs to a month. Returning requires one, approving does not.
+- **Comment** belongs to a month and comes with an action, written with the status in one transaction. Returning and
+  reopening require one, the other actions do not. Its author is an account. A comment without an action comes later.
 - After a return the supervisor sees exactly the lines written since then, so they do not check the whole month again.
+- **Who decides** is the current supervisor of the person, or an owner for people without one; a new supervisor takes
+  over the months sent before. Who **reads** a month of another person: the current supervisor, a manager and an owner;
+  to anybody else, a former supervisor too, the month does not exist (51403).
+- An owner without a supervisor is decided by another owner. If there is no other owner, the month waits in
+  `submitted`.
 
 **Month**
 
@@ -282,7 +290,8 @@ Says **who may record hours on what, and when**.
 | `month` | date | yes | the first day of the month; part of the key |
 | `status` | enum | yes | `draft`, `submitted`, `approved` or `returned` |
 | `rowVersion` | version | yes | changes with every action; an action based on an old read is refused (51902) |
-| `statusChangedAt` | datetime | yes | the last action; hours entries changed after a return are those with a later `changedAt` |
+| `statusChangedAt` | datetime | yes | the last action |
+| `returnedAt` | datetime | no | the last return or reopening; hours entries changed after it are those with a later `changedAt`, marked for the supervisor |
 
 **Comment**
 
@@ -290,7 +299,7 @@ Says **who may record hours on what, and when**.
 |---|---|---|---|
 | `id` | ident | yes | the comment |
 | `employeeId`, `month` | → Month | yes | the month it belongs to |
-| `authorId` | ident → Employee | yes | who wrote it: the person or the one who decides |
+| `authorAccountId` | ident → Account | yes | who wrote it: the account of the person or of the one who decides, as `changedBy` everywhere |
 | `action` | enum | no | the month action it came with (`send`, `approve`, `return`, …); empty for a comment without an action |
 | `content` | text | yes | 1 to 2 000 characters |
 | `createdAt` | datetime | yes | when it was written; comments are shown in this order and never changed |
@@ -552,6 +561,8 @@ The screen is described in [hours-sheet.md](hours-sheet.md), and how hours are w
 2. Should the assignment say how many hours a week are expected? Then a report could show who has too much or too little.
 3. Does the lead of a project also approve its hours, or is one approval by the supervisor enough?
 4. Do projects belong to clients, and should reports add up hours by client?
-5. If the company has **only one owner** and they have no supervisor, who approves their months? The example avoids it with
-   two owners. Possible answers: such months are approved when sent, marked as "no approval needed", or a manager approves
-   them.
+
+Closed:
+
+- *Who approves the months of the only owner without a supervisor?* Another owner. Without one, the month waits in
+  `submitted`; nothing is approved automatically.
