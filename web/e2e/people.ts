@@ -12,6 +12,7 @@ export const people = {
   supervisor: 'wawrzyniec.kaczmarski', // an employee with people of their own, no other role
   employee: 'elzbieta.maslowska', // nobody reports to them
   temporary: 'teodora.biernat', // the owner gives them a temporary password in a test (the stack starts clean)
+  returned: 'jakubina.zdunek', // last month returned by the supervisor, with a comment (the scenario's dates follow today)
 }
 
 const compose = readFileSync(path.resolve(import.meta.dirname, '../../docker-compose.yml'), 'utf8')

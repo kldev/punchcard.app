@@ -28,8 +28,9 @@ link and a refresh keep the screen. Without a session the address stays and open
 
 ## Screens and endpoints
 
-Done in the skeleton: sign-in, the temporary password, the shell (sidebar, top bar, account menu, narrow screen) and
-the bar of an owner acting as somebody. Every other screen is an empty page with its header.
+Done: sign-in, the temporary password, the shell (sidebar, top bar, account menu, narrow screen), the bar of an owner
+acting as somebody, and My months (list, the month with its hours by week and conversation, Send with a comment, Take
+back). Every other screen is an empty page with its header.
 
 | Design screenshot | Screen | Endpoints | Missing in the API |
 |---|---|---|---|
