@@ -47,14 +47,15 @@ public sealed record SignInAttempt(
 public sealed record StartedSession(long Id, string Key);
 
 /// <summary>
-/// A valid session: its account, the account's roles as they are now, its id, and whether the account must change its
-/// password first.
+/// A valid session: its account, the account's roles as they are now, its id, whether the account must change its
+/// password first, and the owner who acts as the account in this session (null: nobody).
 /// </summary>
 public sealed record ActiveSession(
     long AccountId,
     IReadOnlyList<string> Roles,
     long SessionId,
-    bool MustChangePassword
+    bool MustChangePassword,
+    long? ActedBy = null
 );
 
 public interface ISessionStore
@@ -161,11 +162,23 @@ internal sealed class SessionStore(
         );
         return row is null
             ? null
-            : new ActiveSession(row.account_id, row.roles?.Split(',') ?? [], row.session_id, row.must_change_password);
+            : new ActiveSession(
+                row.account_id,
+                row.roles?.Split(',') ?? [],
+                row.session_id,
+                row.must_change_password,
+                row.acted_by
+            );
     }
 
     // Column names as app.session_check returns them.
-    private sealed record SessionRow(long account_id, string? roles, long session_id, bool must_change_password);
+    private sealed record SessionRow(
+        long account_id,
+        string? roles,
+        long session_id,
+        bool must_change_password,
+        long? acted_by
+    );
 
     public async Task EndAsync(string key, CancellationToken ct)
     {

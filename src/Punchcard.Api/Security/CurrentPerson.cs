@@ -18,11 +18,14 @@ internal sealed class CurrentPerson : ICurrentPerson
 
     public bool MustChangePassword { get; private set; }
 
+    public long? ActedBy { get; private set; }
+
     internal void SignedIn(
         long userId,
         IReadOnlyList<string> roles,
         long? sessionId = null,
-        bool mustChangePassword = false
+        bool mustChangePassword = false,
+        long? actedBy = null
     )
     {
         if (UserId is not null)
@@ -32,5 +35,6 @@ internal sealed class CurrentPerson : ICurrentPerson
         Roles = roles;
         SessionId = sessionId;
         MustChangePassword = mustChangePassword;
+        ActedBy = actedBy;
     }
 }
