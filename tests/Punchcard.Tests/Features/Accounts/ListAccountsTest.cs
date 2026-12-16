@@ -28,7 +28,10 @@ public sealed class ListAccountsTest(ApiFactory api)
 
     private async Task<SliceResponse<ListAccounts.Response>> GetAsync(string query)
     {
-        var response = await (await api.SignedInClientAsync(Ct)).GetAsync($"{ApiEndpoints.Accounts.List}?{query}", Ct);
+        var response = await (await api.SignedInClientAsync(Ct, AccountRole.Owner)).GetAsync(
+            $"{ApiEndpoints.Accounts.List}?{query}",
+            Ct
+        );
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<SliceResponse<ListAccounts.Response>>(Ct))!;
     }
@@ -70,7 +73,10 @@ public sealed class ListAccountsTest(ApiFactory api)
     {
         await CreateAccountsAsync();
 
-        var response = await (await api.SignedInClientAsync(Ct)).GetAsync(ApiEndpoints.Accounts.List, Ct);
+        var response = await (await api.SignedInClientAsync(Ct, AccountRole.Owner)).GetAsync(
+            ApiEndpoints.Accounts.List,
+            Ct
+        );
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadAsStringAsync(Ct);
 
@@ -79,6 +85,17 @@ public sealed class ListAccountsTest(ApiFactory api)
         );
         Assert.DoesNotContain("secret-hash", body);
         Assert.DoesNotContain("hash", body, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData]
+    [InlineData(AccountRole.Manager)]
+    public async Task OnlyAnOwnerReadsTheList(params string[] roles)
+    {
+        var response = await (await api.SignedInClientAsync(Ct, roles)).GetAsync(ApiEndpoints.Accounts.List, Ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal("51300", await Projects.ProjectTests.ProblemsAsync(response));
     }
 
     [Fact]
@@ -98,7 +115,10 @@ public sealed class ListAccountsTest(ApiFactory api)
     [InlineData("status=active&status=disabled", "Status")]
     public async Task InvalidQueryIsBadRequestNamingTheField(string query, string field)
     {
-        var response = await (await api.SignedInClientAsync(Ct)).GetAsync($"{ApiEndpoints.Accounts.List}?{query}", Ct);
+        var response = await (await api.SignedInClientAsync(Ct, AccountRole.Owner)).GetAsync(
+            $"{ApiEndpoints.Accounts.List}?{query}",
+            Ct
+        );
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var errors = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct)).RootElement.GetProperty("errors");

@@ -33,6 +33,10 @@ public sealed class ResetPasswordTest(ApiFactory api)
         );
     }
 
+    /// <summary>An endpoint every signed-in person may call.</summary>
+    private static readonly string MyHours =
+        ApiEndpoints.Reports.MyHours + ApiEndpoints.Reports.Period(new(2026, 1, 1), new(2026, 1, 31));
+
     [Fact]
     public async Task TemporaryPasswordAllowsOnlyItsChangeUntilItIsChanged()
     {
@@ -59,7 +63,7 @@ public sealed class ResetPasswordTest(ApiFactory api)
 
         // Until the change: who am I answers and says so, anything else is 403 51306.
         Assert.True((await person.GetFromJsonAsync<Me.Response>(ApiEndpoints.Auth.Me, Ct))!.MustChangePassword);
-        var list = await person.GetAsync(ApiEndpoints.Accounts.List, Ct);
+        var list = await person.GetAsync(MyHours, Ct);
         Assert.Equal(HttpStatusCode.Forbidden, list.StatusCode);
         Assert.Equal("51306", await ProblemNumbersAsync(list));
 
@@ -71,7 +75,7 @@ public sealed class ResetPasswordTest(ApiFactory api)
 
         Assert.Equal(HttpStatusCode.NoContent, change.StatusCode);
         Assert.False((await person.GetFromJsonAsync<Me.Response>(ApiEndpoints.Auth.Me, Ct))!.MustChangePassword);
-        Assert.Equal(HttpStatusCode.OK, (await person.GetAsync(ApiEndpoints.Accounts.List, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await person.GetAsync(MyHours, Ct)).StatusCode);
     }
 
     [Fact]
