@@ -105,6 +105,46 @@ public static class ApiEndpoints
         public static string WeekOf(DateOnly day) => $"{Base}/my/weeks/{day:yyyy-MM-dd}";
     }
 
+    /// <summary>
+    /// Months of hours. {month} is any day of the month, such as 2026-10-01 or 2026-10-17 for October 2026, as {day} of a
+    /// week is.
+    /// </summary>
+    public static class Months
+    {
+        /// <summary>The signed-in person's own month.</summary>
+        public const string Mine = Base + "/my/months/{month}";
+
+        public static string MineOf(DateOnly month) => $"{Base}/my/months/{month:yyyy-MM-dd}";
+
+        public const string Send = Mine + "/send";
+
+        public static string SendOf(DateOnly month) => $"{MineOf(month)}/send";
+
+        public const string TakeBack = Mine + "/take-back";
+
+        public static string TakeBackOf(DateOnly month) => $"{MineOf(month)}/take-back";
+
+        /// <summary>The sent months waiting for the signed-in person's decision.</summary>
+        public const string List = Base + "/months";
+
+        /// <summary>A month of a person, as the one who decides about it reads it.</summary>
+        public const string One = Base + "/months/{employeeId:long}/{month}";
+
+        public static string OneOf(long employeeId, DateOnly month) => $"{Base}/months/{employeeId}/{month:yyyy-MM-dd}";
+
+        public const string Approve = One + "/approve";
+
+        public static string ApproveOf(long employeeId, DateOnly month) => $"{OneOf(employeeId, month)}/approve";
+
+        public const string Return = One + "/return";
+
+        public static string ReturnOf(long employeeId, DateOnly month) => $"{OneOf(employeeId, month)}/return";
+
+        public const string Reopen = One + "/reopen";
+
+        public static string ReopenOf(long employeeId, DateOnly month) => $"{OneOf(employeeId, month)}/reopen";
+    }
+
     public static class Auth
     {
         public const string SignIn = Base + "/auth/sign-in";

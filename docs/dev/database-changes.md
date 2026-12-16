@@ -1,7 +1,7 @@
 # Recipe: changing the database
 
 The changelog is one folder per module, `db/changelog/<nn>-<module>/`: `00-core` (schemas, audit, the company's
-calendar), `01-employees`, `02-accounts`, `03-auth` (sessions and sign-in), `04-projects`, `05-assignments`, `06-hours`.
+calendar), `01-employees`, `02-accounts`, `03-auth` (sessions and sign-in), `04-projects`, `05-assignments`, `06-hours`, `07-months`.
 A module matches an area of the API (`src/Punchcard.Api/Features/<Area>`). Every object is in one file, named by what
 it is:
 

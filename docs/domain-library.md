@@ -204,10 +204,16 @@ session as `@user_id`, and the procedure writes hours only for that user.
 | 51041 | A month is sent only with more than zero hours. | procedure |
 | 51042 | Returning and reopening require a comment. | API and procedure |
 | 51044 | A comment has 1 to 2 000 characters. | API and procedure |
-| 51902 | The action is allowed in the current status, and the version is the one the person saw. | API and procedure |
+| 51902 | The action is allowed in the current status, and the version is the one the person saw. | procedure |
 | 51302 | Nobody decides about their own month. | API and procedure |
 | 51304 | Only the current supervisor decides; an owner for people without one. | procedure |
-| 51403 | The month exists and is visible to the person. | procedure |
+| 51300 | Only an owner reopens a month (`reopen_month`). | API (`RequireRole`) and procedure |
+| 51403 | The month exists and is visible to the person: their own, of their people now, or any for a manager and an owner. | procedure, and the API for reads |
+
+Every action goes through one procedure, `app.month_act`, with the flow above; the procedure of each action
+(`app.month_send`, `app.month_take_back`, `app.month_approve`, `app.month_return`, `app.month_reopen`) only names it. It
+locks the month row as saving hours does. A repeated action with the same version is refused (409, 51902): there is no
+silent success. Approving several months at once and a comment without an action come later.
 
 ### People and accounts
 

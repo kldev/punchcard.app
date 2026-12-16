@@ -9,8 +9,9 @@ namespace Punchcard.Api.Features.Hours;
 /// <summary>
 /// GET /api/my/weeks/{day}: the signed-in person's week with the day in it, as the hours sheet shows it (docs/domain.md,
 /// Screens): a row for every project the person is assigned to in the week or has hours on, the cells with their row
-/// versions, the totals of the days and the week, and the status of the month (two when the week spans two months; a
-/// month without hours is draft). Every role; only one's own hours.
+/// versions, the totals of the days and the week, and the months of the week with their status and the version sending
+/// takes (two when the week spans two months; a month without hours is draft, without a version). Every role; only one's
+/// own hours.
 /// </summary>
 public static class GetWeek
 {
@@ -29,7 +30,8 @@ public static class GetWeek
 
     public sealed record Day(DateOnly Date, decimal Hours);
 
-    public sealed record Month(DateOnly First, string Status);
+    /// <summary>A month of the week: its status and the version sending it takes (none for a month without hours).</summary>
+    public sealed record Month(DateOnly First, string Status, byte[]? RowVersion);
 
     public sealed record Response(
         DateOnly Week,
@@ -85,7 +87,7 @@ public static class GetWeek
             var months = new[] { CompanyCalendar.MonthOf(week), CompanyCalendar.MonthOf(sunday) }.Distinct().ToList();
             var statuses = await db
                 .Months.Where(m => m.AccountId == query.AccountId && months.Contains(m.Month))
-                .ToDictionaryAsync(m => m.Month, m => m.Status, ct);
+                .ToDictionaryAsync(m => m.Month, ct);
 
             var rows = codes
                 .Order(StringComparer.Ordinal)
@@ -117,7 +119,13 @@ public static class GetWeek
                 rows,
                 Days(week, entries.Select(e => (e.Day, e.Minutes))),
                 CellHours.FromMinutes(entries.Sum(e => e.Minutes)),
-                [.. months.Select(m => new Month(m, statuses.GetValueOrDefault(m, "draft")))]
+                [
+                    .. months.Select(m =>
+                        statuses.TryGetValue(m, out var row)
+                            ? new Month(m, row.Status, row.RowVersion)
+                            : new Month(m, MonthStatus.Draft, null)
+                    ),
+                ]
             );
         }
     }

@@ -19,7 +19,7 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 
 | Number | Raised by            | Message                                             |
 |--------|----------------------|-----------------------------------------------------|
-| 50001  | `app.accounts_create`, `app.accounts_create_test_users`, `app.employee_create`, `app.employee_rename`, `app.employee_employment_change`, `app.employee_supervisor_change`, `app.account_role_add`, `app.account_role_remove`, `app.account_status_change`, `app.account_password_reset`, `app.account_password_change`, `app.project_create`, `app.project_rename`, `app.project_dates_change`, `app.project_planned_hours_change`, `app.project_status_change`, `app.assignment_create`, `app.assignment_dates_change`, `app.assignment_delete`, `app.hours_week_save` | The user is not set. (`@user_id` is NULL) |
+| 50001  | `app.accounts_create`, `app.accounts_create_test_users`, `app.employee_create`, `app.employee_rename`, `app.employee_employment_change`, `app.employee_supervisor_change`, `app.account_role_add`, `app.account_role_remove`, `app.account_status_change`, `app.account_password_reset`, `app.account_password_change`, `app.project_create`, `app.project_rename`, `app.project_dates_change`, `app.project_planned_hours_change`, `app.project_status_change`, `app.assignment_create`, `app.assignment_dates_change`, `app.assignment_delete`, `app.hours_week_save`, `app.month_act` and the procedures of the month actions (`app.month_send`, ...) | The user is not set. (`@user_id` is NULL) |
 | 50002  | `audit.audit_trigger_create` | There is no such table.                           |
 | 50003  | `audit.change_record`      | change_record is called only from audit triggers.   |
 | 50004  | `app.accounts_create_test_users` | The count of test users is 1 to 99999.      |
@@ -27,6 +27,7 @@ Numbers a procedure raises, and what the API makes of them (`DbErrors`, `Refused
 | 50006  | `app.sign_in_failed` | A failed sign-in needs an account, a number of attempts and a lock time. |
 | 50007  | `audit.sign_in_log_add` | An attempt has an account unless the user is unknown, and a session only when signed in. |
 | 50008  | `app.account_password_reset`, `app.account_password_change` | A new password needs its hash. |
+| 50009  | `app.month_act` | There is no such month action. |
 
 ## Hours (5100x)
 
@@ -59,6 +60,19 @@ first; the procedure checks them again.
 | 51027  | `app.assignment_delete` | | An assignment with hours is ended, not deleted. | 400 |
 | 51028  | `app.project_status_change`; the API first (`ProjectStatus`) | `#/status` | A project status is planned, active, on_hold or closed. | 400 |
 
+## Months and comments (5104x)
+
+Every action on a month goes through `app.month_act`, called by the procedure of the action (`app.month_send`,
+`app.month_take_back`, `app.month_approve`, `app.month_return`, `app.month_reopen`).
+The API checks 51040, 51042 and 51044 first; the procedure checks them again.
+
+| Number | Raised by         | Pointer       | Message                              | HTTP |
+|--------|-------------------|---------------|--------------------------------------|------|
+| 51040  | `app.month_act` (send); the API first (`SendMonth`) | | A month is sent on its last day or later (a day in Poland). | 400 |
+| 51041  | `app.month_act` (send) | | A month is sent only with more than zero hours. | 400 |
+| 51042  | `app.month_act` (return, reopen); the API first (`MonthComment`) | `#/comment` | Returning and reopening a month require a comment. | 400 |
+| 51044  | `app.month_act`; the API first (`MonthComment`) | `#/comment` | A comment has 1 to 2000 characters. | 400 |
+
 ## People and accounts (510xx)
 
 | Number | Raised by         | Pointer       | Message                              | HTTP |
@@ -77,13 +91,16 @@ first; the procedure checks them again.
 
 | Number | Raised by              | Message                          | HTTP |
 |--------|------------------------|----------------------------------|------|
-| 51300  | the API (`RequireRole`), before the handler | Your roles do not allow this. | 403 |
+| 51300  | the API (`RequireRole`), before the handler; `app.month_act` (reopen: not an owner) | Your roles do not allow this. | 403 |
+| 51302  | `app.month_act` (approve, return, reopen); the API first (`ApproveMonth`, `ReturnMonth`, `ReopenMonth`) | Nobody decides about their own month. | 403 |
 | 51303  | `app.account_role_add`, `app.account_role_remove`, `app.account_status_change` | Nobody changes their own roles, nor blocks or unblocks their own account. | 403  |
+| 51304  | `app.month_act` (approve, return) | Only the current supervisor decides; an owner for people without one. | 403 |
 | 51305  | `app.account_password_reset` | Nobody resets their own password; change it with the current one. | 403  |
 | 51306  | the API (`RequireSignedIn`), before the handler | Change the temporary password first. | 403  |
 | 51401  | `app.project_rename`, `app.project_dates_change`, `app.project_planned_hours_change`, `app.project_status_change`, `app.assignment_create`; the API (`GetProject`, and a route code no project can have) | The project does not exist. | 404  |
 | 51402  | `app.assignment_dates_change`, `app.assignment_delete`; the API (`GetAssignment`) | The assignment does not exist. | 404  |
-| 51404  | `app.accounts_create`, `app.assignment_create`, `app.hours_week_save` (an account without an employee), `app.employee_rename`, `app.employee_employment_change`, `app.employee_supervisor_change`; the API (`GetEmployee`) | The employee does not exist.     | 404  |
+| 51403  | `app.month_act` (approve, return, reopen), the API (`GetMonth`): a month without hours, or of a person one does not supervise without the manager or owner role | The month does not exist, or you may not see it. | 404  |
+| 51404  | `app.accounts_create`, `app.assignment_create`, `app.hours_week_save`, `app.month_act` (an account without an employee), `app.employee_rename`, `app.employee_employment_change`, `app.employee_supervisor_change`; the API (`GetEmployee`) | The employee does not exist.     | 404  |
 | 51405  | `app.account_role_add`, `app.account_role_remove`, `app.account_status_change`, `app.account_password_reset`, `app.account_password_change`; the API (`ListSignIns`, `ResetPassword`, `ChangePassword`) | The account does not exist.      | 404  |
 | 51406  | `app.employee_create`, `app.employee_supervisor_change` | The supervisor does not exist.   | 404  |
 
@@ -92,6 +109,7 @@ first; the procedure checks them again.
 | Number | Raised by         | Message                          | HTTP |
 |--------|-------------------|----------------------------------|------|
 | 51901  | `app.hours_week_save` | The month is submitted or approved: its hours do not change. | 409  |
+| 51902  | `app.month_act` | The action is not allowed in the current status of the month, or the month changed since it was read (its version). | 409  |
 | 51903  | `app.project_status_change` | A project does not go from one status to the other (the flow in docs/domain-library.md). | 409  |
 | 51904  | `app.accounts_create` | This username is already taken.  | 409  |
 | 51905  | `app.account_role_remove`, `app.account_status_change` | At least one active owner always remains. | 409  |

@@ -22,6 +22,8 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
 
     public IQueryable<MonthRow> Months => Set<MonthRow>();
 
+    public IQueryable<MonthCommentRow> MonthComments => Set<MonthCommentRow>();
+
     /// <summary>app.seed_accounts(): the accounts the seed creates, how many there should be and how many there are.</summary>
     public IQueryable<SeedAccountRow> SeedAccounts() => FromExpression(() => SeedAccounts());
 
@@ -69,6 +71,12 @@ public sealed class ReadDbContext(DbContextOptions<ReadDbContext> options) : DbC
         {
             e.HasNoKey();
             e.ToView("month_list", "app");
+        });
+
+        modelBuilder.Entity<MonthCommentRow>(e =>
+        {
+            e.HasNoKey();
+            e.ToView("month_comment_list", "app");
         });
 
         modelBuilder.Entity<SeedAccountRow>(e =>

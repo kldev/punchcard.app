@@ -57,8 +57,8 @@ public static class ProcedureParameters
         return p;
     }
 
-    /// <summary>binary(8) in and out: the row version the person saw; after the call, the new one.</summary>
-    public static DynamicParameters RowVersion(this DynamicParameters p, string name, byte[] value)
+    /// <summary>binary(8) in and out: the row version the person saw (null: none yet); after the call, the new one.</summary>
+    public static DynamicParameters RowVersion(this DynamicParameters p, string name, byte[]? value)
     {
         p.Add(name, value, DbType.Binary, ParameterDirection.InputOutput, size: 8);
         return p;
