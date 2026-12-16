@@ -12,7 +12,7 @@ const seen = {
 for (const [who, sections] of Object.entries(seen)) {
   test(`${who} sees their sections and no others`, async ({ page }) => {
     await signIn(page, people[who as keyof typeof seen])
-    await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), / })).toBeVisible()
     expect(await menuOf(page)).toEqual(sections)
     await shot(page, `40-menu-${who}`)
   })
@@ -20,7 +20,7 @@ for (const [who, sections] of Object.entries(seen)) {
 
 test('an address the person may not open falls back to Today', async ({ page }) => {
   await signIn(page, people.employee, undefined, '/people')
-  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), / })).toBeVisible()
   await expect(page).toHaveURL(/\/$/)
 })
 
@@ -42,12 +42,12 @@ test('a refresh on /projects stays on /projects, links move without reloading', 
 test('on a narrow screen the menu opens as a sheet and closes on a move', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await signIn(page, people.employee)
-  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'My week' })).toBeHidden()
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), / })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'My week', exact: true })).toBeHidden()
   await page.getByRole('button', { name: 'Toggle Sidebar' }).click()
-  await expect(page.getByRole('link', { name: 'My week' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'My week', exact: true })).toBeVisible()
   await shot(page, '25-narrow-menu')
-  await page.getByRole('link', { name: 'My week' }).click()
+  await page.getByRole('link', { name: 'My week', exact: true }).click()
   await expect(page.getByText(/^My week · week \d+$/)).toBeVisible()
-  await expect(page.getByRole('link', { name: 'My week' })).toBeHidden()
+  await expect(page.getByRole('link', { name: 'My week', exact: true })).toBeHidden()
 })
