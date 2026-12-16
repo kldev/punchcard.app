@@ -4,7 +4,7 @@ services:
     hostname: mssql
     env_file: .env
     ports:
-      - "2443:1433"
+      - "${DB_PORT:-2443}:1433"
     volumes:
       - mssql-data:/var/opt/mssql
     healthcheck:

@@ -32,7 +32,8 @@ Sign in as `administrator` (the password is `ADMIN_PASSWORD` in `.env`) or as a 
 | `yarn api:gen` | regenerates `src/api/endpoints` and `src/api/models` from the API's `/openapi/v1.json` (the API must run) |
 | `yarn build` | type check and build into `../src/Punchcard.Api/wwwroot`, which the API serves |
 | `yarn lint` | oxlint |
-| `yarn e2e` | Playwright on the real API |
+| `yarn e2e:stack` | a separate compose stack for the tests (project punchcard-e2e, page and API on :8095, demo seed) |
+| `yarn e2e` | Playwright on that stack; screenshots to `../docs/screens` |
 
 ## Layout
 

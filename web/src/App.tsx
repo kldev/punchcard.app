@@ -1,8 +1,21 @@
-/** The page until the shell is in place. */
+import { useEffect } from 'react'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { onLinkClick } from '@/app/router'
+import { SessionGate } from '@/app/session'
+import { Shell } from '@/app/Shell'
+
 export default function App() {
+  // ordinary <a href="/week"> links move inside the page instead of loading it again
+  useEffect(() => {
+    document.addEventListener('click', onLinkClick)
+    return () => document.removeEventListener('click', onLinkClick)
+  }, [])
+
   return (
-    <main className="grid min-h-svh place-items-center bg-background">
-      <h1 className="font-heading text-3xl font-semibold">Punchcard</h1>
-    </main>
+    <TooltipProvider>
+      <SessionGate>
+        <Shell />
+      </SessionGate>
+    </TooltipProvider>
   )
 }
