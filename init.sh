@@ -4,11 +4,20 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-ENV_FILE="sql.env"
+ENV_FILE=".env"
 PROJECT="src/Punchcard.Api"
 
+# The file was sql.env before; docker compose reads .env by itself, so plain docker compose commands work too.
+if [[ -s sql.env && ! -e "$ENV_FILE" ]]; then
+    mv sql.env "$ENV_FILE" && [[ -s "$ENV_FILE" ]] || {
+        echo "ERROR: could not rename sql.env to $ENV_FILE; rename it by hand and run ./init.sh again."
+        exit 1
+    }
+    echo "sql.env renamed to $ENV_FILE."
+fi
+
 if [[ -s "$ENV_FILE" ]]; then
-    # Added after the first version of sql.env: the password of the seeded administrator.
+    # Added after the first version of .env: the password of the seeded administrator.
     if ! grep -q '^ADMIN_PASSWORD=' "$ENV_FILE"; then
         ADMIN_PASSWORD=$(openssl rand -hex 16)
         echo "ADMIN_PASSWORD=${ADMIN_PASSWORD}" >> "$ENV_FILE"

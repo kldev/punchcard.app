@@ -5,7 +5,7 @@
 #   perf/run.sh                         # perf/k6/accounts.js, 100 virtual users
 #   perf/run.sh perf/k6/accounts.js -e VUS=50 -e HOLD=30s
 #
-# Needs: the docker compose database with the demo scenario (./start.sh), sql.env (ADMIN_PASSWORD reaches k6 as an
+# Needs: the docker compose database with the demo scenario (./start.sh), .env (ADMIN_PASSWORD reaches k6 as an
 # environment variable, never on the command line), k6.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -17,9 +17,9 @@ url="https://localhost:7219"
 results="perf/results"
 mkdir -p "$results"
 
-[[ -s sql.env ]] || { echo "sql.env is missing: run ./init.sh and ./start.sh first."; exit 1; }
+[[ -s .env ]] || { echo ".env is missing: run ./init.sh and ./start.sh first."; exit 1; }
 set -a
-. ./sql.env
+. ./.env
 set +a
 
 echo "Building the API (Release)..."

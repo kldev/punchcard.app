@@ -25,7 +25,7 @@ rules are in the database, so a mock would test nothing. The step list is [the t
    fails at the start, and the error carries Liquibase's output (`Liquibase update failed (1): ...`);
 4. the API itself in memory (`WebApplicationFactory<Program>`), pointed at that database.
 
-You need Docker running, nothing else: no local database, no `sql.env`. Each run starts from an empty database, so the
+You need Docker running, nothing else: no local database, no `.env`. Each run starts from an empty database, so the
 tests always see the SQL files as they are on disk, migrate or not.
 
 A test class that needs the database joins the collection and takes the factory:

@@ -2,7 +2,7 @@ services:
   mssql:
     image: mcr.microsoft.com/mssql/azure-sql-db-server:latest
     hostname: mssql
-    env_file: sql.env
+    env_file: .env
     ports:
       - "2443:1433"
     volumes:
@@ -35,7 +35,7 @@ services:
 
   migrate:
     build: ./db
-    env_file: sql.env
+    env_file: .env
     command:
       - --url=jdbc:sqlserver://mssql;encrypt=true;databaseName=punchcard;trustServerCertificate=true;
       - --username=sa
@@ -66,7 +66,7 @@ services:
     restart: "no"
 
   # Database client in the browser: http://localhost:4224 (https://github.com/t8y2/dbx).
-  # Connect it to Server: mssql, port 1433, user sa, the password from sql.env.
+  # Connect it to Server: mssql, port 1433, user sa, the password from .env.
   dbx:
     image: t8y2/dbx:0.6.79
     ports:

@@ -7,7 +7,7 @@
 // Run through perf/run.sh (starts the API with dotnet run and stops it after), or on its own against a running API:
 //   ADMIN_PASSWORD=... k6 run -e BASE_URL=https://localhost:7219 perf/k6/accounts.js
 // Environment: BASE_URL, VUS (readers, default 100), ADMIN_VUS (default 5), HOLD (time at full load, default 1m),
-// SCENARIO_PASSWORD (default demo512!, Seed__ScenarioPassword), ADMIN_PASSWORD (required: the seed's administrator password, in sql.env).
+// SCENARIO_PASSWORD (default demo512!, Seed__ScenarioPassword), ADMIN_PASSWORD (required: the seed's administrator password, in .env).
 import http from 'k6/http';
 import { check, fail, sleep } from 'k6';
 
@@ -88,7 +88,7 @@ function scenarioPeople() {
 }
 
 export function setup() {
-  if (!ADMIN_PASSWORD) fail('ADMIN_PASSWORD is not set: the administrator password from sql.env.');
+  if (!ADMIN_PASSWORD) fail('ADMIN_PASSWORD is not set: the administrator password from .env.');
   if (signIn('administrator', ADMIN_PASSWORD).status !== 200) fail('The administrator does not sign in.');
   const people = scenarioPeople();
   if (people.length === 0) fail('No people to sign in as: run the seed with a scenario (Seed__Scenario).');

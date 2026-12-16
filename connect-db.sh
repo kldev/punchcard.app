@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-set -a; . ./sql.env; set +a
+set -a; . ./.env; set +a
 
 base=(docker compose -f docker-compose.yml)
 

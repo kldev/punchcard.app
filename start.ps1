@@ -8,10 +8,10 @@
     logs [svc]    follow the logs, of all services or of the ones named
     down          stop and remove the containers, keep the database
     reset         remove the containers and the volumes (asks first)
-    aspire        SQL Server, migrations, seed and the API in Aspire's dashboard (no sql.env)
+    aspire        SQL Server, migrations, seed and the API in Aspire's dashboard (no .env)
     aspire-reset  remove Aspire's SQL Server container and its volume (asks first)
 
-    Compose needs sql.env: run ./init.sh first.
+    Compose needs .env: run ./init.sh first.
 .EXAMPLE
     ./start.ps1
 .EXAMPLE
@@ -46,7 +46,7 @@ function Invoke-Native([string] $Exe, [string[]] $Arguments) {
     }
 }
 
-# Aspire: SQL Server, migrations, seed and the API in one dashboard. Needs no sql.env (Aspire generates the passwords).
+# Aspire: SQL Server, migrations, seed and the API in one dashboard. Needs no .env (Aspire generates the passwords).
 switch ($Command) {
     'aspire' {
         Invoke-Native 'aspire' @('run', '--project', 'src/Punchcard.AppHost/Punchcard.AppHost.csproj')
@@ -66,16 +66,15 @@ switch ($Command) {
     }
 }
 
-$envFile = Join-Path $PSScriptRoot 'sql.env'
+$envFile = Join-Path $PSScriptRoot '.env'
 if (-not (Test-Path $envFile) -or (Get-Item $envFile).Length -eq 0) {
-    Write-Host 'ERROR: sql.env does not exist or is empty.'
+    Write-Host 'ERROR: .env does not exist or is empty.'
     Write-Host 'Run ./init.sh first to generate the configuration.'
     exit 1
 }
 
-# --env-file gives compose the variables of sql.env (MSSQL_SA_PASSWORD, ADMIN_PASSWORD) without putting them in the
-# environment of this shell.
-$base = @('compose', '--env-file', 'sql.env', '-f', 'docker-compose.yml')
+# Compose reads .env by itself (MSSQL_SA_PASSWORD, ADMIN_PASSWORD), without putting it in the environment of this shell.
+$base = @('compose', '-f', 'docker-compose.yml')
 
 switch ($Command) {
     'up' {

@@ -25,17 +25,17 @@ dotnet test -- --filter-method '*SignInCommandTest.ToString*'      # one test (w
 
 dotnet csharpier format .     # formatting; the Husky pre-commit hook formats staged .cs files (no tests on commit/push)
 
-# Local stack, docker compose (needs sql.env: ./init.sh creates it and the admin password in user secrets)
+# Local stack, docker compose (needs .env: ./init.sh creates it and the admin password in user secrets)
 ./start.sh                    # SQL Server (localhost:2443), db-init, Liquibase migrate, seed
 ./start.sh migrate | seed | logs | down | reset
 ./start.ps1 [the same commands]   # PowerShell, the same as start.sh (aspire and aspire-reset too); ./init.ps1 as init.sh
-# Or Aspire: SQL Server, migrations, seed and the API in one dashboard (no sql.env)
+# Or Aspire: SQL Server, migrations, seed and the API in one dashboard (no .env)
 ./start.sh aspire             # aspire run --project src/Punchcard.AppHost
 aspire publish --project src/Punchcard.AppHost/Punchcard.AppHost.csproj -o infra   # Bicep: App Service + Azure SQL
 dotnet run --project src/Punchcard.Api   # API alone: https://localhost:7219, Scalar at /docs (Development)
 
 # Load test (k6): builds the API in Release, starts it with dotnet run, runs k6, stops the API
-perf/run.sh                   # perf/k6/accounts.js; needs the compose database and sql.env
+perf/run.sh                   # perf/k6/accounts.js; needs the compose database and .env
 
 # New SQL files: never write the file name by hand. Every argument left out is asked for.
 db/scripts/new-sql.sh [module] [table|function|view|procedure|audit|data] [name] [comment] [--dev]

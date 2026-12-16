@@ -7,17 +7,18 @@ You need Docker and the .NET SDK from `global.json`. There are two ways to run t
 **docker compose** (the database stays between runs, on `localhost:2443`):
 
 ```bash
-./init.sh          # once: creates sql.env with the passwords, and puts the administrator's password in user secrets
+./init.sh          # once: creates .env with the passwords, and puts the administrator's password in user secrets
 ./start.sh         # SQL Server, db-init (creates the database punchcard), Liquibase migrate, seed
 ./start.sh migrate # after you changed or added a function, view, procedure or trigger
 ./start.sh seed    # the seed again (it skips what is there)
 ./start.sh reset   # deletes the database volume; then ./start.sh builds everything again
 ```
 
-On Windows without bash, `./init.ps1` and `./start.ps1` take the same commands.
+On Windows without bash, `./init.ps1` and `./start.ps1` take the same commands. Compose reads `.env` by itself, so plain
+`docker compose ...` commands (`docker compose ps`, `docker compose down -v`) work as well.
 
 **Aspire** (`./start.sh aspire`) starts SQL Server, the migrations, the seed and the API in one dashboard and needs no
-`sql.env`: Aspire makes its own passwords and shows the connection string in the dashboard.
+`.env`: Aspire makes its own passwords and shows the connection string in the dashboard.
 
 The seed (`--seed` of the API, the `seed` service of compose) creates the `administrator` account and then the demo
 scenario `software-house` (`src/Punchcard.Api/Seed/Scenarios/SoftwareHouse.cs`): 23 people with Polish names, projects,
@@ -29,8 +30,8 @@ No password is written in this guide or anywhere in the repository's documentati
 
 | Who | Where the password is |
 |---|---|
-| `sa`, the SQL Server login | `MSSQL_SA_PASSWORD` in `sql.env` (created by `./init.sh`, git-ignored) |
-| `administrator`, the first owner | `ADMIN_PASSWORD` in `sql.env`, also in the API's user secrets as `Seed:Passwords:administrator` |
+| `sa`, the SQL Server login | `MSSQL_SA_PASSWORD` in `.env` (created by `./init.sh`, git-ignored) |
+| `administrator`, the first owner | `ADMIN_PASSWORD` in `.env`, also in the API's user secrets as `Seed:Passwords:administrator` |
 | the people of the scenario | `Seed__ScenarioPassword` in `docker-compose.yml` (and in `src/Punchcard.Api/appsettings.Development.json`) |
 
 The scenario's usernames are `name.surname` in ASCII, made by Bogus with a fixed seed: the same people every time. List
@@ -48,7 +49,7 @@ right.
 2. **Add a connection.** Open the **SQL Server** view in the side bar and select **Add Connection**, or run
    **MS SQL: Add Connection** from the Command Palette. Keep the input type **Parameters** and fill in:
    - server: `localhost,2443` (SQL Server writes a port after a comma, not a colon);
-   - authentication type: **SQL Login**, user name `sa`, the password from `sql.env`; you may let the extension save
+   - authentication type: **SQL Login**, user name `sa`, the password from `.env`; you may let the extension save
      it, it keeps passwords in VS Code's secure store, not in `settings.json`;
    - database: `punchcard` (type it if the list does not load);
    - the container's certificate is self-signed: in **Advanced**, under **Security**, trust the server certificate,

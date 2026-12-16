@@ -2,6 +2,7 @@
 **/obj/
 .git/
 .codalus/
+.env
 sql.env
 notes.md
 tests/
