@@ -11,12 +11,26 @@ namespace Punchcard.Api.Features.Auth;
 /// GET /api/auth/me: the signed-in account, its roles and what they allow (<see cref="Capability"/>, the page builds its
 /// menu from them), whether somebody reports to it (then it reads and decides their months), whether it must change a
 /// temporary password first (then this still answers, with no capability), and the owner acting as it in this session
-/// (POST /api/auth/act-as; null otherwise); 401 without a session.
+/// (POST /api/auth/act-as; null otherwise), and the person of the account (name, employment, supervisor, their people;
+/// null for an account without an employee, such as the system account); 401 without a session.
 /// </summary>
 public static class Me
 {
     /// <summary>The owner who acts as the account.</summary>
     public sealed record ActedBy(long Id, string Username);
+
+    /// <summary>
+    /// The person of the account, kept by the owners: their name, employment, supervisor (null: an owner approves their
+    /// months) and the people who report to them now.
+    /// </summary>
+    public sealed record Employee(
+        long Id,
+        string Name,
+        DateOnly EmployedFrom,
+        DateOnly? EmployedTo,
+        string? SupervisorName,
+        IReadOnlyList<string> People
+    );
 
     public sealed record Response(
         long Id,
@@ -25,7 +39,8 @@ public static class Me
         bool MustChangePassword,
         IReadOnlyList<string> Capabilities,
         bool HasPeople,
-        ActedBy? ActedBy = null
+        ActedBy? ActedBy,
+        Employee? Person
     );
 
     /// <summary>The account of the session (ICurrentPerson); null when it no longer exists.</summary>
@@ -64,6 +79,28 @@ public static class Me
             var employeeId = await db.EmployeeOfAsync(account.Id, ct);
             var hasPeople =
                 allowed && employeeId is not null && await db.Employees.AnyAsync(e => e.SupervisorId == employeeId, ct);
+            var employee = employeeId is null
+                ? null
+                : await db
+                    .Employees.Where(e => e.Id == employeeId)
+                    .Select(e => new Employee(
+                        e.Id,
+                        e.Name,
+                        e.EmployedFrom,
+                        e.EmployedTo,
+                        e.SupervisorName,
+                        Array.Empty<string>()
+                    ))
+                    .SingleOrDefaultAsync(ct);
+            if (employee is not null && hasPeople)
+                employee = employee with
+                {
+                    People = await db
+                        .Employees.Where(e => e.SupervisorId == employeeId && e.Employed)
+                        .OrderBy(e => e.Name)
+                        .Select(e => e.Name)
+                        .ToListAsync(ct),
+                };
 
             // The roles come with the session, as they are on this request.
             return new Response(
@@ -73,7 +110,8 @@ public static class Me
                 person.MustChangePassword,
                 allowed ? Capability.Of(person.Roles) : [],
                 hasPeople,
-                actedBy
+                actedBy,
+                employee
             );
         }
     }
