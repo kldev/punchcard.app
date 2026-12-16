@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-# Aspire: SQL Server, migrations, seed and the API in one dashboard. Needs no sql.env (Aspire generates the passwords).
+# Aspire: SQL Server, migrations, seed and the API in one dashboard. Needs no .env (Aspire generates the passwords).
 case "${1:-}" in
     aspire)
         exec aspire run --project src/Punchcard.AppHost/Punchcard.AppHost.csproj
@@ -21,10 +21,10 @@ case "${1:-}" in
         ;;
 esac
 
-ENV_FILE="./sql.env"
+ENV_FILE="./.env"
 
 if [[ ! -s "$ENV_FILE" ]]; then
-    echo "ERROR: sql.env does not exist or is empty."
+    echo "ERROR: .env does not exist or is empty."
     echo "Run ./init.sh first to generate the configuration."
     exit 1
 fi
