@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Punchcard.Api.Persistence;
 using Punchcard.Api.Persistence.Read;
@@ -16,7 +17,10 @@ public static class PersistenceServices
 
             builder.Services.AddScoped<DbSession>();
             builder.Services.AddSingleton<CallLog>();
-            builder.Services.AddSingleton<PunchcardMetrics>();
+            builder.Services.TryAddSingleton<PunchcardMetrics>();
+            // The months by status for the gauges, counted every Metrics__MonthsInterval.
+            builder.Services.AddOptions<MonthsMetricsOptions>().BindConfiguration("Metrics");
+            builder.Services.AddHostedService<MonthsMetrics>();
 
             // Reads: EF over views and table functions, no tracking, no SaveChanges.
             builder.Services.AddDbContext<ReadDbContext>(

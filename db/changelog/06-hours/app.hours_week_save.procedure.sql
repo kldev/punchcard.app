@@ -15,11 +15,16 @@
 --      51009 (employed on the day), 51008 (a day above 24 hours after the save);
 --   3. conflicts: 51901 (the month is sent or approved), 51906 (the cell changed since the page read it).
 -- A month starts in draft with the first entry. @saved: the person's cells of the week after the save, as @cells.
+-- @added, @changed, @removed: how many entries the save inserted, updated and deleted (all 0: nothing changed), for the
+-- metrics.
 CREATE OR ALTER PROCEDURE app.hours_week_save
     @user_id bigint,
     @week date,
     @cells nvarchar(max),
     @saved nvarchar(max) = NULL OUTPUT,
+    @added int = NULL OUTPUT,
+    @changed int = NULL OUTPUT,
+    @removed int = NULL OUTPUT,
     @problems nvarchar(max) = NULL OUTPUT
 AS
 BEGIN
@@ -191,6 +196,8 @@ BEGIN
           WHERE m.employee_id = @employee_id AND m.month = DATEFROMPARTS(YEAR(c.day), MONTH(c.day), 1)
       );
 
+    DECLARE @actions TABLE (action nvarchar(10) NOT NULL);
+
     -- Every changed cell in one statement. Only the person writes their hours, so a deleted row already names them.
     MERGE app.hours_entries WITH (HOLDLOCK) AS t
     USING (SELECT project_id, day, minutes, note FROM @c WHERE changed = 1) AS s
@@ -201,7 +208,14 @@ BEGIN
         UPDATE SET minutes = s.minutes, note = s.note, changed_by = @user_id, changed_at = SYSUTCDATETIME()
     WHEN NOT MATCHED AND s.minutes > 0 THEN
         INSERT (employee_id, project_id, day, minutes, note, changed_by)
-        VALUES (@employee_id, s.project_id, s.day, s.minutes, s.note, @user_id);
+        VALUES (@employee_id, s.project_id, s.day, s.minutes, s.note, @user_id)
+    OUTPUT $action INTO @actions (action);
+
+    SELECT
+        @added = COUNT(CASE WHEN action = 'INSERT' THEN 1 END),
+        @changed = COUNT(CASE WHEN action = 'UPDATE' THEN 1 END),
+        @removed = COUNT(CASE WHEN action = 'DELETE' THEN 1 END)
+    FROM @actions;
 
     SET @saved = (
         SELECT p.code AS projectCode, h.day, h.minutes, h.note, h.row_version AS rowVersion

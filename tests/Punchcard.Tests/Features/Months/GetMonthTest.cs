@@ -117,4 +117,23 @@ public sealed class GetMonthTest(ApiFactory api)
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task DaysAbove12HoursAreMarkedInTheMonthAndTheList()
+    {
+        using var boss = await api.PersonAsync();
+        using var ada = await api.PersonAsync();
+        await api.SuperviseAsync(ada, boss);
+        await ada.SaveHoursAsync(13, MonthTests.Day);
+        await ada.SaveHoursAsync(12, MonthTests.Day.AddDays(1)); // 12 is not above 12
+        await ada.SendMonthAsync();
+
+        var month = await MonthAsync(boss.Client, ada);
+        var listed = (
+            await boss.Client.GetFromJsonAsync<SliceResponse<ListMonths.Response>>(ApiEndpoints.Months.List, Ct)
+        )!.Content.Single(m => m.EmployeeId == ada.EmployeeId);
+
+        Assert.Equal([new GetMonth.LongDay(MonthTests.Day, 13)], month.LongDays);
+        Assert.Equal(1, listed.LongDays);
+    }
 }
