@@ -5,15 +5,18 @@ import type { ListAccountsResponse } from '@/api/models'
 import { Button } from '@/components/ui/button'
 import { showError } from '@/lib/errors'
 import { dayTime } from '@/lib/format'
+import { ActAsButton } from './ActAsButton'
 import { lockedNow, temporaryPassword, usePeopleChanged } from './people-data'
 import { RolesEditor } from './RolesEditor'
 
 /**
  * The account of a person: roles (saved with the card), and actions that work at once: a temporary password (it also
- * lifts a lock after wrong passwords: the API has no other unlock), block or unblock, and the last sign-ins.
+ * lifts a lock after wrong passwords: the API has no other unlock), block or unblock, act as the account (an owner), and
+ * the last sign-ins.
  */
 export function AccountPanel({
   account,
+  name,
   own,
   lastOwner,
   roles,
@@ -22,6 +25,7 @@ export function AccountPanel({
   now,
 }: {
   account: ListAccountsResponse
+  name: string
   own: boolean
   lastOwner: boolean
   roles: string[]
@@ -85,6 +89,7 @@ export function AccountPanel({
               <BanIcon /> Block account
             </Button>
           )}
+          <ActAsButton accountId={id} username={account.username} name={name} own={own} />
         </div>
       )}
       {own && <p className="text-xs text-muted-foreground">Your own password you change in your account menu; nobody blocks themself.</p>}
