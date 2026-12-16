@@ -11,7 +11,6 @@ import { useSavePerson, type PersonForm } from './useSavePerson'
 export interface PersonDialogProps {
   /** null: closed; 'new': a new employee. */
   person: Person | 'new' | null
-  people: Person[]
   meId: string
   owners: number
   now: number
@@ -28,7 +27,7 @@ export function PersonDialog(props: PersonDialogProps) {
   )
 }
 
-function PersonCard({ person, people, meId, owners, now, onClose, onPassword }: Omit<PersonDialogProps, 'person'> & { person: Person | null }) {
+function PersonCard({ person, meId, owners, now, onClose, onPassword }: Omit<PersonDialogProps, 'person'> & { person: Person | null }) {
   const today = useToday()
   const e = person?.employee
   const account = person?.account
@@ -52,7 +51,7 @@ function PersonCard({ person, people, meId, owners, now, onClose, onPassword }: 
       onSubmit={() => void save(form).then((ok) => ok && onClose())}
     >
       <div className="grid gap-6 lg:grid-cols-2">
-        <EmployeeFields id={e ? String(e.id) : null} people={people} form={form} onChange={setForm} />
+        <EmployeeFields id={e ? String(e.id) : null} supervisorName={e?.supervisorName ?? null} form={form} onChange={setForm} />
         {person && (
           <section className="grid content-start gap-4">
             <h3 className="flex items-center justify-between font-mono text-[0.6875rem] tracking-[0.08em] text-primary/70 uppercase">

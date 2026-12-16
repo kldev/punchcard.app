@@ -1,13 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { menuOf, people, shot, signIn } from './people'
+import { menuOf, openPerson, people, shot, signIn } from './people'
 
 const ownerMenu = ['Today', 'My week', 'My months', 'Approvals', 'Projects', 'Reports', 'People and accounts', 'Audit']
 const employeeMenu = ['Today', 'My week', 'My months', 'Reports']
 
 test('an owner acts as an employee from the card in People, saves an hour as them and stops acting', async ({ page }) => {
   await signIn(page, people.owner, undefined, '/people')
-  await page.getByLabel('Search people').fill(people.employee)
-  await page.getByRole('row', { name: /: open$/ }).first().click()
+  await openPerson(page, people.employee)
   const card = page.getByRole('dialog')
   await card.getByRole('button', { name: `Act as ${people.employee}` }).click()
 
@@ -42,8 +41,7 @@ test('an owner acts as an employee from the card in People, saves an hour as the
 
 test('an owner has no Act as on their own account', async ({ page }) => {
   await signIn(page, people.owner, undefined, '/people')
-  await page.getByLabel('Search people').fill(people.owner)
-  await page.getByRole('row', { name: /: open$/ }).first().click()
+  await openPerson(page, people.owner)
   const card = page.getByRole('dialog')
   await expect(card.getByText('Your own password you change in your account menu')).toBeVisible()
   await expect(card.getByRole('button', { name: /^Act as / })).toHaveCount(0)
