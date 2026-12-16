@@ -15,6 +15,11 @@ if [[ -s "$ENV_FILE" ]]; then
         dotnet user-secrets --project "$PROJECT" set "Seed:Passwords:administrator" "${ADMIN_PASSWORD}"
         echo "ADMIN_PASSWORD added to $ENV_FILE and .NET User Secrets."
     fi
+    # Made before the "Sa-" prefix: SQL Server refuses it on a new database volume.
+    if grep -q '^MSSQL_SA_PASSWORD=[0-9a-f]*$' "$ENV_FILE"; then
+        echo "WARNING: the sa password in $ENV_FILE is hex only, which SQL Server refuses on a new database."
+        echo "Delete $ENV_FILE, run ./init.sh again, then ./start.sh reset."
+    fi
     echo "$ENV_FILE already exists. Skipping password generation."
     exit 0
 fi
@@ -24,7 +29,9 @@ if ! command -v openssl >/dev/null 2>&1; then
     exit 1
 fi
 
-PASSWORD=$(openssl rand -hex 32)
+# SQL Server wants three of four character sets (upper, lower, digits, symbols); hex has two, so a fixed "Sa-"
+# adds the other two. Nothing that needs quoting in a connection string or a command line (no ; = $).
+PASSWORD="Sa-$(openssl rand -hex 32)"
 ADMIN_PASSWORD=$(openssl rand -hex 16)
 
 cat > "$ENV_FILE" <<EOF

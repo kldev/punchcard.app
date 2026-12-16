@@ -49,11 +49,17 @@ if ((Test-Path $envFile) -and (Get-Item $envFile).Length -gt 0) {
         Invoke-Native 'dotnet' @('user-secrets', '--project', $project, 'set', 'Seed:Passwords:administrator', $adminPassword)
         Write-Host 'ADMIN_PASSWORD added to sql.env and .NET User Secrets.'
     }
+    # Made before the "Sa-" prefix: SQL Server refuses it on a new database volume.
+    if (Select-String -Path $envFile -Pattern '^MSSQL_SA_PASSWORD=[0-9a-f]*$' -CaseSensitive -Quiet) {
+        Write-Warning 'The sa password in sql.env is hex only, which SQL Server refuses on a new database. Delete sql.env, run ./init.ps1 again, then ./start.ps1 reset.'
+    }
     Write-Host 'sql.env already exists. Skipping password generation.'
     exit 0
 }
 
-$password = New-HexSecret 32
+# SQL Server wants three of four character sets (upper, lower, digits, symbols); hex has two, so a fixed "Sa-"
+# adds the other two. Nothing that needs quoting in a connection string or a command line (no ; = $).
+$password = "Sa-$(New-HexSecret 32)"
 $adminPassword = New-HexSecret 16
 
 $lines = @(
